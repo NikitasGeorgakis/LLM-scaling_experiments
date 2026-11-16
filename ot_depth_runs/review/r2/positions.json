@@ -1,0 +1,800 @@
+{
+ "criterion": "min over gamma>0 of mean_batches(diffs[pos, gamma]); 3 lowest positions per run",
+ "runs": {
+  "e2_pythia-1.4b": {
+   "model_key": "pythia-1.4b",
+   "revision": null,
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 2,
+     "min_mean_dL": -0.005373382568359375,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 4,
+     "min_mean_dL": -0.00038329124450683596,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 9,
+     "min_mean_dL": -0.00025170326232910157,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "2,4,9",
+   "refine_at": 2
+  },
+  "e2_pythia-1b": {
+   "model_key": "pythia-1b",
+   "revision": null,
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 2,
+     "min_mean_dL": -0.0025971269607543944,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 6,
+     "min_mean_dL": -0.00029462814331054687,
+     "at_gamma": 0.03
+    },
+    {
+     "position": 5,
+     "min_mean_dL": -0.00023621082305908203,
+     "at_gamma": 0.03
+    }
+   ],
+   "positions_arg": "2,6,5",
+   "refine_at": 2
+  },
+  "e2_pythia-2.8b": {
+   "model_key": "pythia-2.8b",
+   "revision": null,
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 1,
+     "min_mean_dL": -0.001348409652709961,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 3,
+     "min_mean_dL": -0.0010208797454833985,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 2,
+     "min_mean_dL": -0.0008695268630981445,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "1,3,2",
+   "refine_at": 1
+  },
+  "e2_pythia-410m": {
+   "model_key": "pythia-410m",
+   "revision": null,
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 5,
+     "min_mean_dL": -0.0015877866744995117,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 4,
+     "min_mean_dL": -0.001124114990234375,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 9,
+     "min_mean_dL": -0.0005177068710327149,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "5,4,9",
+   "refine_at": 5
+  },
+  "e3_copy_next": {
+   "model_key": "gpt2-large",
+   "revision": null,
+   "construction": "copy_next",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {
+    "34": "covered by R1 (runs/r1_copy_next_p34_*)"
+   },
+   "top": [
+    {
+     "position": 11,
+     "min_mean_dL": -0.003147268295288086,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 0,
+     "min_mean_dL": -0.002124819755554199,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 1,
+     "min_mean_dL": -0.001928853988647461,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "11,0,1",
+   "refine_at": 11
+  },
+  "e3_hard_ot": {
+   "model_key": "gpt2-large",
+   "revision": null,
+   "construction": "hard_ot",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 34,
+     "min_mean_dL": -0.002388443946838379,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 16,
+     "min_mean_dL": -0.0016225051879882812,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 14,
+     "min_mean_dL": -0.0015680742263793944,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "34,16,14",
+   "refine_at": 34
+  },
+  "e4_step1000": {
+   "model_key": "pythia-1.4b",
+   "revision": "step1000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 9,
+     "min_mean_dL": -0.0010856914520263672,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 8,
+     "min_mean_dL": -0.0003473186492919922,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 6,
+     "min_mean_dL": -0.000225982666015625,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "9,8,6",
+   "refine_at": 9
+  },
+  "e4_step16000": {
+   "model_key": "pythia-1.4b",
+   "revision": "step16000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 9,
+     "min_mean_dL": -0.000818185806274414,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 4,
+     "min_mean_dL": -0.0007308721542358398,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 3,
+     "min_mean_dL": -0.000690908432006836,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "9,4,3",
+   "refine_at": 9
+  },
+  "e4_step2000": {
+   "model_key": "pythia-1.4b",
+   "revision": "step2000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 9,
+     "min_mean_dL": -0.0011678504943847656,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 4,
+     "min_mean_dL": -0.0009469223022460937,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 8,
+     "min_mean_dL": -0.0006659412384033203,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "9,4,8",
+   "refine_at": 9
+  },
+  "e4_step32000": {
+   "model_key": "pythia-1.4b",
+   "revision": "step32000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 2,
+     "min_mean_dL": -0.0014095020294189453,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 9,
+     "min_mean_dL": -0.0007263040542602539,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 3,
+     "min_mean_dL": -0.000720357894897461,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "2,9,3",
+   "refine_at": 2
+  },
+  "e4_step4000": {
+   "model_key": "pythia-1.4b",
+   "revision": "step4000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 9,
+     "min_mean_dL": -0.001096348762512207,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 4,
+     "min_mean_dL": -0.0009154367446899414,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 8,
+     "min_mean_dL": -0.0006918668746948242,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "9,4,8",
+   "refine_at": 9
+  },
+  "e4_step64000": {
+   "model_key": "pythia-1.4b",
+   "revision": "step64000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 2,
+     "min_mean_dL": -0.004023594856262207,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 9,
+     "min_mean_dL": -0.0006848621368408203,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 4,
+     "min_mean_dL": -0.0006814002990722656,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "2,9,4",
+   "refine_at": 2
+  },
+  "e4_step8000": {
+   "model_key": "pythia-1.4b",
+   "revision": "step8000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 4,
+     "min_mean_dL": -0.0007933330535888672,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 9,
+     "min_mean_dL": -0.0007186698913574219,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 3,
+     "min_mean_dL": -0.0005701494216918946,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "4,9,3",
+   "refine_at": 4
+  },
+  "e5_poolA": {
+   "model_key": "gpt2-large",
+   "revision": null,
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 11,
+     "min_mean_dL": -0.0027073526382446287,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 16,
+     "min_mean_dL": -0.0022682762145996094,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 17,
+     "min_mean_dL": -0.0018272256851196288,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "11,16,17",
+   "refine_at": 11
+  },
+  "e5_poolD": {
+   "model_key": "gpt2-large",
+   "revision": null,
+   "construction": "barycenter",
+   "pool": "pools/D_sel.jsonl",
+   "pool_original_arg": "pools/D_sel.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 17,
+     "min_mean_dL": -0.0032840251922607424,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 16,
+     "min_mean_dL": -0.0031742215156555175,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 18,
+     "min_mean_dL": -0.002128448486328125,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "17,16,18",
+   "refine_at": 17
+  },
+  "e5_poolE": {
+   "model_key": "gpt2-large",
+   "revision": null,
+   "construction": "barycenter",
+   "pool": "pools/E_sel.jsonl",
+   "pool_original_arg": "pools/E_sel.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 11,
+     "min_mean_dL": -0.002009024620056152,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 17,
+     "min_mean_dL": -0.0018491005897521972,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 18,
+     "min_mean_dL": -0.0015732932090759277,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "11,17,18",
+   "refine_at": 11
+  },
+  "e7_openwebtext": {
+   "model_key": "gpt2-large",
+   "revision": null,
+   "construction": "barycenter",
+   "pool": "pools/F_openwebtext.jsonl",
+   "pool_original_arg": "pools/F_openwebtext.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 20,
+     "min_mean_dL": -0.0002661705017089844,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 21,
+     "min_mean_dL": -0.0002626228332519531,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 12,
+     "min_mean_dL": -0.00015746116638183595,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "20,21,12",
+   "refine_at": 20
+  },
+  "e7_wikitext": {
+   "model_key": "gpt2-large",
+   "revision": null,
+   "construction": "barycenter",
+   "pool": "pools/G_wikitext.jsonl",
+   "pool_original_arg": "pools/G_wikitext.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 15,
+     "min_mean_dL": -0.002513713836669922,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 16,
+     "min_mean_dL": -0.0020233821868896485,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 17,
+     "min_mean_dL": -0.0014160442352294921,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "15,16,17",
+   "refine_at": 15
+  },
+  "prereg410m_step1000": {
+   "model_key": "pythia-410m",
+   "revision": "step1000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 10,
+     "min_mean_dL": -7.929801940917969e-05,
+     "at_gamma": 0.03
+    },
+    {
+     "position": 9,
+     "min_mean_dL": -6.984710693359375e-05,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 0,
+     "min_mean_dL": -6.598472595214844e-05,
+     "at_gamma": 0.03
+    }
+   ],
+   "positions_arg": "10,9,0",
+   "refine_at": 10
+  },
+  "prereg410m_step143000": {
+   "model_key": "pythia-410m",
+   "revision": "step143000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 5,
+     "min_mean_dL": -0.0015877866744995117,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 4,
+     "min_mean_dL": -0.001124114990234375,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 9,
+     "min_mean_dL": -0.0005177068710327149,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "5,4,9",
+   "refine_at": 5
+  },
+  "prereg410m_step16000": {
+   "model_key": "pythia-410m",
+   "revision": "step16000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 5,
+     "min_mean_dL": -0.0033879566192626955,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 6,
+     "min_mean_dL": -0.0014189052581787109,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 4,
+     "min_mean_dL": -0.0011818408966064453,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "5,6,4",
+   "refine_at": 5
+  },
+  "prereg410m_step2000": {
+   "model_key": "pythia-410m",
+   "revision": "step2000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 7,
+     "min_mean_dL": -0.0010268783569335937,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 10,
+     "min_mean_dL": -0.0009037208557128906,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 9,
+     "min_mean_dL": -0.0008707427978515625,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "7,10,9",
+   "refine_at": 7
+  },
+  "prereg410m_step32000": {
+   "model_key": "pythia-410m",
+   "revision": "step32000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 5,
+     "min_mean_dL": -0.0027637290954589844,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 4,
+     "min_mean_dL": -0.0025765657424926757,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 6,
+     "min_mean_dL": -0.0012093019485473634,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "5,4,6",
+   "refine_at": 5
+  },
+  "prereg410m_step4000": {
+   "model_key": "pythia-410m",
+   "revision": "step4000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 7,
+     "min_mean_dL": -0.001350111961364746,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 9,
+     "min_mean_dL": -0.001097869873046875,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 5,
+     "min_mean_dL": -0.0010864448547363282,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "7,9,5",
+   "refine_at": 7
+  },
+  "prereg410m_step512": {
+   "model_key": "pythia-410m",
+   "revision": "step512",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 22,
+     "min_mean_dL": -0.0001331329345703125,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 12,
+     "min_mean_dL": -6.229400634765624e-05,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 7,
+     "min_mean_dL": 1.9073486328125e-08,
+     "at_gamma": 0.0001
+    }
+   ],
+   "positions_arg": "22,12,7",
+   "refine_at": 22
+  },
+  "prereg410m_step64000": {
+   "model_key": "pythia-410m",
+   "revision": "step64000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 5,
+     "min_mean_dL": -0.002330307960510254,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 4,
+     "min_mean_dL": -0.001765446662902832,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 6,
+     "min_mean_dL": -0.0010584068298339843,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "5,4,6",
+   "refine_at": 5
+  },
+  "prereg410m_step8000": {
+   "model_key": "pythia-410m",
+   "revision": "step8000",
+   "construction": "barycenter",
+   "pool": "pools/pool_A.jsonl",
+   "pool_original_arg": "/home/georgaki/ot_depth_runs/pools/pool_A.jsonl",
+   "original_grid": "small",
+   "n_batches": 25,
+   "excluded_positions": {},
+   "top": [
+    {
+     "position": 5,
+     "min_mean_dL": -0.0019919633865356444,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 7,
+     "min_mean_dL": -0.0012012577056884765,
+     "at_gamma": 0.1
+    },
+    {
+     "position": 10,
+     "min_mean_dL": -0.0009928607940673827,
+     "at_gamma": 0.1
+    }
+   ],
+   "positions_arg": "5,7,10",
+   "refine_at": 5
+  }
+ },
+ "skipped": {
+  "e4_step143000": "identical to e2_pythia-1.4b (step143000 is the final checkpoint; screen.npz diffs equal elementwise, same L0 and pool sha256)",
+  "e4_step512": "every mean dL over (position, gamma > 0) is >= 0 (minimum +1.43e-07); no candidate to probe",
+  "e5_maxt": "not a screen run (max-t analysis of e5_pool*; no screen.npz)"
+ },
+ "not_selected": {
+  "calibration_gpt2_v2": "calibration run, single fixed position; not part of R2",
+  "calibration_gpt2_PREFIX_BUGGY_reference_only": "pre-fix reference run; not part of R2",
+  "prereg410m_secondary_confirm": "secondary confirmation of the trajectory test, single position; not part of R2"
+ }
+}

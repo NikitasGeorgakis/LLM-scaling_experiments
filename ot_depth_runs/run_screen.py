@@ -160,6 +160,9 @@ def main():
                                        cand, rgrid, a.device,
                                        a.kl_probe_batches)
         summary["refine_records"] = rec
+        # per-batch diffs [len(rgrid), n_batches]; row k is gamma = rgrid[k]
+        # (rgrid is the sorted key order of summary["refine_records"])
+        np.save(os.path.join(a.out, "refine_diffs.npy"), diffs)
         g_ref, dL_ref = od.select_gamma(rec)
         gi = rgrid.index(g_ref)
         ci = od.boot_ci(diffs[gi], a.boot_select, seed=77)

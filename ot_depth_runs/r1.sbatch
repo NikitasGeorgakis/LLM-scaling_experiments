@@ -16,7 +16,7 @@
 
 set -euo pipefail
 cd "$SLURM_SUBMIT_DIR"
-source /scratch/georgaki/otbli-venv/bin/activate
+source $HOME/venvs/otbli/bin/activate
 export HF_HOME=/scratch/georgaki/hf_cache
 
 python3 run_screen.py --model-key gpt2-large --construction copy_next \
