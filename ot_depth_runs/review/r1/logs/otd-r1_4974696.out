@@ -1,0 +1,27 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+gpt2-large blocks=36 L0_sel=3.033674 pool=pools/pool_A.jsonl sha256=f252518f92f819ba
+exact recovery at gamma=0: True (max|dlogit|=0)
+  pos 34 (F35,F36): gamma*=0       dL=+0.0000e+00  CI=[+0.000e+00,+0.000e+00]
+positive gates: 0/1; best position: None
+refined at pos 34: gamma**=0.0 dL=+0.0000e+00 CI=[+0.000e+00,+0.000e+00] KL=0.000e+00 rep=0.000e+00
+refined gate fell back to 0; skipping lock and confirmation
+done in 305s -> runs/r1_copy_next_p34_A
+`torch_dtype` is deprecated! Use `dtype` instead!
+Token indices sequence length is longer than the specified maximum sequence length for this model (9288 > 1024). Running this sequence through the model will result in indexing errors
+gpt2-large blocks=36 L0_sel=2.367881 pool=pools/D_sel.jsonl sha256=55bb609161909391
+exact recovery at gamma=0: True (max|dlogit|=0)
+  pos 34 (F35,F36): gamma*=0       dL=+0.0000e+00  CI=[+0.000e+00,+0.000e+00]
+positive gates: 0/1; best position: None
+refined at pos 34: gamma**=0.0 dL=+0.0000e+00 CI=[+0.000e+00,+0.000e+00] KL=0.000e+00 rep=0.000e+00
+refined gate fell back to 0; skipping lock and confirmation
+done in 296s -> runs/r1_copy_next_p34_D
+`torch_dtype` is deprecated! Use `dtype` instead!
+Token indices sequence length is longer than the specified maximum sequence length for this model (1534 > 1024). Running this sequence through the model will result in indexing errors
+gpt2-large blocks=36 L0_sel=2.447130 pool=pools/E_sel.jsonl sha256=0d44ee08c16a9868
+exact recovery at gamma=0: True (max|dlogit|=0)
+  pos 34 (F35,F36): gamma*=0       dL=+0.0000e+00  CI=[+0.000e+00,+0.000e+00]
+positive gates: 0/1; best position: None
+refined at pos 34: gamma**=0.0 dL=+0.0000e+00 CI=[+0.000e+00,+0.000e+00] KL=0.000e+00 rep=0.000e+00
+refined gate fell back to 0; skipping lock and confirmation
+done in 296s -> runs/r1_copy_next_p34_E
+=== R1 DONE ===
