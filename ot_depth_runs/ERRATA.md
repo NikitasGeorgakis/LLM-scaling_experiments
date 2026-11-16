@@ -140,3 +140,40 @@ existing, looser constraints). A stricter feasible set therefore keeps the
 same winner in every case already computed. Fixed in `otdepth.py`
 (`eval_candidate()`); no re-runs were required, but the fix is in place for
 anything run after 2026-09-02.
+
+## Addendum (2026-11-16): `pad_pools.py` position bookkeeping (pool_A/pool_B overlap)
+
+**What.** `pad_pools.py` appends 150 documents to pool_A and then 150 to
+pool_B from the same shuffled Pile stream. `stream_docs()` skips documents
+shorter than `min_chars=200` but still advances the stream position for
+them, so A's padding consumed more than 150 positions; `main()` nevertheless
+starts B's padding at `start + extra_a` (= 600), assuming exactly 150. The
+first two records of B's padding are therefore the last two of A's:
+pool_A records 348, 349 == pool_B records 320, 321 (identical text; 593
+words in total). The printed (and `PROVENANCE.md`) ranges [450, 600) and
+[600, 750) are nominal.
+
+**How it was found.** R7 pairwise overlap check of all pools (exact text
+hashing and word 13-grams), `review/r6_r7/` (`overlap2.py`,
+`overlap3_out.txt`, `r7_report.md`). These are the only shared documents
+between any two pools.
+
+**What this affects.** Selection/confirmation disjointness between padded
+pool_A and padded pool_B, by 2 of 470 records of B. **No reported number
+changes:** the padded records of pool_B were never evaluated (E2 and E4 pass
+it as `--confirm-pool`, but no candidate passed selection, so confirmation
+never ran; no `confirm.json` exists under `runs/`). With the gpt2-large
+tokenizer the padding is not reached at all: 25 selection batches consume
+pool_A [0,200) and 40 confirmation batches consume pool_B [0,320) (R7b
+check, replicating `otdepth.pack_pool`).
+
+**Fix / handling.** Not re-padded, to keep the pool hashes used by existing
+runs (`f252518f...`, `6147014e...`). Any future use of pool_B as a
+confirmation pool must exclude records 320 and 321. If `pad_pools.py` is
+reused, `stream_docs()` should return the number of positions it consumed,
+and B's start should be set from that, not from `extra_a`.
+
+**Related correction.** `PROVENANCE.md` stated that C/D/E/G are "provably
+disjoint" from A/B. They are not disjoint by construction (A/B: shuffled
+stream; C-G: unshuffled stream; positions are not comparable). R7 found 0
+shared documents by exact hashing; corrected in `PROVENANCE.md` sections 1-3.

@@ -20,11 +20,26 @@ actually saw, up to detokenize/re-tokenize rounding.
 - `pool_A.jsonl` (selection): 200 docs, SHA-256 `3f0e3eb913846bce...`
 - `pool_B.jsonl` (confirmation): 320 docs, SHA-256 `d597032e11588f99...`
 - Documents consumed from the source stream: 450 (with a 2x safety margin,
-  `SKIP_DOCS=900` was fixed for all pools built after this point, guaranteeing
-  disjointness -- see section 2).
+  `SKIP_DOCS=900` was fixed for all pools built after this point). Note: the
+  450 are positions in the *shuffled* otbli stream (`otbli/data.py`,
+  `shuffle(seed=1234, buffer_size=10_000)`), whereas `make_pools.py` skips 900
+  documents of the *unshuffled* stream, so this does **not** guarantee
+  disjointness by construction -- see section 3.
 
-**Used by:** the calibration run at i=11, and E3 (copy_next, hard_ot full
-35-position screens).
+**Used by:**
+- pool_A (selection): the calibration run at i=11, and E3 (copy_next,
+  hard_ot full 35-position screens). Its content is the otbli selection
+  split, also used in tokenized form by the otbli gpt2-large runs.
+- pool_B (confirmation): never evaluated as a `.jsonl` by `ot_depth_runs`
+  (the calibration run and E3 pass no `--confirm-pool`). Its content is the
+  `confirmation` split of `otbli/results/pools_gpt2-large_seed1234.pt`
+  (verified in R7b: decoding that split reproduces pool_B records [0,320)
+  exactly, 320/320, and the selection split reproduces pool_A [0,200),
+  200/200). That split was evaluated, in tokenized form, by the otbli
+  gpt2-large confirmations: `otbli/results/gpt2_confirmation_f12_f13_g03/`
+  (job 4127711, (F12,F13), gamma=0.3) and the locked confirmations in
+  `otbli/results/gpt2_baseline_comparison/` (job 4130601). Both report the
+  same base confirmation loss, 2.53869485.
 
 ## 2. Padding for cross-tokenizer robustness
 
@@ -37,9 +52,11 @@ no margin for a different vocabulary).
 
 Fixed via `ot_depth_runs/pad_pools.py`, which appends additional documents
 streamed fresh from the same Pile source, starting **after** the 450 docs
-already consumed by the original pool_A/pool_B and staying **strictly
-below** `SKIP_DOCS=900` (so C/D/E/G, built from stream position 900 onward,
-remain provably disjoint from A and B):
+already consumed by the original pool_A/pool_B and staying below
+`SKIP_DOCS=900` in the shuffled stream. (This was intended to keep C/D/E/G,
+built from position 900 onward, disjoint from A and B; but C/D/E/G count
+positions in the unshuffled stream, so they are **not** disjoint from A and
+B by construction. See section 3 for the direct check.)
 
 - `pool_A.jsonl` extended: +150 docs from stream positions [450, 600) ->
   **350 docs total, new SHA-256 `f252518f92f819ba...`**
@@ -48,9 +65,24 @@ remain provably disjoint from A and B):
 - Next free (unused) stream position after padding: 750 (still 150 below
   the 900 boundary).
 
-Both extensions were verified duplicate-free and length-distribution-
-consistent with the pre-existing D_sel/E_sel pools (mean doc length within
-~3% of each other) before being accepted.
+Each extension was verified duplicate-free *within its own pool* and
+length-distribution-consistent with the pre-existing D_sel/E_sel pools (mean
+doc length within ~3% of each other) before being accepted. **The two
+extensions are not disjoint from each other:** pool_A records 348, 349 are
+identical to pool_B records 320, 321 (found in R7, 2026-11-16). Cause:
+`pad_pools.py` skips documents shorter than 200 characters but still counts
+them as stream positions, so A's padding consumed more than 150 positions
+(at least 152), while B's padding started at 450 + 150 = 600. The ranges
+above ([450, 600), [600, 750)) are therefore nominal; A's padding actually
+extends to at least position 602, and B's correspondingly beyond 750.
+See `ERRATA.md` (pad_pools.py entry). The padded records of pool_B were never
+evaluated (no candidate passed selection in E2/E4, so `--confirm-pool` was
+never reached).
+
+With the gpt2-large tokenizer, `pack_pool` never reaches the padding: 25
+selection batches consume pool_A records [0,200) and 40 confirmation batches
+consume pool_B records [0,320) (R7b check). The padding matters only for
+tokenizers that yield fewer tokens (Pythia).
 
 **Used by:** E2 (all 4 Pythia sizes), E4 (Pythia-1.4b, all 9 checkpoints),
 and the E5 `poolA` re-screen (`runs/e5_poolA`).
@@ -58,8 +90,15 @@ and the E5 `poolA` re-screen (`runs/e5_poolA`).
 ## 3. C_final / D_sel / E_sel / G_pile
 
 Built by `ot_depth_runs/make_pools.py --source "$PILE_SOURCE" --skip-docs
-"$SKIP_DOCS"` (SKIP_DOCS=900), fresh Pile documents disjoint from
-pool_A/pool_B by construction (see section 2). Provenance (doc counts,
+"$SKIP_DOCS"` (SKIP_DOCS=900), fresh Pile documents from the
+**unshuffled** stream. They are disjoint from each other by construction
+(consecutive, non-overlapping stream ranges), but **not** disjoint from
+pool_A/pool_B by construction: A and B come from the shuffled stream
+(buffer 10,000), whose positions cannot be compared with these. Checked
+directly in R7 (2026-11-16, `review/r6_r7/`): 0 shared documents between
+A/B and C/D/E/G by exact hashing; maximal coverage of any A/B record by a
+single C--G document is 31.2% of its word 13-grams (licence boilerplate and
+a templated Wikipedia stub). Provenance (doc counts,
 stream index ranges, SHA-256) for each is recorded automatically in
 `pools/manifest.json`.
 
@@ -128,8 +167,8 @@ stack, not a data-integrity problem.
 |---|---|---|---|---|
 | pool_A (orig.) | 200 | decoded from otbli `.pt` cache | No (built by `export_pools_jsonl.py`) | calibration, E3 |
 | pool_A (padded) | 350 | orig. + Pile [450,600) | No | E2, E4, E5(poolA) |
-| pool_B (orig.) | 320 | decoded from otbli `.pt` cache | No | calibration, E3 |
-| pool_B (padded) | 470 | orig. + Pile [600,750) | No | E2, E4 |
+| pool_B (orig.) | 320 | decoded from otbli `.pt` cache | No | otbli gpt2-large confirmations, tokenized (`gpt2_confirmation_f12_f13_g03`, `gpt2_baseline_comparison`) |
+| pool_B (padded) | 470 | orig. + Pile [600,750) nominal | No | passed as `--confirm-pool` in E2, E4; never evaluated |
 | C_final | 3000 | Pile, skip=900 | Yes | reserved (E1) |
 | D_sel | 1500 | Pile, skip=900 | Yes | E5 |
 | E_sel | 1500 | Pile, skip=900 | Yes | E5 |
