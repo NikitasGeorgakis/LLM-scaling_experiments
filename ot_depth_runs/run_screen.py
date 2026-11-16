@@ -24,6 +24,15 @@ import torch
 import otdepth as od
 
 
+def _json_default(o):
+    """Let json.dump handle numpy scalars and arrays in the records."""
+    if isinstance(o, np.generic):
+        return o.item()
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+
+
 def parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-key", required=True)
@@ -138,6 +147,7 @@ def main():
                    construction=a.construction, grid=grid,
                    screen=rows, best_i=best_i,
                    pool=a.pool, pool_sha256=od.sha256_file(a.pool))
+    summary["records"] = per_pos_records
 
     # ---- refinement at the pre-selected position ----------------------
     if a.refine and (best_i is not None or a.refine_at is not None):
@@ -149,6 +159,7 @@ def main():
         rec, diffs = od.eval_candidate(model, pool, base_losses, probes, i,
                                        cand, rgrid, a.device,
                                        a.kl_probe_batches)
+        summary["refine_records"] = rec
         g_ref, dL_ref = od.select_gamma(rec)
         gi = rgrid.index(g_ref)
         ci = od.boot_ci(diffs[gi], a.boot_select, seed=77)
@@ -208,7 +219,7 @@ def main():
 
     summary["wallclock_s"] = time.time() - t0
     json.dump(summary, open(os.path.join(a.out, "summary.json"), "w"),
-              indent=1)
+              indent=1, default=_json_default)
     print(f"done in {summary['wallclock_s']:.0f}s -> {a.out}")
 
 
