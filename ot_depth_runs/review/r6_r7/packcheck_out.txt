@@ -1,0 +1,7 @@
+cache keys: ['confirmation', 'dataset', 'seed', 'selection'] | dataset: monology/pile-uncopyrighted | seed: 1234
+(a) selection: shape=(25, 8, 1024) decoded_nonempty=200 | pool_A[0:200] identical=200/200 first_diff=None
+(a) confirmation: shape=(40, 8, 1024) decoded_nonempty=320 | pool_B[0:320] identical=320/320 first_diff=None
+(b) pool_A: 25 batches need 204800; consumed 200 records (0..199); original part = 204835 tokens; padding NOT reached
+    chars in records 0..199: 689016
+(b) pool_B: 40 batches need 327680; consumed 320 records (0..319); original part = 327771 tokens; padding NOT reached
+    chars in records 0..319: 1142540
