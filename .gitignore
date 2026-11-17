@@ -37,6 +37,8 @@ ot_depth_runs/pools/D_sel.jsonl
 ot_depth_runs/pools/E_sel.jsonl
 ot_depth_runs/pools/G_pile.jsonl
 ot_depth_runs/pools/F_openwebtext.jsonl
+# held-out pools (R4), built by make_heldout_pools.sh; manifest and components stay tracked
+ot_depth_runs/pools_heldout/*.jsonl
 
 # Jupyter
 .ipynb_checkpoints/

@@ -56,22 +56,35 @@ confirmation if any candidate is retained.
 
 ## R5: E1 with saved output
 
-E1 (RUNBOOK section 8) is the single locked evaluation of every saved
-candidate on the untouched pool `C_final`. Its verdict so far exists only in
-a job log. `r5_e1.sbatch` runs the RUNBOOK command unchanged except
-`--out runs/r5_e1_final`.
+E1 in the paper has two steps, and its verdict so far exists only in a job
+log. `r5_e1.sbatch` runs both and keeps their output:
 
-- The candidate globs (`runs/locked_gpt2/*.pt`, `runs/e3_copy_next/locked/*.pt`,
-  `runs/e3_hard_ot/locked/*.pt`) are expected to be **empty**:
-  `build_locked_gpt2.py` writes a file only when a construction is locked, and
-  none was in E1 (0/4) or in E3 (refinement fell back to gamma = 0).
-- Previously, `run_final_pool.py` with no matching file wrote `final.json`
-  (empty results) and then crashed on `final.csv` (`results[0]`). It now prints
-  how many candidate files matched, records `candidate_globs` and
-  `candidate_files` in `final.json`, and writes a header-only `final.csv`. The
-  saved output then documents the E1 verdict: no candidate, plus the base
-  loss on C_final (L0 and the 40 per-batch losses). With candidates present,
-  the behaviour is unchanged.
+1. `build_locked_gpt2.py --pool pools/pool_A.jsonl --device cuda --out runs/r5_locked_gpt2`
+   (RUNBOOK section 7). This applies J (`od.select_gamma`, unchanged) to the
+   4 constructions (copy_next, hard_ot, barycenter, naive) at (F12,F13) on the
+   full grid, and locks a construction only if gamma* > 0. The script now
+   also saves, for every construction:
+   - `records_<construction>.json`: per gamma, `dL_raw`, `KL`, `rep`, `Ceff`,
+     `feasible` and `J`. J is computed with the same formula and constants
+     as `select_gamma`, whose J is a nested function there.
+     `J_reproduces_select_gamma` re-applies select_gamma's rules to these J
+     values and must equal the gamma* that select_gamma returned.
+   - `diffs_<construction>.npy`: per-batch dL, [len(grid), 25].
+   Selection and locking are unchanged.
+2. `run_final_pool.py` (RUNBOOK section 8, `--out runs/r5_e1_final`) with
+   candidates `"runs/r5_locked_gpt2/*.pt"` plus the two E3 globs of the RUNBOOK
+   (`runs/e3_copy_next/locked/*.pt`, `runs/e3_hard_ot/locked/*.pt`), evaluated
+   once on the untouched pool `C_final`. The `*.pt` glob does not match the
+   new `records_*.json` / `diffs_*.npy`.
+
+The globs are expected to be **empty**: E1 locked 0/4 and E3's refinement fell
+back to gamma = 0. Previously, `run_final_pool.py` with no matching file wrote
+`final.json` (empty results) and then crashed on `final.csv` (`results[0]`).
+It now prints how many candidate files matched, records `candidate_globs` and
+`candidate_files` in `final.json`, and writes a header-only `final.csv`. The
+saved output then documents the E1 verdict: step 1's per-gamma records show
+why each construction was not locked, and step 2 gives the base loss on
+C_final. With candidates present, the behaviour is unchanged.
 
 ## Order on Kuma
 
@@ -98,4 +111,4 @@ retains a gate, so it is not budgeted. `--time` is ~2x, rounded up.
 | r4_prereg | 9 x 410m | ~250 min | 9 h |
 | r4_e2_small | 410m, 1b, 1.4b | ~134 min | 5 h |
 | r4_e2_28b | 2.8b | ~178 min | 6 h |
-| r5_e1 | gpt2-large, base pass on 40 batches | ~15 min | 1 h |
+| r5_e1 | gpt2-large: 4 constructions x full grid at (F12,F13), then base pass on 40 batches | ~27 min | 1 h |

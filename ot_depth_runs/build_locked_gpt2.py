@@ -14,13 +14,46 @@ itself returns gamma* > 0 at this position, so this script now can only ever
 produce candidates that are consistent with the corrected screening.
 """
 import argparse
+import json
 import os
 
+import numpy as np
 import torch
 
 import otdepth as od
 
 I_LOCK = 11    # 0-indexed left block -> pair (F12, F13)
+
+
+def _records_with_J(rec, gamma_star):
+    """Per-gamma records plus J, computed with the same formula and constants
+    as od.select_gamma (whose J is a nested function there). Saved for the
+    record only; selection and locking use od.select_gamma unchanged.
+    'J_reproduces_select_gamma' re-applies select_gamma's rules (feasible set,
+    argmin J, smallest-gamma tie-break, materiality) to these J values and
+    checks that they give the same gamma*."""
+    cfg = od._paper_gate_config()
+    L0 = rec.get("0.0", {}).get("loss", None)
+    eps_L = abs(L0) + cfg.eps_L if L0 is not None else cfg.eps_L
+
+    def J(r):
+        g = r["gamma"]
+        return (cfg.lam_L * (r["dL_raw"] / eps_L)
+                + cfg.lam_KL * r["KL"] / cfg.eps_KL
+                + cfg.lam_rep * r["rep"] / cfg.eps_rep
+                + cfg.lam_eff * r["Ceff"] / cfg.eps_eff
+                + cfg.lam_gamma * g * g)
+
+    out = {k: dict(v, J=float(J(v))) for k, v in rec.items()}
+    feas = [r for r in out.values() if r["feasible"]]
+    g_chk = 0.0
+    if feas:
+        j_min = min(r["J"] for r in feas)
+        g_hat = min(r["gamma"] for r in feas if r["J"] == j_min)
+        r_hat = next(r for r in feas if r["gamma"] == g_hat)
+        if g_hat > 0.0 and r_hat["dL_raw"] < -cfg.delta:
+            g_chk = g_hat
+    return out, bool(g_chk == gamma_star)
 
 
 def main():
@@ -58,6 +91,16 @@ def main():
         rec, diffs = od.eval_candidate(model, pool, base_losses, probes, args.i,
                                        cand, grid, args.device, args.kl_probe_batches)
         gamma, dL = od.select_gamma(rec)
+        # ---- record keeping only (does not affect selection or locking) ----
+        rec_j, j_ok = _records_with_J(rec, gamma)
+        with open(os.path.join(args.out, f"records_{c}.json"), "w") as f:
+            json.dump(dict(model_key=args.model_key, i=args.i,
+                           pair=f"F{args.i+1},F{args.i+2}", construction=c,
+                           pool=args.pool, pool_sha256=od.sha256_file(args.pool),
+                           grid=grid, gamma_star=gamma, dL_at_gamma_star=dL,
+                           J_reproduces_select_gamma=j_ok,
+                           records=rec_j), f, indent=1)
+        np.save(os.path.join(args.out, f"diffs_{c}.npy"), diffs)  # [len(grid), n_batches]
         if gamma == 0.0:
             print(f"  {c:<12s} gamma*=0.0 (safe fallback) -> NOT locked "
                   f"(nothing here clears the pre-registered objective)")
