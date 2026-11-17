@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prefetch every model/revision used by the R2 batch scripts into HF_HOME.
+"""Prefetch every model/revision used by the R2-R5 batch scripts into HF_HOME.
 
 Run on the Kuma login node (network access) BEFORE submitting:
 
@@ -9,9 +9,9 @@ Run on the Kuma login node (network access) BEFORE submitting:
     python3 prefetch_r2.py --dry-run                         # list only
     python3 prefetch_r2.py --verify                          # offline check
 
-The (model, revision) pairs are parsed from r2_gpt2.sbatch, r2_pythia.sbatch
-and r2_prereg.sbatch themselves (every run_screen.py / measure_latency.py
-command), so this list cannot drift from what the jobs will load. Per pair it
+The (model, revision) pairs are parsed from the batch scripts listed in
+SBATCH themselves (every run_screen.py / measure_latency.py /
+run_final_pool.py command), so this list cannot drift from what the jobs will load. Per pair it
 downloads config, tokenizer and ONE weight format (safetensors if the
 revision has it, otherwise pytorch_model*.bin), skipping TF/Flax/ONNX files.
 Already-cached files are not downloaded again.
@@ -21,7 +21,9 @@ import os
 import shlex
 import sys
 
-SBATCH = ("r2_gpt2.sbatch", "r2_pythia.sbatch", "r2_prereg.sbatch")
+SBATCH = ("r2_gpt2.sbatch", "r2_pythia.sbatch", "r2_prereg.sbatch",
+          "r3_prereg.sbatch", "r4_prereg.sbatch", "r4_e2_small.sbatch",
+          "r4_e2_28b.sbatch", "r5_e1.sbatch")
 
 # keep in sync with otdepth.MODELS (copied so that this script needs no torch)
 MODELS = {
@@ -46,7 +48,8 @@ def needed_pairs(here):
         for line in txt.splitlines():
             line = line.strip()
             if not line.startswith("python3 ") or not (
-                    "run_screen.py" in line or "measure_latency.py" in line):
+                    "run_screen.py" in line or "measure_latency.py" in line
+                    or "run_final_pool.py" in line):
                 continue
             tok = shlex.split(line)
             key = tok[tok.index("--model-key") + 1]

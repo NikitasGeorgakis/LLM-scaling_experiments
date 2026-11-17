@@ -22,7 +22,12 @@ import json
 import os
 
 
-def iter_docs(source):
+def iter_docs(source, data_files=None):
+    """data_files (hf: sources only, optional): file(s) inside the dataset repo
+    that make up <split>, passed to load_dataset as {split: data_files}. Needed
+    when the repo's automatic split inference does not expose the split (e.g.
+    monology/pile-uncopyrighted only infers "train" from train/*.jsonl.zst and
+    ignores val.jsonl.zst / test.jsonl.zst). Without it, behaviour is unchanged."""
     if source.startswith("file:"):
         path = source[5:]
         with open(path) as f:
@@ -38,7 +43,12 @@ def iter_docs(source):
         name, split = parts[0], (parts[1] if len(parts) > 1 else "train")
         field = parts[2] if len(parts) > 2 else "text"
         from datasets import load_dataset
-        for ex in load_dataset(name, split=split, streaming=True):
+        if data_files:
+            ds = load_dataset(name, data_files={split: data_files}, split=split,
+                              streaming=True)
+        else:
+            ds = load_dataset(name, split=split, streaming=True)
+        for ex in ds:
             yield ex[field]
     else:
         raise ValueError("source must start with file: or hf:")
@@ -52,17 +62,26 @@ def main():
     ap.add_argument("--pool", action="append", required=True,
                     help="name=doc_count, may repeat; carved sequentially")
     ap.add_argument("--out", default="pools")
+    ap.add_argument("--data-files", default=None,
+                    help="hf: sources only: repo file(s) forming <split> "
+                         "(comma-separated), e.g. val.jsonl.zst; recorded in "
+                         "the manifest")
     args = ap.parse_args()
+    data_files = args.data_files.split(",") if args.data_files else None
+    if data_files and not args.source.startswith("hf:"):
+        ap.error("--data-files applies to hf: sources only")
 
     os.makedirs(args.out, exist_ok=True)
     specs = [(p.split("=")[0], int(p.split("=")[1])) for p in args.pool]
-    it = iter_docs(args.source)
+    it = iter_docs(args.source, data_files)
     consumed = skipped = 0
     while skipped < args.skip_docs:
         next(it)
         skipped += 1
     manifest = {"source": args.source, "skip_docs": args.skip_docs,
                 "min_chars": args.min_chars, "pools": []}
+    if data_files:
+        manifest["data_files"] = data_files
     for name, count in specs:
         path = os.path.join(args.out, f"{name}.jsonl")
         h = hashlib.sha256()

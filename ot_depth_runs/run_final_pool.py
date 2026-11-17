@@ -55,6 +55,10 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     paths = sorted(itertools.chain.from_iterable(glob.glob(p)
                                                  for p in a.candidates))
+    print(f"candidates matched: {len(paths)} from {a.candidates}")
+    if not paths:
+        print("WARNING: no candidate file matched; writing a base-only result "
+              "(L0 and per-batch base losses on the pool, empty results)")
     model, tok = od.load_model(a.model_key, a.revision, a.dtype, a.device)
     pool = od.pack_pool(a.pool, tok, a.n_batches)
     base_losses, probes = od.base_pass(model, pool, a.device,
@@ -111,6 +115,7 @@ def main():
     out = dict(model=od.MODELS.get(a.model_key, a.model_key),
                revision=a.revision, pool=a.pool,
                pool_sha256=od.sha256_file(a.pool), n_batches=a.n_batches,
+               candidate_globs=a.candidates, candidate_files=paths,
                L0=L0, ppl0=float(np.exp(L0)),
                base_losses=base_losses.tolist(),
                results=results, pairwise=pairwise,
@@ -120,7 +125,10 @@ def main():
     json.dump(out, open(os.path.join(a.out, "final.json"), "w"), indent=1)
     import csv
     with open(os.path.join(a.out, "final.csv"), "w", newline="") as f:
-        keys = [k for k in results[0] if k != "file"]
+        keys = ([k for k in results[0] if k != "file"] if results else
+                ["candidate", "i", "pair", "gamma", "dL", "ci_lo", "ci_hi", "t",
+                 "p_one_sided", "KL", "rep", "ppl_improvement_pct",
+                 "confirmed", "p_holm"])         # header only if no candidates
         w = csv.DictWriter(f, fieldnames=keys, extrasaction="ignore")
         w.writeheader()
         [w.writerow(r) for r in results]
