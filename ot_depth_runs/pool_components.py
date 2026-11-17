@@ -94,11 +94,18 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--root", default=".",
                     help="directory the manifest's pool paths are relative to")
+    ap.add_argument("--only", default=None,
+                    help="comma list of pool names to document (default: all); "
+                         "runs with none of them are not streamed")
     a = ap.parse_args()
+    only = set(a.only.split(",")) if a.only else None
     manifest = json.load(open(a.manifest))
     results = []
     for run in _runs(manifest):
-        pools = sorted(run["pools"], key=lambda p: p["source_index_start"])
+        pools = sorted((p for p in run["pools"] if only is None or p["name"] in only),
+                       key=lambda p: p["source_index_start"])
+        if not pools:
+            continue
         end = max(p["source_index_end"] for p in pools)
         state = {p["name"]: dict(h=hashlib.sha256(), n=0, comp=Counter())
                  for p in pools}
