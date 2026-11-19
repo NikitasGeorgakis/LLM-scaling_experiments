@@ -20,7 +20,13 @@ Conventions:
     100 * dL / L0 (percent of the base selection loss L0_sel).
   * CIs: 95 % percentile bootstrap of the batch mean, 10,000 resamples,
     seed 0; one resample-index matrix is drawn once and shared by all cells.
-  * Refinement gammas use refine_diffs.npy where it exists (R2, R4b copy_next).
+  * Refinement gammas use refine_diffs.npy where it exists (R2, R4b copy_next);
+    R1's refinement gammas are shown as record means without a CI (Fig. 1a).
+  * Hollow marker = the point violates a constraint (KL > 0.05, rep > 0.05 or
+    C_eff > 0.1), from the per-gamma records; dL > 0 alone is not marked.
+    The original runs/ have no per-gamma records. They predate commit 78f1fba
+    (the dL <= 0 feasibility term), so their saved `feasible` flag is exactly
+    this constraint check.
   * J = dL/|L0| + 0.1 KL/0.05 + 0.05 rep/0.05 + 0.05 C_eff/0.1 + 0.01 gamma^2,
     from the per-gamma records in summary.json.
 """
@@ -51,13 +57,18 @@ LAM_KL, EPS_KL = 0.1, 0.05
 LAM_REP, EPS_REP = 0.05, 0.05
 LAM_EFF, EPS_EFF = 0.05, 0.1
 LAM_G = 0.01
+# feasibility bounds of otdepth.eval_candidate (EPS_KL, EPS_REP, EPS_EFF)
+MAX_KL, MAX_REP, MAX_EFF = 0.05, 0.05, 0.10
+# C_eff of GPT-2 L copy_next@34 (R1 records); r1b_final/final.json has none
+R1B_CEFF = 0.018594
 
 POOL_COLOR = {"A": "#2a78d6", "D": "#eb6834", "E": "#1baf7a", "H": "#6250d6",
-              "OWT": "#7a7a7a", "Wiki": "#a8a8a8"}
-POOL_MARKER = {"A": "o", "D": "s", "E": "^", "H": "D", "OWT": "v", "Wiki": "P"}
-POOL_LS = {"A": "-", "D": "--", "E": "-.", "H": ":", "OWT": (0, (5, 1, 1, 1)),
+              "C": "#4d4d4d", "OWT": "#7a7a7a", "Wiki": "#a8a8a8"}
+POOL_MARKER = {"A": "o", "D": "s", "E": "^", "H": "D", "C": "*", "OWT": "v", "Wiki": "P"}
+POOL_LS = {"A": "-", "D": "--", "E": "-.", "H": ":", "C": "-", "OWT": (0, (5, 1, 1, 1)),
            "Wiki": (0, (1, 2))}
-POOL_ORDER = ["A", "D", "E", "H", "OWT", "Wiki"]
+POOL_ORDER = ["A", "D", "E", "H", "C", "OWT", "Wiki"]
+VIOLATES = "violates KL/drift constraint"
 TEXT = "#222222"
 MUTED = "#666666"
 
@@ -111,9 +122,14 @@ class Run:
         self.s = json.load(open(os.path.join(path, "summary.json")))
         z = np.load(os.path.join(path, "screen.npz"), allow_pickle=True)
         self.diffs = z["diffs"]
-        self.feas = z["feasible"].astype(bool)
         self.gammas = z["gammas"].astype(float)
         self.positions = [int(p) for p in z["positions"]]
+        recs = self.s.get("records")
+        if recs:  # constraint check from the records (dL is not part of it)
+            self.ok = np.array([[constraints_ok(recs[str(p)][f"{g}"]) for g in self.gammas]
+                                for p in self.positions])
+        else:  # pre-78f1fba runs: the saved flag is the constraint check only
+            self.ok = z["feasible"].astype(bool)
         self.L0 = float(self.s["L0_sel"])
         self.pool = pool_label(self.s.get("pool"))
         self.model = model_label(self.s["model"])
@@ -128,7 +144,7 @@ class Run:
             keys = list(self.s["refine_records"])
             assert self.refine_diffs.shape[0] == len(keys), self.name
             self.refine_gammas = np.array([float(k) for k in keys])
-            self.refine_feas = np.array([self.s["refine_records"][k]["feasible"] for k in keys])
+            self.refine_ok = np.array([constraints_ok(self.s["refine_records"][k]) for k in keys])
             # consistency: refine_diffs means equal the recorded dL_raw
             rec = np.array([self.s["refine_records"][k]["dL_raw"] for k in keys])
             assert np.allclose(self.refine_diffs.mean(1), rec, atol=1e-9), self.name
@@ -141,15 +157,15 @@ class Run:
         return self.positions.index(int(pos))
 
     def profile(self, pos, use_refine=True):
-        """gamma>0 profile at a position: gammas, per-batch diffs, feasible, source."""
+        """gamma>0 profile at a position: gammas, per-batch diffs, constraints ok, source."""
         k = self.pidx(pos)
         sel = self.gammas > 0
         g = list(self.gammas[sel])
         D = list(self.diffs[k][sel])
-        F = list(self.feas[k][sel])
+        F = list(self.ok[k][sel])
         src = ["grid"] * len(g)
         if use_refine and self.refine_diffs is not None and self.refine_i == int(pos):
-            for gg, dd, ff in zip(self.refine_gammas, self.refine_diffs, self.refine_feas):
+            for gg, dd, ff in zip(self.refine_gammas, self.refine_diffs, self.refine_ok):
                 if gg <= 0:
                     continue
                 hit = np.where(np.isclose(g, gg))[0]
@@ -159,6 +175,18 @@ class Run:
                 g.append(gg); D.append(dd); F.append(bool(ff)); src.append("refine")
         o = np.argsort(g)
         return (np.array(g)[o], np.array(D)[o], np.array(F)[o], np.array(src)[o])
+
+    def refine_means(self, pos):
+        """Refinement gammas without per-batch data (R1): gamma, mean dL, constraints ok."""
+        if (self.refine_diffs is not None or self.refine_i != int(pos)
+                or not self.s.get("refine_records")):
+            return np.array([]), np.array([]), np.array([], bool)
+        grid = set(np.round(self.gammas, 12))
+        rr = sorted((r for r in self.s["refine_records"].values()
+                     if r["gamma"] > 0 and round(r["gamma"], 12) not in grid),
+                    key=lambda r: r["gamma"])
+        return (np.array([r["gamma"] for r in rr]), np.array([r["dL_raw"] for r in rr]),
+                np.array([constraints_ok(r) for r in rr], bool))
 
     def all_records(self):
         """(position, record) over the screen and refine records."""
@@ -172,6 +200,10 @@ class Run:
                 if (int(self.refine_i), round(r["gamma"], 12)) not in have:
                     out.append((int(self.refine_i), r, "refine"))
         return out
+
+
+def constraints_ok(r):
+    return r["KL"] <= MAX_KL and r["rep"] <= MAX_REP and r["Ceff"] <= MAX_EFF
 
 
 def nonloss_terms(r):
@@ -262,8 +294,8 @@ def panel_title(ax, t):
     ax.set_title(t, loc="left", fontsize=8.5, color=TEXT)
 
 
-def infeasible_handle():
-    return Line2D([], [], ls="none", marker="o", mfc="white", mec=MUTED, label="infeasible γ")
+def violates_handle():
+    return Line2D([], [], ls="none", marker="o", mfc="white", mec=MUTED, label=VIOLATES)
 
 
 # ----------------------------------------------------------------- fig 1
@@ -289,7 +321,8 @@ def fig_gamma_profiles(runs, a, rep):
     fig, axes = plt.subplots(1, 3, figsize=(FULL_W, 2.35), sharey=False)
     rows = []
     rep.append("## Fig. 1 `gamma_profiles` (ΔL(γ)/L0, %)\n")
-    rep.append("| panel | pool | run | min ΔL/L0 (%) [95 % CI] at γ | min over feasible γ | ΔL/L0 at γ=1 (%) | infeasible γ |")
+    rep.append("| panel | pool | run | min ΔL/L0 (%) [95 % CI] at γ | min over γ within constraints "
+               "| ΔL/L0 at γ=1 (%) | γ violating a constraint |")
     rep.append("|---|---|---|---|---|---|---|")
     for ax, (title, pos, series) in zip(axes, panels):
         handles = []
@@ -297,18 +330,45 @@ def fig_gamma_profiles(runs, a, rep):
             g, D, F, src = run.profile(pos)
             m, lo, hi = boot(D)
             m, lo, hi = pct(m, run.L0), pct(lo, run.L0), pct(hi, run.L0)
-            handles.append(plot_series(ax, g, m, lo, hi, F, pool, lab or pool))
+            nb = np.full(len(g), D.shape[1])
+            gr, mr, okr = run.refine_means(pos)
+            if len(gr):
+                # R1: refinement gammas as record means (no band), smaller markers,
+                # joined into the same line as the screen grid.
+                c, mk = POOL_COLOR[pool], POOL_MARKER[pool]
+                mr = pct(mr, run.L0)
+                ax.fill_between(g, lo, hi, color=c, alpha=0.16, linewidth=0)
+                g_all = np.concatenate([g, gr])
+                o = np.argsort(g_all)
+                g = g_all[o]
+                m = np.concatenate([m, mr])[o]
+                lo = np.concatenate([lo, np.full(len(gr), np.nan)])[o]
+                hi = np.concatenate([hi, np.full(len(gr), np.nan)])[o]
+                F = np.concatenate([F, okr])[o]
+                src = np.concatenate([src, np.full(len(gr), "refine (mean only)")])[o]
+                nb = np.concatenate([nb, np.zeros(len(gr), int)])[o]
+                ax.plot(g, m, color=c, ls=POOL_LS[pool])
+                for msk, ms in [(nb > 0, None), (nb == 0, 2.3)]:
+                    kw = {} if ms is None else {"ms": ms}
+                    ax.plot(g[msk & F], m[msk & F], ls="none", marker=mk, color=c, **kw)
+                    ax.plot(g[msk & ~F], m[msk & ~F], ls="none", marker=mk, mfc="white", mec=c, **kw)
+                handles.append(Line2D([], [], color=c, ls=POOL_LS[pool], marker=mk, label=lab or pool))
+            else:
+                handles.append(plot_series(ax, g, m, lo, hi, F, pool, lab or pool))
             for i in range(len(g)):
                 rows.append([title[:3], pool, run.label, pos, g[i], src[i], bool(F[i]),
-                             m[i], lo[i], hi[i], run.L0, D.shape[1]])
+                             m[i], "" if np.isnan(lo[i]) else lo[i], "" if np.isnan(hi[i]) else hi[i],
+                             run.L0, int(nb[i]) or ""])
+
+            def ci(j):
+                return "(no CI)" if np.isnan(lo[j]) else f"[{lo[j]:+.4f}, {hi[j]:+.4f}]"
             k = int(np.argmin(m))
             g1 = np.where(np.isclose(g, 1.0))[0]
             mf = np.where(F, m, np.inf)
             kf = int(np.argmin(mf))
-            feas_txt = (f"{m[kf]:+.4f} [{lo[kf]:+.4f}, {hi[kf]:+.4f}] at γ={g[kf]:g}"
-                        if np.isfinite(mf[kf]) else "no feasible γ")
-            rep.append(f"| {title[:3]} | {pool} | {run.label} | {m[k]:+.4f} [{lo[k]:+.4f}, {hi[k]:+.4f}] "
-                       f"at γ={g[k]:g} | {feas_txt} | {(f'{m[g1[0]]:+.4f}' if len(g1) else 'n/a')} | "
+            ok_txt = f"{m[kf]:+.4f} {ci(kf)} at γ={g[kf]:g}" if np.isfinite(mf[kf]) else "none"
+            rep.append(f"| {title[:3]} | {pool} | {run.label} | {m[k]:+.4f} {ci(k)} "
+                       f"at γ={g[k]:g} | {ok_txt} | {(f'{m[g1[0]]:+.4f}' if len(g1) else 'n/a')} | "
                        f"{', '.join(f'{x:g}' for x in g[~F]) or 'none'} |")
         ax.axhline(0, color=MUTED, lw=0.7, zorder=1)
         ax.set_xscale("log")
@@ -316,17 +376,18 @@ def fig_gamma_profiles(runs, a, rep):
         ax.set_xticks([1e-4, 1e-3, 1e-2, 1e-1, 1])
         ax.set_xlabel("gate γ")
         panel_title(ax, title)
-        handles.append(infeasible_handle())
+        handles.append(violates_handle())
         ax.legend(handles=handles, loc="lower left" if pos == 34 else "upper left", handlelength=2.2)
     axes[0].set_ylabel("ΔL / L0 (%)")
     fig.tight_layout(w_pad=1.0)
     save(fig, "gamma_profiles", a)
     write_csv(os.path.join(a.data_dir, "gamma_profiles.csv"), rows,
-              ["panel", "pool", "run", "position", "gamma", "source", "feasible",
+              ["panel", "pool", "run", "position", "gamma", "source", "constraints_ok",
                "dL_pct_L0", "ci_lo_pct", "ci_hi_pct", "L0_sel", "n_batches"])
-    rep.append("\nPanel (a): R1 has no refine_diffs.npy, so its refinement gammas "
-               "(0.05, 0.075, 0.15, 0.3, 0.4, 0.75) are not plotted (no per-batch data for a CI); "
-               "they are in Fig. 2. Panel (b), pool D: R2 did not screen position 11 on D, so the "
+    rep.append("\nHollow = violates KL > 0.05, rep > 0.05 or C_eff > 0.1 (ΔL > 0 is not marked). "
+               "Panel (a): R1 has no refine_diffs.npy; its refinement gammas "
+               "(0.05, 0.075, 0.15, 0.3, 0.4, 0.75) are record means (smaller markers, no band). "
+               "Panel (b), pool D: R2 did not screen position 11 on D, so the "
                "curve is the original E5 screen (`runs/e5_poolD`, γ ≤ 0.1).\n")
 
 
@@ -336,7 +397,7 @@ def fig_J_decomposition(runs, a, rep):
     recs = sorted([r for p, r, _ in run.all_records() if p == 34 and r["gamma"] > 0],
                   key=lambda r: r["gamma"])
     g = np.array([r["gamma"] for r in recs])
-    F = np.array([r["feasible"] for r in recs])
+    F = np.array([constraints_ok(r) for r in recs])
     terms = {"loss  ΔL/|L0|": np.array([r["dL_raw"] / abs(run.L0) for r in recs])}
     nl = [nonloss_terms(r) for r in recs]
     terms["KL  0.1·KL/0.05"] = np.array([t["KL"] for t in nl])
@@ -359,35 +420,39 @@ def fig_J_decomposition(runs, a, rep):
     ax.set_ylabel("contribution to J")
     panel_title(ax, "GPT-2 L, copy_next @ 34, pool A (R1)")
     h, l = ax.get_legend_handles_labels()
-    h.append(Line2D([], [], ls="none", marker="o", mfc="white", mec="black", label="J at infeasible γ"))
+    h.append(Line2D([], [], ls="none", marker="o", mfc="white", mec="black", label=VIOLATES))
     ax.legend(handles=h, loc="upper left", ncol=1)
     fig.tight_layout()
     save(fig, "J_decomposition", a)
     rows = [[g[i], bool(F[i])] + [terms[k][i] for k in terms] + [J[i]] for i in range(len(g))]
     write_csv(os.path.join(a.data_dir, "J_decomposition.csv"), rows,
-              ["gamma", "feasible", "loss_term", "KL_term", "rep_term", "Ceff_term",
+              ["gamma", "constraints_ok", "loss_term", "KL_term", "rep_term", "Ceff_term",
                "gamma2_term", "J"])
     jf = np.where(F, J, np.inf)
     k = int(np.argmin(jf))
     kl = int(np.argmin(terms["loss  ΔL/|L0|"]))
     rep.append("## Fig. 2 `J_decomposition` (R1, copy_next@34, A; screen + refine records)\n")
-    rep.append(f"- L0 = {run.L0:.6f}; {len(g)} γ > 0 ({int((~F).sum())} infeasible: "
+    rep.append(f"- L0 = {run.L0:.6f}; {len(g)} γ > 0 ({int((~F).sum())} violating a constraint: "
                f"{', '.join(f'{x:g}' for x in g[~F]) or 'none'}).")
     rep.append(f"- Lowest loss term: {terms['loss  ΔL/|L0|'][kl]:+.5f} at γ={g[kl]:g}; "
                f"J there = {J[kl]:+.5f} (C_eff term {terms['C_eff  0.05·C_eff/0.1'][kl]:.5f}, "
                f"KL {terms['KL  0.1·KL/0.05'][kl]:.5f}, rep {terms['rep  0.05·rep/0.05'][kl]:.5f}).")
-    rep.append(f"- Minimum J over feasible γ > 0: {J[k]:+.5f} at γ={g[k]:g} "
+    rep.append(f"- Minimum J over γ > 0 within constraints: {J[k]:+.5f} at γ={g[k]:g} "
                f"(J(0) = 0, so γ* = 0 {'holds' if J[k] > 0 else 'does NOT hold'}).")
     rep.append(f"- J > 0 at every γ > 0: {bool((J > 0).all())}. C_eff term range "
                f"{terms['C_eff  0.05·C_eff/0.1'].min():.5f}–{terms['C_eff  0.05·C_eff/0.1'].max():.5f}.\n")
 
 
 # ----------------------------------------------------------------- fig 3
-def shortfall_of(run):
+def shortfall_of(run, positions=None):
     best = None
     for pos, r, src in run.all_records():
-        if r["gamma"] <= 0 or not r["feasible"] or r["dL_raw"] >= 0:
+        if positions is not None and pos not in positions:
             continue
+        # feasible (constraints met) and a loss reduction; equals the code's `feasible` with dL < 0
+        if r["gamma"] <= 0 or not constraints_ok(r) or r["dL_raw"] >= 0:
+            continue
+        assert r["feasible"], (run.label, pos, r["gamma"])
         nl = sum(nonloss_terms(r).values())
         be = -nl * abs(run.L0)
         ratio = be / r["dL_raw"]
@@ -396,32 +461,74 @@ def shortfall_of(run):
     return best
 
 
-def fig_shortfall(runs, a, rep):
+def construction_group(r):
+    """copy_next is split by the positions screened: @34 (R1, R4b) vs @11,0,1 (R2)."""
+    if r.construction != "copy_next":
+        return r.construction
+    if 34 in r.positions:
+        return "copy_next @34"
+    return "copy_next @" + ",".join(str(p) for p in r.positions)
+
+
+def r1b_point(tmp):
+    """R1b: copy_next@34, gamma = 0.1 fixed in advance, evaluated once on C_final.
+    final.json has no C_eff; the R1 value for this block (R1B_CEFF) is used."""
+    f = json.load(open(os.path.join(tmp, "r4b/runs/r1b_final/final.json")))
+    (res,) = f["results"]
+    g, L0 = res["gamma"], f["L0"]
+    nl = LAM_KL * res["KL"] / EPS_KL + LAM_REP * res["rep"] / EPS_REP \
+        + LAM_EFF * R1B_CEFF / EPS_EFF + LAM_G * g ** 2
+    be = -nl * abs(L0)
+    return {"ratio": be / res["dL"], "pos": res["i"], "gamma": g, "dL": res["dL"], "be": be,
+            "L0": L0, "n_batches": f["n_batches"], "candidate": res["candidate"]}
+
+
+def fig_shortfall(runs, a, rep, r1b):
     sel = [r for (ph, _), r in runs.items() if ph in ("R1", "R2", "R3", "R4", "R4b")]
     MODEL_ORDER = ["GPT-2 L", "Pythia-410m", "Pythia-1b", "Pythia-1.4b", "Pythia-2.8b"]
-    CONS_ORDER = ["copy_next", "hard_ot", "barycenter"]
     groups = {}
     for r in sel:
-        groups.setdefault((r.model, r.construction, r.pool), []).append(r)
-    keys = sorted(groups, key=lambda k: (MODEL_ORDER.index(k[0]), CONS_ORDER.index(k[1]),
+        groups.setdefault((r.model, construction_group(r), r.pool), []).append(r)
+    r1b_key = ("GPT-2 L", "copy_next @34", "C")
+    groups[r1b_key] = []
+    cons_order = ["copy_next @34"] + sorted(k[1] for k in groups if k[1].startswith("copy_next @1")) \
+        + ["hard_ot", "barycenter"]
+    keys = sorted(groups, key=lambda k: (MODEL_ORDER.index(k[0]), cons_order.index(k[1]),
                                          POOL_ORDER.index(k[2])))
-    fig, ax = plt.subplots(figsize=(FULL_W, 2.7))
+    # x positions with a gap between model/construction blocks
+    GAP = 0.6
+    xs, x = [], 0.0
+    for i, k in enumerate(keys):
+        if i and keys[i - 1][:2] != k[:2]:
+            x += GAP
+        elif i and {keys[i - 1][2], k[2]} & {"OWT", "Wiki"}:
+            x += 0.35  # room for the longer tick labels
+        xs.append(x)
+        x += 1
+    fig, ax = plt.subplots(figsize=(FULL_W, 2.8))
     rows, missing = [], []
     summary = []
-    for xi, key in enumerate(keys):
+    for xi, key in zip(xs, keys):
+        if key == r1b_key:
+            c = POOL_COLOR["C"]
+            ax.plot(xi, r1b["ratio"], ls="none", marker="*", ms=7.5, color=c, mec=c)
+            rows.append(["R1b:r1b_final", "R1b", *key, None, r1b["ratio"], r1b["pos"], r1b["gamma"],
+                         r1b["dL"], r1b["be"], f"final.json (C_eff = {R1B_CEFF} from R1)", r1b["L0"]])
+            summary.append((key, r1b["ratio"], "R1b:r1b_final", 1, 1))
+            continue
         rs = sorted(groups[key], key=lambda r: (r.step or 0, r.phase, r.name))
         vals = []
         n = len(rs)
         for j, r in enumerate(rs):
-            b = shortfall_of(r)
+            b = shortfall_of(r, positions={34} if key[1] == "copy_next @34" else None)
             final = r.step in (None, 143000)
             if b is None:
                 missing.append(r.label)
                 rows.append([r.label, r.phase, *key, r.step, "", "", "", "", "", "", r.L0])
                 continue
-            x = xi + (0 if n == 1 else (j - (n - 1) / 2) * min(0.6 / (n - 1), 0.09))
+            xj = xi + (0 if n == 1 else (j - (n - 1) / 2) * min(0.6 / (n - 1), 0.09))
             c = POOL_COLOR[key[2]]
-            ax.plot(x, b[0], ls="none", marker=POOL_MARKER[key[2]], color=c,
+            ax.plot(xj, b[0], ls="none", marker=POOL_MARKER[key[2]], color=c,
                     ms=4.2 if final else 2.8, alpha=1.0 if final else 0.55, mec=c)
             vals.append((b[0], r))
             rows.append([r.label, r.phase, *key, r.step, b[0], b[1], b[2], b[3], b[4], b[5], r.L0])
@@ -430,31 +537,53 @@ def fig_shortfall(runs, a, rep):
             summary.append((key, v, r.label, len(vals), len(rs)))
     ax.set_yscale("log")
     ax.axhline(1, color="black", lw=0.8, zorder=1)
-    ax.text(len(keys) - 0.45, 1.08, "break-even (1×)", ha="right", va="bottom", fontsize=7, color=TEXT)
-    ax.set_xticks(range(len(keys)))
+    ax.text(xs[-1] + 0.55, 1.08, "break-even (1×)", ha="right", va="bottom", fontsize=7, color=TEXT)
+    ax.set_xticks(xs)
     ax.set_xticklabels([k[2] for k in keys])
-    ax.set_xlim(-0.6, len(keys) - 0.4)
+    ax.tick_params(axis="x", labelsize=6.6, pad=2)
+    ax.set_xlim(-0.6, xs[-1] + 0.6)
     ax.set_ylabel("break-even ΔL / observed ΔL")
     ax.grid(axis="x", visible=False)
-    # model / construction blocks under the pool labels
-    blocks = []
-    for xi, k in enumerate(keys):
-        if blocks and blocks[-1][0] == k[:2]:
-            blocks[-1][2] = xi
-        else:
-            blocks.append([k[:2], xi, xi])
+
+    # label rows under the pool ticks:
+    #   row 1: copy_next positions (@34, @11,0,1); Pythia model names
+    #   row 2: GPT-2 L construction (copy_next spans both position groups)
+    #   row 3: "GPT-2 L"
+    def spans(keyfn):
+        out = []
+        for xi, k in zip(xs, keys):
+            if out and out[-1][0] == keyfn(k):
+                out[-1][2] = xi
+            else:
+                out.append([keyfn(k), xi, xi])
+        return out
+
     trans = ax.get_xaxis_transform()
-    for (mc, x0, x1) in blocks:
-        lab = mc[0] if mc[0] != "GPT-2 L" else f"GPT-2 L\n{mc[1]}"
-        ax.text((x0 + x1) / 2, -0.13, lab, transform=trans, ha="center", va="top",
-                fontsize=7, color=TEXT)
+
+    def label(x0, x1, y, text, rule=False):
+        ax.text((x0 + x1) / 2, y, text, transform=trans, ha="center", va="top", fontsize=6.8, color=TEXT)
+        if rule:
+            ax.plot([x0 - 0.3, x1 + 0.3], [y + 0.015, y + 0.015], transform=trans,
+                    color="#999999", lw=0.6, clip_on=False)
+
+    for (mc, x0, x1) in spans(lambda k: k[:2]):
         if x0 > 0:
-            ax.axvline(x0 - 0.5, color="#cfcfcf", lw=0.6, zorder=0)
-    pools_used = [p for p in POOL_ORDER if any(k[2] == p for k in keys)]
+            ax.axvline(x0 - 0.5 - GAP / 2, color="#cfcfcf", lw=0.6, zorder=0)
+        if mc[0] != "GPT-2 L":
+            label(x0, x1, -0.115, mc[0])
+        elif "@" in mc[1]:
+            label(x0, x1, -0.115, "@" + mc[1].split("@")[1])
+    for (c, x0, x1) in spans(lambda k: (k[0], k[1].split(" @")[0])):
+        if c[0] == "GPT-2 L":
+            label(x0, x1, -0.215, c[1], rule=c[1] == "copy_next")
+    gx = [x for x, k in zip(xs, keys) if k[0] == "GPT-2 L"]
+    label(gx[0], gx[-1], -0.315, "GPT-2 L", rule=True)
+    pools_used = [p for p in POOL_ORDER if p != "C" and any(k[2] == p for k in keys)]
     h = [Line2D([], [], ls="none", marker=POOL_MARKER[p], color=POOL_COLOR[p], label=p) for p in pools_used]
-    h += [Line2D([], [], ls="none", marker="o", color=MUTED, ms=4.2, label="final checkpoint"),
+    h += [Line2D([], [], ls="none", marker="*", ms=7, color=POOL_COLOR["C"], label="C (R1b, γ fixed in advance)"),
+          Line2D([], [], ls="none", marker="o", color=MUTED, ms=4.2, label="final checkpoint"),
           Line2D([], [], ls="none", marker="o", color=MUTED, ms=2.8, alpha=0.55, label="intermediate checkpoint")]
-    ax.legend(handles=h, loc="upper left", ncol=len(h), bbox_to_anchor=(0, 1.13),
+    ax.legend(handles=h, loc="lower left", ncol=5, bbox_to_anchor=(0, 1.0),
               columnspacing=1.0, handletextpad=0.3)
     fig.tight_layout()
     save(fig, "shortfall", a)
@@ -466,7 +595,12 @@ def fig_shortfall(runs, a, rep):
                f"R3 {sum(r.phase=='R3' for r in sel)}, R4 {sum(r.phase=='R4' for r in sel)}, "
                f"R4b {sum(r.phase=='R4b' for r in sel)}); plotted {len(sel) - len(missing)}.")
     rep.append(f"- Runs with no feasible γ > 0 with ΔL < 0 (not plotted): {', '.join(missing) or 'none'}.")
-    allv = [float(x[6]) for x in rows if x[6] != ""]
+    rep.append("- copy_next is split into `@34` (R1 A/D/E; R4b H restricted to position 34, where its "
+               "minimum lies) and the R2 run's positions. Not counted in the run totals: the R1b point "
+               f"(pool C_final, {r1b['n_batches']} batches, γ = {r1b['gamma']:g} fixed in advance, "
+               f"ΔL = {r1b['dL']:+.6f}, L0 = {r1b['L0']:.6f}, C_eff = {R1B_CEFF} taken from R1): "
+               f"break-even ΔL = {r1b['be']:+.6f}, ratio = {r1b['ratio']:.3f}×.")
+    allv = [float(x[6]) for x in rows if x[6] != "" and x[1] != "R1b"]
     rep.append(f"- Overall minimum ratio: {min(allv):.3f}×; runs below 1× (would clear J): "
                f"{sum(v < 1 for v in allv)}.\n")
     rep.append("| model | construction | pool | min ratio | run | plotted/runs |")
@@ -498,7 +632,7 @@ def fig_position_profiles(runs, a, rep):
             pos = pos[o]
             m, lo, hi = boot(run.diffs[o, gi, :])
             m, lo, hi = pct(m, run.L0), pct(lo, run.L0), pct(hi, run.L0)
-            F = run.feas[o, gi]
+            F = run.ok[o, gi]
             handles.append(plot_series(ax, pos, m, lo, hi, F, pool, pool))
             means[pool] = dict(zip(pos.tolist(), m))
             for i in range(len(pos)):
@@ -506,14 +640,15 @@ def fig_position_profiles(runs, a, rep):
             k = int(np.argmin(m))
             rep.append(f"- {title[:3]} {pool} ({run.label}): best position {pos[k]} at "
                        f"{m[k]:+.4f} % [{lo[k]:+.4f}, {hi[k]:+.4f}]; positions with CI entirely < 0: "
-                       f"{int((hi < 0).sum())}/{len(pos)}; infeasible at γ=0.1: {int((~F).sum())}.")
+                       f"{int((hi < 0).sum())}/{len(pos)}; violating a constraint at γ=0.1: {int((~F).sum())}.")
         ax.axhline(0, color=MUTED, lw=0.7, zorder=1)
         ax.set_xlabel("insertion position i (new block between i+1 and i+2)")
         panel_title(ax, title)
-        handles.append(infeasible_handle())
+        handles.append(violates_handle())
         lo_, hi_ = ax.get_ylim()
-        ax.set_ylim(lo_, hi_ + 0.3 * (hi_ - lo_))
-        ax.legend(handles=handles, loc="upper center", ncol=len(handles), handlelength=2.0,
+        ax.set_ylim(lo_, hi_ + 0.42 * (hi_ - lo_))
+        pool_h, viol_h = handles[:-1], handles[-1]
+        ax.legend(handles=pool_h + [viol_h], loc="upper left", ncol=3, handlelength=2.0,
                   columnspacing=0.9, handletextpad=0.4)
         pools = list(means)
         rep.append(f"- Spearman ρ between pools, {title[:3]} (over common positions):")
@@ -528,7 +663,7 @@ def fig_position_profiles(runs, a, rep):
     fig.tight_layout(w_pad=1.2)
     save(fig, "position_profiles", a)
     write_csv(os.path.join(a.data_dir, "position_profiles.csv"), rows,
-              ["panel", "pool", "run", "position", "feasible", "dL_pct_L0", "ci_lo_pct", "ci_hi_pct",
+              ["panel", "pool", "run", "position", "constraints_ok", "dL_pct_L0", "ci_lo_pct", "ci_hi_pct",
                "L0_sel"])
     rep.append("  (rows `spearman X-Y` in the CSV: `position` = n, `dL_pct_L0` = ρ, `ci_lo_pct` = p.)\n")
 
@@ -552,7 +687,7 @@ def ghat_boot(run, small_gamma_max=0.01):
 def best_feasible(run):
     sel = run.gammas > 0
     M = run.diffs.mean(axis=2)
-    M = np.where(run.feas & sel[None, :], M, np.inf)
+    M = np.where(run.ok & sel[None, :], M, np.inf)
     p, gi = np.unravel_index(int(np.argmin(M)), M.shape)
     m, lo, hi = boot(run.diffs[p, gi])
     return run.positions[p], float(run.gammas[gi]), pct(m, run.L0), pct(lo, run.L0), pct(hi, run.L0)
@@ -644,7 +779,7 @@ def main():
                    f"(the code's loss scale is |L0| + eps_L, the formula here uses |L0|).\n")
         fig_gamma_profiles(runs, a, rep)
         fig_J_decomposition(runs, a, rep)
-        fig_shortfall(runs, a, rep)
+        fig_shortfall(runs, a, rep, r1b_point(tmp))
         fig_position_profiles(runs, a, rep)
         fig_trajectory(runs, a, rep)
     with open(a.report, "w", encoding="utf-8") as f:

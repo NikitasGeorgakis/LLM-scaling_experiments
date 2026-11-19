@@ -1,4 +1,4 @@
-gamma,feasible,loss_term,KL_term,rep_term,Ceff_term,gamma2_term,J
+gamma,constraints_ok,loss_term,KL_term,rep_term,Ceff_term,gamma2_term,J
 0.0001,True,-4.1354428e-06,-4.7324096e-09,5.4263969e-10,0.0092969259,1e-10,0.0092927864
 0.0003,True,-1.249435e-05,6.593103e-09,4.8837577e-09,0.0092969259,9e-10,0.0092844439
 0.001,True,-4.1720661e-05,8.4927585e-08,5.4263979e-08,0.0092969259,1e-08,0.0092553544

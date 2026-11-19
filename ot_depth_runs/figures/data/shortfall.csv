@@ -1,9 +1,10 @@
 run,phase,model,construction,pool,step,ratio_min,position,gamma,dL_raw,breakeven_dL,source,L0_sel
-R1:r1_copy_next_p34_A,R1,GPT-2 L,copy_next,A,,2.1405695,34,0.2,-0.021314816,-0.045625847,grid,3.0336741
-R2:r2_e3_copy_next,R2,GPT-2 L,copy_next,A,,6.5976131,11,0.3,-0.0077710009,-0.051270057,refine,3.0336741
-R1:r1_copy_next_p34_D,R1,GPT-2 L,copy_next,D,,2.9996482,34,0.1,-0.010695276,-0.032082066,grid,2.3678812
-R1:r1_copy_next_p34_E,R1,GPT-2 L,copy_next,E,,4.2352432,34,0.15,-0.0074711394,-0.031642093,refine,2.4471302
-R4b:r4b_gpt2_copy_H,R4b,GPT-2 L,copy_next,H,,6.2003612,34,0.15,-0.0058025885,-0.035978144,refine,2.8678224
+R1:r1_copy_next_p34_A,R1,GPT-2 L,copy_next @34,A,,2.1405695,34,0.2,-0.021314816,-0.045625847,grid,3.0336741
+R1:r1_copy_next_p34_D,R1,GPT-2 L,copy_next @34,D,,2.9996482,34,0.1,-0.010695276,-0.032082066,grid,2.3678812
+R1:r1_copy_next_p34_E,R1,GPT-2 L,copy_next @34,E,,4.2352432,34,0.15,-0.0074711394,-0.031642093,refine,2.4471302
+R4b:r4b_gpt2_copy_H,R4b,GPT-2 L,copy_next @34,H,,6.2003612,34,0.15,-0.0058025885,-0.035978144,refine,2.8678224
+R1b:r1b_final,R1b,GPT-2 L,copy_next @34,C,,3.6433644,34,0.1,-0.007801342,-0.028423132,final.json (C_eff = 0.018594 from R1),2.7499147
+R2:r2_e3_copy_next,R2,GPT-2 L,"copy_next @11,0,1",A,,6.5976131,11,0.3,-0.0077710009,-0.051270057,refine,3.0336741
 R2:r2_e3_hard_ot,R2,GPT-2 L,hard_ot,A,,6.0698352,34,0.4,-0.0085250998,-0.05174595,refine,3.0336741
 R2:r2_e5_poolA,R2,GPT-2 L,barycenter,A,,9.1696018,11,0.2,-0.004432435,-0.040643664,grid,3.0336741
 R2:r2_e5_poolD,R2,GPT-2 L,barycenter,D,,6.4307774,17,0.2,-0.0058408952,-0.037561496,grid,2.3678812
