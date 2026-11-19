@@ -326,6 +326,7 @@ def fig_gamma_profiles(runs, a, rep):
     rep.append("|---|---|---|---|---|---|---|")
     for ax, (title, pos, series) in zip(axes, panels):
         handles = []
+        any_viol = False
         for pool, run, lab in series:
             g, D, F, src = run.profile(pos)
             m, lo, hi = boot(D)
@@ -355,6 +356,7 @@ def fig_gamma_profiles(runs, a, rep):
                 handles.append(Line2D([], [], color=c, ls=POOL_LS[pool], marker=mk, label=lab or pool))
             else:
                 handles.append(plot_series(ax, g, m, lo, hi, F, pool, lab or pool))
+            any_viol |= bool((~F).any())
             for i in range(len(g)):
                 rows.append([title[:3], pool, run.label, pos, g[i], src[i], bool(F[i]),
                              m[i], "" if np.isnan(lo[i]) else lo[i], "" if np.isnan(hi[i]) else hi[i],
@@ -376,7 +378,8 @@ def fig_gamma_profiles(runs, a, rep):
         ax.set_xticks([1e-4, 1e-3, 1e-2, 1e-1, 1])
         ax.set_xlabel("gate γ")
         panel_title(ax, title)
-        handles.append(violates_handle())
+        if any_viol:  # only when the panel has a hollow point
+            handles.append(violates_handle())
         ax.legend(handles=handles, loc="lower left" if pos == 34 else "upper left", handlelength=2.2)
     axes[0].set_ylabel("ΔL / L0 (%)")
     fig.tight_layout(w_pad=1.0)
@@ -420,7 +423,8 @@ def fig_J_decomposition(runs, a, rep):
     ax.set_ylabel("contribution to J")
     panel_title(ax, "GPT-2 L, copy_next @ 34, pool A (R1)")
     h, l = ax.get_legend_handles_labels()
-    h.append(Line2D([], [], ls="none", marker="o", mfc="white", mec="black", label=VIOLATES))
+    if (~F).any():
+        h.append(Line2D([], [], ls="none", marker="o", mfc="white", mec="black", label=VIOLATES))
     ax.legend(handles=h, loc="upper left", ncol=1)
     fig.tight_layout()
     save(fig, "J_decomposition", a)
@@ -625,6 +629,7 @@ def fig_position_profiles(runs, a, rep):
     rep.append("## Fig. 4 `position_profiles` (ΔL(γ=0.1)/L0 by position)\n")
     for ax, (title, series) in zip(axes, panels):
         handles, means = [], {}
+        any_viol = False
         for pool, run in series:
             gi = int(np.where(np.isclose(run.gammas, 0.1))[0][0])
             pos = np.array(run.positions)
@@ -633,6 +638,7 @@ def fig_position_profiles(runs, a, rep):
             m, lo, hi = boot(run.diffs[o, gi, :])
             m, lo, hi = pct(m, run.L0), pct(lo, run.L0), pct(hi, run.L0)
             F = run.ok[o, gi]
+            any_viol |= bool((~F).any())
             handles.append(plot_series(ax, pos, m, lo, hi, F, pool, pool))
             means[pool] = dict(zip(pos.tolist(), m))
             for i in range(len(pos)):
@@ -644,11 +650,13 @@ def fig_position_profiles(runs, a, rep):
         ax.axhline(0, color=MUTED, lw=0.7, zorder=1)
         ax.set_xlabel("insertion position i (new block between i+1 and i+2)")
         panel_title(ax, title)
-        handles.append(violates_handle())
+        if any_viol:  # only when the panel has a hollow point
+            handles.append(violates_handle())
+        ncol = len(handles) if len(handles) <= 4 else 3
+        nrows = -(-len(handles) // ncol)
         lo_, hi_ = ax.get_ylim()
-        ax.set_ylim(lo_, hi_ + 0.42 * (hi_ - lo_))
-        pool_h, viol_h = handles[:-1], handles[-1]
-        ax.legend(handles=pool_h + [viol_h], loc="upper left", ncol=3, handlelength=2.0,
+        ax.set_ylim(lo_, hi_ + (0.22 if nrows == 1 else 0.42) * (hi_ - lo_))
+        ax.legend(handles=handles, loc="upper left", ncol=ncol, handlelength=2.0,
                   columnspacing=0.9, handletextpad=0.4)
         pools = list(means)
         rep.append(f"- Spearman ρ between pools, {title[:3]} (over common positions):")
