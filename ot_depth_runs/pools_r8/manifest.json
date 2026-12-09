@@ -1,0 +1,59 @@
+{
+ "repo": "HuggingFaceFW/fineweb-edu",
+ "dump": "CC-MAIN-2024-51",
+ "revision_requested": "main",
+ "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+ "min_chars": 200,
+ "order": "files sorted lexicographically, rows in file order",
+ "pools": [
+  {
+   "name": "L_sel",
+   "path": "pools_r8/L_sel.jsonl",
+   "docs": 1500,
+   "first": {
+    "file": "data/CC-MAIN-2024-51/000_00000.parquet",
+    "row": 0,
+    "index": 0
+   },
+   "last": {
+    "file": "data/CC-MAIN-2024-51/000_00000.parquet",
+    "row": 1499,
+    "index": 1499
+   },
+   "files": [
+    "data/CC-MAIN-2024-51/000_00000.parquet"
+   ],
+   "mean_chars": 4645.018666666667,
+   "dump_values": [
+    "CC-MAIN-2024-51"
+   ],
+   "sha256": "9484d0e485e7360f961761af758db407fd9aa16a2d672a6df55c9a411cbf37da"
+  },
+  {
+   "name": "L_conf",
+   "path": "pools_r8/L_conf.jsonl",
+   "docs": 1500,
+   "first": {
+    "file": "data/CC-MAIN-2024-51/000_00000.parquet",
+    "row": 1500,
+    "index": 1500
+   },
+   "last": {
+    "file": "data/CC-MAIN-2024-51/000_00000.parquet",
+    "row": 2999,
+    "index": 2999
+   },
+   "files": [
+    "data/CC-MAIN-2024-51/000_00000.parquet"
+   ],
+   "mean_chars": 4806.06,
+   "dump_values": [
+    "CC-MAIN-2024-51"
+   ],
+   "sha256": "d1804e49f57c3cae692c22f1dd5aa6aeb95def4a8e5a5ede528bfb0bc1b4e525"
+  }
+ ],
+ "created_utc": "2026-12-09T14:58:21Z",
+ "script_sha256": "1f1f550eba89f379ebed275f6bfa9a15dadf925e14b04414a5f379b9ccb13d63",
+ "skipped_short": 0
+}
