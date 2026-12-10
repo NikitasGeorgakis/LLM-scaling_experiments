@@ -1,0 +1,109 @@
+git: not a repository on this host
+NVIDIA H100, 560.35.03, 95830 MiB
+start 2026-12-09T15:30:34Z
+`torch_dtype` is deprecated! Use `dtype` instead!
+meta-llama/Llama-3.2-1B@4e20de362430cd3b72f300e6b0f18e50e7166e08 blocks=16 L0=2.524430 pool=pools_heldout/H_sel.jsonl (pile_H_sel) sha256=49cfa7352d9dd336 batches=(25, 8, 1024)
+V1 otdus_released  i=0: exact=True (max 0); rebuild identical=True
+V1 otdus_aligned   i=0: exact=True (max 0); rebuild identical=True
+    barycenter(gauge-fixed) i=0: 12.4s
+    barycenter(gauge-fixed) i=0: 12.4s
+V1 barycenter      i=0: exact=True (max 0); rebuild identical=True
+V1 naive           i=0: exact=True (max 0); rebuild identical=True
+V1 copy_next       i=0: exact=True (max 0); rebuild identical=True
+  otdus_released  pos  0: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-1.914e-05 | dL(g=1)=+5.785e-02 KL(1)=6.86e-02 | build 2s eval 157s
+  otdus_aligned   pos  0: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-2.525e-05 | dL(g=1)=+6.483e-02 KL(1)=7.03e-02 | build 0s eval 158s
+    barycenter(gauge-fixed) i=0: 12.4s
+  barycenter      pos  0: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-3.302e-05 | dL(g=1)=+1.232e-01 KL(1)=1.39e-01 | build 13s eval 157s
+  naive           pos  0: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-3.255e-05 | dL(g=1)=+6.501e-01 KL(1)=6.09e-01 | build 0s eval 157s
+  copy_next       pos  0: gamma*=0      dL=+0.000e+00 | lo: g=0.0003 dL=-6.788e-06 | dL(g=1)=+1.306e-01 KL(1)=1.27e-01 | build 0s eval 157s
+  otdus_released  pos  1: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+2.551e-07 | dL(g=1)=+8.105e-02 KL(1)=8.07e-02 | build 3s eval 157s
+  otdus_aligned   pos  1: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+1.454e-07 | dL(g=1)=+7.282e-02 KL(1)=6.85e-02 | build 0s eval 158s
+    barycenter(gauge-fixed) i=1: 12.4s
+  barycenter      pos  1: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+7.391e-08 | dL(g=1)=+1.291e-01 KL(1)=1.10e-01 | build 13s eval 157s
+  naive           pos  1: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+1.097e-07 | dL(g=1)=+2.045e-01 KL(1)=1.80e-01 | build 0s eval 157s
+  copy_next       pos  1: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-1.052e-04 | dL(g=1)=+1.247e-01 KL(1)=1.14e-01 | build 0s eval 157s
+  otdus_released  pos  2: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-3.891e-05 | dL(g=1)=+1.509e-02 KL(1)=1.52e-02 | build 2s eval 157s
+  otdus_aligned   pos  2: gamma*=0      dL=+0.000e+00 | lo: g=0.1    dL=-6.882e-05 | dL(g=1)=+1.445e-02 KL(1)=1.44e-02 | build 0s eval 157s
+    barycenter(gauge-fixed) i=2: 12.4s
+  barycenter      pos  2: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-2.592e-05 | dL(g=1)=+1.767e-01 KL(1)=1.18e-01 | build 13s eval 157s
+  naive           pos  2: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-9.847e-06 | dL(g=1)=+2.124e-01 KL(1)=1.24e-01 | build 0s eval 157s
+  copy_next       pos  2: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-1.130e-04 | dL(g=1)=+2.322e-01 KL(1)=1.65e-01 | build 0s eval 157s
+  otdus_released  pos  3: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-7.763e-06 | dL(g=1)=+1.161e-02 KL(1)=1.07e-02 | build 0s eval 157s
+  otdus_aligned   pos  3: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-1.289e-05 | dL(g=1)=+1.104e-02 KL(1)=1.12e-02 | build 0s eval 157s
+    barycenter(gauge-fixed) i=3: 12.4s
+  barycenter      pos  3: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-1.580e-05 | dL(g=1)=+6.223e-02 KL(1)=5.84e-02 | build 13s eval 157s
+  naive           pos  3: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-1.691e-05 | dL(g=1)=+7.933e-02 KL(1)=7.80e-02 | build 0s eval 157s
+  copy_next       pos  3: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-3.843e-05 | dL(g=1)=+1.241e-01 KL(1)=1.26e-01 | build 0s eval 157s
+  otdus_released  pos  4: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-3.835e-05 | dL(g=1)=+1.221e-02 KL(1)=1.29e-02 | build 0s eval 157s
+  otdus_aligned   pos  4: gamma*=0      dL=+0.000e+00 | lo: g=0.1    dL=-1.019e-04 | dL(g=1)=+1.151e-02 KL(1)=1.32e-02 | build 0s eval 157s
+    barycenter(gauge-fixed) i=4: 12.4s
+  barycenter      pos  4: gamma*=0      dL=+0.000e+00 | lo: g=0.003  dL=-3.958e-07 | dL(g=1)=+8.304e-02 KL(1)=7.22e-02 | build 13s eval 157s
+  naive           pos  4: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-1.397e-05 | dL(g=1)=+9.586e-02 KL(1)=9.82e-02 | build 0s eval 157s
+  copy_next       pos  4: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-2.328e-04 | dL(g=1)=+1.028e-01 KL(1)=1.03e-01 | build 0s eval 157s
+  otdus_released  pos  5: gamma*=0      dL=+0.000e+00 | lo: g=0.1    dL=-8.912e-05 | dL(g=1)=+4.722e-03 KL(1)=5.21e-03 | build 2s eval 157s
+  otdus_aligned   pos  5: gamma*=0      dL=+0.000e+00 | lo: g=0.1    dL=-1.120e-04 | dL(g=1)=+6.074e-03 KL(1)=6.95e-03 | build 0s eval 158s
+    barycenter(gauge-fixed) i=5: 12.4s
+  barycenter      pos  5: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-1.013e-05 | dL(g=1)=+5.346e-02 KL(1)=5.41e-02 | build 13s eval 157s
+  naive           pos  5: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-1.441e-05 | dL(g=1)=+7.737e-02 KL(1)=7.76e-02 | build 0s eval 157s
+  copy_next       pos  5: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-2.764e-04 | dL(g=1)=+1.183e-01 KL(1)=9.09e-02 | build 0s eval 157s
+  otdus_released  pos  6: gamma*=0      dL=+0.000e+00 | lo: g=0.1    dL=-7.552e-05 | dL(g=1)=+8.310e-03 KL(1)=6.20e-03 | build 0s eval 157s
+  otdus_aligned   pos  6: gamma*=0      dL=+0.000e+00 | lo: g=0.1    dL=-1.393e-04 | dL(g=1)=+1.315e-02 KL(1)=9.11e-03 | build 0s eval 157s
+    barycenter(gauge-fixed) i=6: 12.4s
+  barycenter      pos  6: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-8.076e-05 | dL(g=1)=+3.996e-02 KL(1)=3.28e-02 | build 13s eval 157s
+  naive           pos  6: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-3.840e-05 | dL(g=1)=+5.584e-02 KL(1)=4.96e-02 | build 0s eval 157s
+  copy_next       pos  6: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-1.717e-04 | dL(g=1)=+8.797e-02 KL(1)=7.58e-02 | build 0s eval 157s
+  otdus_released  pos  7: gamma*=0      dL=+0.000e+00 | lo: g=0.1    dL=-9.200e-05 | dL(g=1)=+6.758e-03 KL(1)=7.65e-03 | build 3s eval 157s
+  otdus_aligned   pos  7: gamma*=0      dL=+0.000e+00 | lo: g=0.1    dL=-9.079e-05 | dL(g=1)=+9.560e-03 KL(1)=1.09e-02 | build 0s eval 157s
+    barycenter(gauge-fixed) i=7: 12.4s
+  barycenter      pos  7: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-4.954e-05 | dL(g=1)=+4.021e-02 KL(1)=3.75e-02 | build 13s eval 157s
+  naive           pos  7: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-5.247e-05 | dL(g=1)=+6.018e-02 KL(1)=5.88e-02 | build 0s eval 157s
+  copy_next       pos  7: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-2.186e-04 | dL(g=1)=+8.249e-02 KL(1)=7.98e-02 | build 0s eval 157s
+  otdus_released  pos  8: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-2.518e-05 | dL(g=1)=+7.586e-03 KL(1)=6.65e-03 | build 2s eval 157s
+  otdus_aligned   pos  8: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-3.202e-05 | dL(g=1)=+1.026e-02 KL(1)=9.11e-03 | build 0s eval 157s
+    barycenter(gauge-fixed) i=8: 12.4s
+  barycenter      pos  8: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-8.742e-05 | dL(g=1)=+5.016e-02 KL(1)=4.26e-02 | build 13s eval 157s
+  naive           pos  8: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-8.794e-05 | dL(g=1)=+7.565e-02 KL(1)=6.70e-02 | build 0s eval 157s
+  copy_next       pos  8: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-1.505e-04 | dL(g=1)=+1.579e-01 KL(1)=1.54e-01 | build 0s eval 157s
+  otdus_released  pos  9: gamma*=0      dL=+0.000e+00 | lo: g=0.0003 dL=-2.384e-09 | dL(g=1)=+1.262e-02 KL(1)=1.24e-02 | build 2s eval 157s
+  otdus_aligned   pos  9: gamma*=0      dL=+0.000e+00 | lo: g=0.003  dL=-2.408e-07 | dL(g=1)=+1.602e-02 KL(1)=1.52e-02 | build 0s eval 157s
+    barycenter(gauge-fixed) i=9: 12.4s
+  barycenter      pos  9: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+1.431e-08 | dL(g=1)=+5.615e-02 KL(1)=5.05e-02 | build 13s eval 157s
+  naive           pos  9: gamma*=0      dL=+0.000e+00 | lo: g=0.003  dL=-1.993e-06 | dL(g=1)=+7.481e-02 KL(1)=6.71e-02 | build 0s eval 157s
+  copy_next       pos  9: gamma*=0      dL=+0.000e+00 | lo: g=0.003  dL=-1.314e-05 | dL(g=1)=+1.517e-01 KL(1)=1.57e-01 | build 0s eval 157s
+  otdus_released  pos 10: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-6.318e-06 | dL(g=1)=+1.202e-02 KL(1)=1.20e-02 | build 0s eval 157s
+  otdus_aligned   pos 10: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-3.221e-06 | dL(g=1)=+1.584e-02 KL(1)=1.52e-02 | build 0s eval 157s
+    barycenter(gauge-fixed) i=10: 12.4s
+  barycenter      pos 10: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+4.530e-08 | dL(g=1)=+6.808e-02 KL(1)=5.83e-02 | build 13s eval 157s
+  naive           pos 10: gamma*=0      dL=+0.000e+00 | lo: g=0.0003 dL=-9.298e-08 | dL(g=1)=+7.351e-02 KL(1)=6.42e-02 | build 0s eval 157s
+  copy_next       pos 10: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-1.488e-05 | dL(g=1)=+1.824e-01 KL(1)=2.06e-01 | build 0s eval 157s
+  otdus_released  pos 11: gamma*=0      dL=+0.000e+00 | lo: g=0.1    dL=-1.014e-04 | dL(g=1)=+7.565e-03 KL(1)=5.97e-03 | build 2s eval 157s
+  otdus_aligned   pos 11: gamma*=0      dL=+0.000e+00 | lo: g=0.1    dL=-1.042e-04 | dL(g=1)=+7.340e-03 KL(1)=6.34e-03 | build 0s eval 157s
+    barycenter(gauge-fixed) i=11: 12.4s
+  barycenter      pos 11: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-2.279e-06 | dL(g=1)=+4.040e-02 KL(1)=3.48e-02 | build 13s eval 157s
+  naive           pos 11: gamma*=0      dL=+0.000e+00 | lo: g=0.003  dL=-1.624e-06 | dL(g=1)=+5.235e-02 KL(1)=4.55e-02 | build 0s eval 157s
+  copy_next       pos 11: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-1.013e-04 | dL(g=1)=+1.724e-01 KL(1)=1.53e-01 | build 0s eval 157s
+  otdus_released  pos 12: gamma*=0      dL=+0.000e+00 | lo: g=0.0003 dL=-2.384e-09 | dL(g=1)=+1.077e-02 KL(1)=9.38e-03 | build 0s eval 157s
+  otdus_aligned   pos 12: gamma*=0      dL=+0.000e+00 | lo: g=0.0003 dL=-6.437e-08 | dL(g=1)=+1.243e-02 KL(1)=1.09e-02 | build 0s eval 157s
+    barycenter(gauge-fixed) i=12: 12.4s
+  barycenter      pos 12: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-4.824e-05 | dL(g=1)=+3.912e-02 KL(1)=3.51e-02 | build 13s eval 157s
+  naive           pos 12: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-3.143e-05 | dL(g=1)=+5.259e-02 KL(1)=4.66e-02 | build 0s eval 157s
+  copy_next       pos 12: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-3.780e-05 | dL(g=1)=+1.659e-01 KL(1)=1.57e-01 | build 0s eval 157s
+  otdus_released  pos 13: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=-2.384e-09 | dL(g=1)=+1.534e-02 KL(1)=1.60e-02 | build 3s eval 157s
+  otdus_aligned   pos 13: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+5.960e-08 | dL(g=1)=+2.043e-02 KL(1)=2.02e-02 | build 0s eval 157s
+    barycenter(gauge-fixed) i=13: 12.4s
+  barycenter      pos 13: gamma*=0      dL=+0.000e+00 | lo: g=0.003  dL=-7.558e-07 | dL(g=1)=+6.316e-02 KL(1)=6.92e-02 | build 13s eval 157s
+  naive           pos 13: gamma*=0      dL=+0.000e+00 | lo: g=0.001  dL=-2.432e-07 | dL(g=1)=+6.792e-02 KL(1)=6.51e-02 | build 0s eval 157s
+  copy_next       pos 13: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-1.511e-05 | dL(g=1)=+1.635e-01 KL(1)=1.29e-01 | build 0s eval 157s
+  otdus_released  pos 14: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+3.576e-08 | dL(g=1)=+3.490e-02 KL(1)=3.43e-02 | build 2s eval 157s
+  otdus_aligned   pos 14: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+1.311e-07 | dL(g=1)=+1.417e-01 KL(1)=1.64e-01 | build 0s eval 157s
+    barycenter(gauge-fixed) i=14: 12.4s
+  barycenter      pos 14: gamma*=0      dL=+0.000e+00 | lo: g=0.001  dL=-7.391e-08 | dL(g=1)=+9.278e-02 KL(1)=8.09e-02 | build 13s eval 157s
+  naive           pos 14: gamma*=0      dL=+0.000e+00 | lo: g=0.003  dL=-3.903e-06 | dL(g=1)=+1.128e-01 KL(1)=9.82e-02 | build 0s eval 157s
+  copy_next       pos 14: gamma*=0      dL=+0.000e+00 | lo: g=0.001  dL=-6.809e-06 | dL(g=1)=+4.034e+00 KL(1)=4.74e+00 | build 0s eval 157s
+== otdus_released: retained under J: screen 0/15, refine 0/0; loss-only best: i=11 g=0.1 dL=-1.0137e-04 (-0.004%)
+== otdus_aligned: retained under J: screen 0/15, refine 0/0; loss-only best: i=6 g=0.1 dL=-1.3927e-04 (-0.006%)
+== barycenter: retained under J: screen 0/15, refine 0/0; loss-only best: i=8 g=0.03 dL=-8.7423e-05 (-0.003%)
+== naive: retained under J: screen 0/15, refine 0/0; loss-only best: i=8 g=0.03 dL=-8.7943e-05 (-0.003%)
+== copy_next: retained under J: screen 0/15, refine 0/0; loss-only best: i=5 g=0.03 dL=-2.7644e-04 (-0.011%)
+done in 12151s -> runs/r8/pile_H
+end 2026-12-09T18:53:40Z

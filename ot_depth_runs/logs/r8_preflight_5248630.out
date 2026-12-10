@@ -1,0 +1,71 @@
+git: not a repository on this host
+NVIDIA H100, 560.35.03, 95830 MiB
+start 2026-12-09T15:11:28Z
+`torch_dtype` is deprecated! Use `dtype` instead!
+[PASS] V0_config {'got': {'model_type': 'llama', 'num_hidden_layers': 16, 'hidden_size': 2048, 'intermediate_size': 8192, 'num_attention_heads': 32, 'num_key_value_heads': 8, 'vocab_size': 128256, 'tie_word_embeddings': True}}
+[PASS] V0_tokenizer_eos {'eos': 128001, 'bos': 128000}
+[INFO] forward 0.530s; screen ~0.62 GPU-h per arm (+0.16 refine)
+[PASS] V1_otdus_released {'i': 7, 'max_abs': 0.0, 'build_s': 5.520644187927246}
+[PASS] D_otdus_released_rebuild_identical {'i': 7}
+[PASS] V1_otdus_aligned {'i': 7, 'max_abs': 0.0, 'build_s': 1.1468822956085205}
+[PASS] D_otdus_aligned_rebuild_identical {'i': 7}
+[PASS] V1_barycenter {'i': 7, 'max_abs': 0.0, 'build_s': 13.780471324920654}
+[PASS] D_barycenter_rebuild_identical {'i': 7}
+[PASS] V1_naive {'i': 7, 'max_abs': 0.0, 'build_s': 1.0803496837615967}
+[PASS] D_naive_rebuild_identical {'i': 7}
+[PASS] V1_copy_next {'i': 7, 'max_abs': 0.0, 'build_s': 1.080369472503662}
+[PASS] D_copy_next_rebuild_identical {'i': 7}
+  V2 i= 0: identical=True (max 0.00e+00) [2s]
+  V2 i= 1: identical=True (max 0.00e+00) [4s]
+  V2 i= 2: identical=True (max 0.00e+00) [2s]
+  V2 i= 3: identical=True (max 0.00e+00) [0s]
+  V2 i= 4: identical=True (max 0.00e+00) [0s]
+  V2 i= 5: identical=True (max 0.00e+00) [2s]
+  V2 i= 6: identical=True (max 0.00e+00) [0s]
+  V2 i= 7: identical=True (max 0.00e+00) [4s]
+  V2 i= 8: identical=True (max 0.00e+00) [2s]
+  V2 i= 9: identical=True (max 0.00e+00) [2s]
+  V2 i=10: identical=True (max 0.00e+00) [1s]
+  V2 i=11: identical=True (max 0.00e+00) [2s]
+  V2 i=12: identical=True (max 0.00e+00) [1s]
+  V2 i=13: identical=True (max 0.00e+00) [4s]
+  V2 i=14: identical=True (max 0.00e+00) [2s]
+[PASS] V2_otdus_zero_identity_all_positions {'per_position': {'0': {'bit_identical': True, 'max_abs': 0.0}, '1': {'bit_identical': True, 'max_abs': 0.0}, '2': {'bit_identical': True, 'max_abs': 0.0}, '3': {'bit_identical': True, 'max_abs': 0.0}, '4': {'bit_identical': True, 'max_abs': 0.0}, '5': {'bit_identical': True, 'max_abs': 0.0}, '6': {'bit_identical': True, 'max_abs': 0.0}, '7': {'bit_identical': True, 'max_abs': 0.0}, '8': {'bit_identical': True, 'max_abs': 0.0}, '9': {'bit_identical': True, 'max_abs': 0.0}, '10': {'bit_identical': True, 'max_abs': 0.0}, '11': {'bit_identical': True, 'max_abs': 0.0}, '12': {'bit_identical': True, 'max_abs': 0.0}, '13': {'bit_identical': True, 'max_abs': 0.0}, '14': {'bit_identical': True, 'max_abs': 0.0}}}
+[PASS] V3_blocks_restored {'n_blocks': 16, 'num_hidden_layers': 16}
+/home/georgaki/ot_depth_runs/r8_preflight.py:179: RuntimeWarning: All-NaN slice encountered
+  v5[k] = {kk: (float(np.nanmedian(v)) if isinstance(v, list) else v)
+[INFO] V5 medians over positions:
+    input_layernorm.weight|aligned|fused                    {'aligned_over_prev': nan, 'fused_over_next': 0.986523261128427, 'cos_fused_next': 0.9987920799253847}
+    input_layernorm.weight|released|fused                   {'aligned_over_prev': nan, 'fused_over_next': 0.986523261128427, 'cos_fused_next': 0.9987920799253847}
+    mlp.down_proj.weight|aligned|fused                      {'aligned_over_prev': 0.041311386887595294, 'fused_over_next': 0.5014800001915443, 'cos_fused_next': 0.9991591920460496}
+    mlp.down_proj.weight|released|fused                     {'aligned_over_prev': 1.598720025880322e-05, 'fused_over_next': 0.5000005256265707, 'cos_fused_next': 0.999999999869988}
+    mlp.down_proj.weight|shared                             {'niter': 10.0, 'numerr': 2, 'nonconv': 0, 'coldev': 2.384185791015625e-07, 'underflow': 0.0}
+    mlp.gate_proj.weight|aligned                            {'niter': 10.0, 'numerr': 2, 'nonconv': 0, 'coldev': 3.5762786865234375e-07, 'underflow': 0.0}
+    mlp.gate_proj.weight|aligned|fused                      {'aligned_over_prev': 0.00443764286820444, 'fused_over_next': 0.5000212740200389, 'cos_fused_next': 0.9999896632844054}
+    mlp.gate_proj.weight|released                           {'niter': 10.0, 'numerr': 2, 'nonconv': 0, 'coldev': 5.9604644775390625e-06, 'underflow': 0.0}
+    mlp.gate_proj.weight|released|fused                     {'aligned_over_prev': 2.642795951378141e-10, 'fused_over_next': 0.5, 'cos_fused_next': 1.0}
+    mlp.up_proj.weight|aligned                              {'niter': 10.0, 'numerr': 2, 'nonconv': 0, 'coldev': 3.5762786865234375e-07, 'underflow': 0.0}
+    mlp.up_proj.weight|aligned|fused                        {'aligned_over_prev': 0.00022374386738141102, 'fused_over_next': 0.5000015929280869, 'cos_fused_next': 0.9999999763563188}
+    mlp.up_proj.weight|released                             {'niter': 0.0, 'numerr': 2, 'nonconv': 0, 'coldev': 6.735324859619141e-06, 'underflow': 0.0}
+    mlp.up_proj.weight|released|fused                       {'aligned_over_prev': 8.457975135592606e-12, 'fused_over_next': 0.5, 'cos_fused_next': 1.0}
+    post_attention_layernorm.weight|aligned|fused           {'aligned_over_prev': 0.9953380678280461, 'fused_over_next': 0.9760619953433972, 'cos_fused_next': 0.9995241184328786}
+    post_attention_layernorm.weight|released|fused          {'aligned_over_prev': 0.5002411511376974, 'fused_over_next': 0.7384790293900423, 'cos_fused_next': 0.9999084158015468}
+    self_attn.k_proj.weight|aligned|fused                   {'aligned_over_prev': 0.2206497662697968, 'fused_over_next': 0.5418460546565913, 'cos_fused_next': 0.9803166529552783}
+    self_attn.k_proj.weight|released|fused                  {'aligned_over_prev': 0.0004309565665967093, 'fused_over_next': 0.5000614649949847, 'cos_fused_next': 0.9999999126213608}
+    self_attn.k_proj.weight|shared                          {'niter': 120.0, 'numerr': 0, 'nonconv': 5, 'coldev': 2.384185791015625e-07, 'underflow': 0.0}
+    self_attn.o_proj.weight|aligned|fused                   {'aligned_over_prev': 0.04704925606178745, 'fused_over_next': 0.5026238203154418, 'cos_fused_next': 0.9990308596004784}
+    self_attn.o_proj.weight|released|fused                  {'aligned_over_prev': 2.2973280348428146e-05, 'fused_over_next': 0.5000009237602878, 'cos_fused_next': 0.9999999997666217}
+    self_attn.o_proj.weight|shared                          {'niter': 20.0, 'numerr': 0, 'nonconv': 0, 'coldev': 2.384185791015625e-07, 'underflow': 0.0}
+    self_attn.q_proj.weight|aligned|fused                   {'aligned_over_prev': 0.14815529356860893, 'fused_over_next': 0.5232073555425057, 'cos_fused_next': 0.9906496379940553}
+    self_attn.q_proj.weight|released|fused                  {'aligned_over_prev': 7.234145273412412e-05, 'fused_over_next': 0.5000091681235403, 'cos_fused_next': 0.9999999975782522}
+    self_attn.q_proj.weight|shared                          {'niter': 40.0, 'numerr': 0, 'nonconv': 0, 'coldev': 3.5762786865234375e-07, 'underflow': 0.0}
+    self_attn.v_proj.weight|aligned|fused                   {'aligned_over_prev': 0.04617361485042014, 'fused_over_next': 0.5028272837645044, 'cos_fused_next': 0.9990912768586859}
+    self_attn.v_proj.weight|released|fused                  {'aligned_over_prev': 9.018284010397564e-05, 'fused_over_next': 0.5000046514470515, 'cos_fused_next': 0.9999999964798504}
+    self_attn.v_proj.weight|shared                          {'niter': 9999.0, 'numerr': 0, 'nonconv': 8, 'coldev': 2.384185791015625e-07, 'underflow': 0.0}
+[PASS] V5_diagnostics_recorded {'positions': 15}
+[PASS] V4_gauge_fix_function_preserving {'per_block': {'0': {'rel_change': 9.352003189633251e-07, 'up_norm_maxdev': 1.1920928955078125e-07}, '7': {'rel_change': 8.902857189241331e-07, 'up_norm_maxdev': 1.1920928955078125e-07}, '14': {'rel_change': 9.339568123323261e-07, 'up_norm_maxdev': 1.1920928955078125e-07}}}
+  V5b released: max rel diff 3.02e-07 [9s]
+  V5b aligned: max rel diff 3.82e-07 [3s]
+[INFO] V5b CPU vs GPU fused weights: worst relative difference 3.82e-07
+PREFLIGHT PASSED
+end 2026-12-09T15:14:33Z

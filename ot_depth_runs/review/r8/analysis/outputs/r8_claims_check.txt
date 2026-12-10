@@ -1,0 +1,16 @@
+fwe_sel: cells gamma>0: 840; cells with gamma>=0.1: 360, of which dL<0: 0; (arm,pos) with latency term >0.1%: 0/75, max 0.04%
+pile_H: cells gamma>0: 750; cells with gamma>=0.1: 300, of which dL<0: 18; (arm,pos) with latency term >0.1%: 1/75, max 2.26%
+TinyLlama best small-gamma: -0.038930249731363 %; Mistral: -0.003969440187864245 %
+Kaplan parity Llama: alpha_N/L = 0.475 % ; ratio to 0.0075% = 63.333333333333336 ; to 0.011% = 43.18181818181818
+OOS L0 2.383135363459587 pool sha d1804e49f57c3cae692c22f1dd5aa6aeb95def4a8e5a5ede528bfb0bc1b4e525
+sel pool sha 9484d0e485e7360f961761af758db407fd9aa16a2d672a6df55c9a411cbf37da L0 2.3783818244934083 ppl 10.787432773414137
+copy_next loss_only {'i': 7, 'gamma': 0.03, 'dL_sel': -0.00014523029327392578, 'rel': -6.106264846892681e-05, 'ci': [-0.00025239300727844234, -2.958083152771013e-05], 'KL': 0.00022243577404879034, 'rep': 1.8159518099079064e-05}
+otdus_released 6 0.03 -0.900 [-3.826, 1.872] src=screen
+otdus_aligned 12 0.05 -2.392 [-5.606, 0.662] src=refine
+barycenter 12 0.01 -0.801 [-1.996, 0.456] src=screen
+naive 14 0.01 -1.175 [-3.366, 0.658] src=screen
+OOS otdus_released -0.393 [-2.579, 1.844] p=0.367 J_retains=False
+OOS otdus_aligned -0.443 [-3.543, 2.598] p=0.388 J_retains=False
+OOS barycenter -0.506 [-1.564, 0.578] p=0.186 J_retains=False
+OOS naive -0.147 [-1.600, 1.253] p=0.42 J_retains=False
+OOS copy_next -17.940 [-27.572, -8.557] p=0.000324 J_retains=False

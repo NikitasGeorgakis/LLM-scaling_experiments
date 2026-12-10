@@ -1,0 +1,18 @@
+R1b copy_next@34, pool C: n=40 mean=-7.8013e-03 lag-1 autocorr=+0.03
+   iid bootstrap [-12.46  -4.7 ]  t [-11.99  -3.62]  block(2) [-12.09  -4.88]  block(4) [-11.97  -4.88]  block(8) [-10.82  -5.17]  (units of 0.001 nats)
+   negative batches 38/40; largest single batch = 25.9% of the total; mean without it -5.9266e-03, CI [-7.75 -4.3 ]
+R8 otdus_released__lossonly: n=40 mean=-3.9279e-06 lag-1 autocorr=-0.02
+   iid bootstrap [-2.57  1.87]  t [-2.72  1.93]  block(2) [-2.52  1.81]  block(4) [-2.46  1.93]  block(8) [-2.21  1.43]  (units of 1e-05 nats)
+   negative batches 23/40; largest single batch = 110.2% of the total; mean without it 4.0959e-07, CI [-1.98  2.26]
+R8 otdus_aligned__lossonly: n=40 mean=-4.4346e-06 lag-1 autocorr=+0.04
+   iid bootstrap [-3.53  2.56]  t [-3.58  2.7 ]  block(2) [-3.65  2.68]  block(4) [-3.47  2.35]  block(8) [-3.83  2.03]  (units of 1e-05 nats)
+   negative batches 23/40; largest single batch = 151.6% of the total; mean without it 2.3475e-06, CI [-2.46  3.09]
+R8 barycenter__lossonly: n=40 mean=-5.0604e-06 lag-1 autocorr=-0.04
+   iid bootstrap [-1.57  0.66]  t [-1.64  0.63]  block(2) [-1.69  0.7 ]  block(4) [-1.73  0.8 ]  block(8) [-1.56  0.36]  (units of 1e-05 nats)
+   negative batches 24/40; largest single batch = 35.1% of the total; mean without it -3.3684e-06, CI [-1.36  0.78]
+R8 naive__lossonly: n=40 mean=-1.4693e-06 lag-1 autocorr=-0.13
+   iid bootstrap [-1.53  1.24]  t [-1.61  1.31]  block(2) [-1.6   1.31]  block(4) [-1.6   1.37]  block(8) [-1.68  1.16]  (units of 1e-05 nats)
+   negative batches 17/40; largest single batch = 172.4% of the total; mean without it 1.0912e-06, CI [-1.21  1.45]
+R8 copy_next__lossonly: n=40 mean=-1.7940e-04 lag-1 autocorr=-0.10
+   iid bootstrap [-27.42  -8.74]  t [-27.73  -8.15]  block(2) [-26.43  -9.7 ]  block(4) [-26.61  -8.8 ]  block(8) [-26.48  -8.49]  (units of 1e-05 nats)
+   negative batches 26/40; largest single batch = 14.2% of the total; mean without it -1.5790e-04, CI [-24.36  -7.13]

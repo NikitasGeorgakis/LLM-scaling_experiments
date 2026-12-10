@@ -1,0 +1,46 @@
+== cand hashes identical across jobs (fwe_sel vs pile_H) ==
+   otdus_released  15/15 identical
+   otdus_aligned   15/15 identical
+   barycenter      15/15 identical
+   naive           15/15 identical
+   copy_next       15/15 identical
+== C_eff per (arm, position): latency term ==
+   fwe_sel: cells 75, latency term > 0.01%: 12, max measured latency fraction 0.04%  (param-only Ceff 0.03518)
+   pile_H: cells 75, latency term > 0.01%: 6, max measured latency fraction 2.26%  (param-only Ceff 0.03518)
+== copy_next gamma=1 without position 14 ==
+   fwe_sel: mean all 15.45%  mean i<14 4.85%  top-half i=7..13 5.36%  max i<14 6.93%  i=14 163.9%  KL(i=14) 3.950
+   pile_H: mean all 15.93%  mean i<14 5.65%  top-half i=7..13 6.09%  max i<14 9.20%  i=14 159.8%  KL(i=14) 4.743
+== OT-DUS diagnostics ==
+   diagnostics identical across the two screen jobs: True ; vs preflight: True
+   numerical-error stops: {'mlp.gate_proj.weight|released': [0, 14], 'mlp.up_proj.weight|released': [0, 14], 'mlp.gate_proj.weight|aligned': [0, 14], 'mlp.up_proj.weight|aligned': [0, 14], 'mlp.down_proj.weight|shared': [5, 6]}
+   kernel underflow (pos, frac, zero cols): {'self_attn.q_proj.weight|shared': [(0, 0.0, 0)], 'mlp.up_proj.weight|released': [(0, 0.0001, 1), (14, 0.0001, 1)], 'mlp.up_proj.weight|aligned': [(0, 0.0001, 1), (14, 0.0001, 1)], 'mlp.down_proj.weight|shared': [(4, 0.0, 0), (5, 0.0, 1), (6, 0.0005, 1), (7, 0.0005, 0), (8, 0.0, 0), (9, 0.0, 0)], 'mlp.gate_proj.weight|released': [(14, 0.0001, 3)], 'mlp.gate_proj.weight|aligned': [(14, 0.0001, 3)]}
+   identity fallback columns: {'mlp.gate_proj.weight': [(0, 2), (14, 3)], 'mlp.up_proj.weight': [(0, 1), (14, 1)], 'mlp.down_proj.weight': [(5, 1), (6, 1)]}
+   eff. sources (median over positions; min..max) and n:
+      mlp.down_proj.weight|shared      n=[2048, 2048] eff median   1963.0 [58.6..1968.7] iters med 10 nonconv 0 max col-marg dev (converged plans) 1.1e-06
+      mlp.gate_proj.weight|aligned     n=[8192, 8192] eff median   8191.7 [8191.1..8191.8] iters med 10 nonconv 0 max col-marg dev (converged plans) 4.8e-07
+      mlp.gate_proj.weight|released    n=[8192, 8192] eff median   8192.0 [8192.0..8192.0] iters med 10 nonconv 0 max col-marg dev (converged plans) 6.4e-06
+      mlp.up_proj.weight|aligned       n=[8192, 8192] eff median   8191.8 [8191.5..8191.9] iters med 10 nonconv 0 max col-marg dev (converged plans) 4.8e-07
+      mlp.up_proj.weight|released      n=[8192, 8192] eff median   8192.0 [8192.0..8192.0] iters med 0 nonconv 0 max col-marg dev (converged plans) 7.4e-06
+      self_attn.k_proj.weight|shared   n=[512, 512] eff median    168.9 [81.9..270.1] iters med 120 nonconv 5 max col-marg dev (converged plans) 2.4e-07
+      self_attn.o_proj.weight|shared   n=[2048, 2048] eff median   1980.4 [1933.1..2000.4] iters med 20 nonconv 0 max col-marg dev (converged plans) 1.1e-06
+      self_attn.q_proj.weight|shared   n=[2048, 2048] eff median   1087.0 [582.0..1379.0] iters med 40 nonconv 0 max col-marg dev (converged plans) 1.4e-06
+      self_attn.v_proj.weight|shared   n=[512, 512] eff median    494.3 [418.8..501.3] iters med 9999 nonconv 8 max col-marg dev (converged plans) 2.4e-07
+   fused diagnostics (median, min..max over 15 positions):
+      released self_attn.q_proj.weight            aligned/prev med 7.23e-05 [4.7e-05..0.00016]  fused/next med 0.5000 [0.500..0.500]  cos med 1.0000 [min 1.0000]
+      released self_attn.k_proj.weight            aligned/prev med 0.000431 [0.00022..0.00067]  fused/next med 0.5001 [0.500..0.500]  cos med 1.0000 [min 1.0000]
+      released self_attn.v_proj.weight            aligned/prev med 9.02e-05 [8.7e-05..0.00014]  fused/next med 0.5000 [0.500..0.500]  cos med 1.0000 [min 1.0000]
+      released self_attn.o_proj.weight            aligned/prev med 2.3e-05 [1.3e-05..5e-05]  fused/next med 0.5000 [0.500..0.500]  cos med 1.0000 [min 1.0000]
+      released mlp.gate_proj.weight               aligned/prev med 2.64e-10 [9.2e-16..6.1e-10]  fused/next med 0.5000 [0.500..0.500]  cos med 1.0000 [min 1.0000]
+      released mlp.up_proj.weight                 aligned/prev med 8.46e-12 [5.2e-17..3.5e-11]  fused/next med 0.5000 [0.500..0.500]  cos med 1.0000 [min 1.0000]
+      released mlp.down_proj.weight               aligned/prev med 1.6e-05 [2e-14..3.9e-05]  fused/next med 0.5000 [0.500..0.500]  cos med 1.0000 [min 1.0000]
+      released post_attention_layernorm.weight    aligned/prev med 0.5 [0.5..0.5]  fused/next med 0.7385 [0.698..0.751]  cos med 0.9999 [min 0.9990]
+      released input_layernorm.weight             aligned/prev med nan [nan..nan]  fused/next med 0.9865 [0.750..1.056]  cos med 0.9988 [min 0.9561]
+      aligned  self_attn.q_proj.weight            aligned/prev med 0.148 [0.097..0.33]  fused/next med 0.5232 [0.511..0.596]  cos med 0.9906 [min 0.9613]
+      aligned  self_attn.k_proj.weight            aligned/prev med 0.221 [0.11..0.34]  fused/next med 0.5418 [0.513..0.592]  cos med 0.9803 [min 0.9642]
+      aligned  self_attn.v_proj.weight            aligned/prev med 0.0462 [0.044..0.069]  fused/next med 0.5028 [0.502..0.515]  cos med 0.9991 [min 0.9979]
+      aligned  self_attn.o_proj.weight            aligned/prev med 0.047 [0.027..0.1]  fused/next med 0.5026 [0.502..0.504]  cos med 0.9990 [min 0.9959]
+      aligned  mlp.gate_proj.weight               aligned/prev med 0.00444 [0.00091..0.01]  fused/next med 0.5000 [0.500..0.500]  cos med 1.0000 [min 0.9999]
+      aligned  mlp.up_proj.weight                 aligned/prev med 0.000224 [0.00015..0.0006]  fused/next med 0.5000 [0.500..0.500]  cos med 1.0000 [min 1.0000]
+      aligned  mlp.down_proj.weight               aligned/prev med 0.0413 [0.024..0.11]  fused/next med 0.5015 [0.501..0.503]  cos med 0.9992 [min 0.9947]
+      aligned  post_attention_layernorm.weight    aligned/prev med 0.995 [0.99..1]  fused/next med 0.9761 [0.895..0.999]  cos med 0.9995 [min 0.9983]
+      aligned  input_layernorm.weight             aligned/prev med nan [nan..nan]  fused/next med 0.9865 [0.750..1.056]  cos med 0.9988 [min 0.9561]
