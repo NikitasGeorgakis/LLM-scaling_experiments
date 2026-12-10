@@ -1,115 +1,145 @@
-# OT-BLI: Training-free depth up-scaling via Optimal-Transport Barycentric Layer Insertion
+# OT-BLI: training-free layer insertion with an exact safe fallback
 
-Code and results supporting the paper's scaling experiments. This repo
-contains two packages that share a single source of truth for the
-pre-registered gate objective (`otbli.config.GateConfig`):
+Code, SLURM scripts, logs, results and provenance for the paper
+*Training-Free Depth Up-Scaling with an Exact Safe Fallback:
+Optimal-Transport Barycentric Layer Insertion and a Pre-specified Null*
+(N. Georgakis, EPFL; manuscript in preparation, working title).
 
-- **`otbli/`** -- the core OT-BLI method: builds a barycentric layer between
-  adjacent frozen transformer blocks via a residual gate `G_{m,gamma}(h) =
-  (1-gamma)h + gamma*G_m(h)`, and the primary two-stage
-  screening/confirmation protocol (Sections 3-6 of the paper). Evaluated on
-  Pythia (70M-1B), GPT-2 Large, TinyLlama, and Mistral-7B.
-- **`ot_depth_runs/`** -- a second, independent screening pipeline used for
-  the extended experiment set (E1-E7 in the paper's Section 11): additional
-  candidate constructions (`copy_next`, `hard_ot`, `naive`, alongside
-  `barycenter`), multi-pool stability testing, and multiplicity-honest
-  (max-t) inference.
+The paper asks whether a pretrained language model can be made deeper,
+without any training, by inserting a new block between two adjacent frozen
+ones. The block enters through a residual gate
+`G_{m,gamma}(h) = (1 - gamma) h + gamma G_m(h)`, whose `gamma = 0` endpoint
+recovers the base model bit-exactly. The gate value is chosen by a
+pre-specified objective `J` that charges the inserted block for its compute
+(constants: `GateConfig` in `otbli/otbli/config.py`), with a materiality
+margin of 1e-3 nats, and is confirmed once on a disjoint pool.
 
-## Results summary
+## Results in brief
 
-Every experiment below used the pre-registered multi-term objective *J*
-(eq. 3.41), with its certified safe-fallback guarantee (eq. 3.47): the
-retained gate defaults to gamma\*=0 (exact base-model recovery) unless a
-candidate's loss improvement clears the delta=1e-3 nats materiality
-threshold **after** accounting for KL divergence, representation drift, and
-efficiency cost.
+- **No gate is retained.** Under `J` the selected gate is `gamma* = 0` in
+  every screen: GPT-2 Large, TinyLlama-1.1B, Mistral-7B, Pythia 410m to 2.8b
+  (also over nine training checkpoints) and Llama-3.2-1B; every insertion
+  position; five constructions and a random control; Pile training and
+  validation text, OpenWebText, WikiText-103 and post-cutoff web text;
+  downstream accuracy; also when the gate is screened up to `gamma = 1`.
+- **The effects behind the null are real but small.** Without the cost term,
+  small loss reductions are detectable and replicate across pools. The
+  largest, a copy of the last block of GPT-2 Large, is confirmed at a
+  pre-specified gate on an untouched pool (R1b: -0.28 % of the loss,
+  one-sided p = 3e-4) and still falls 3.6x short of paying for the block.
+- **R8, specified before it was run.** On Llama-3.2-1B, none of five
+  constructions, including the released OT-DUS alignment of Cao, Wang and
+  Aletras, retains a gate or lowers the loss by more than 0.006 % on text
+  crawled after the model's knowledge cutoff (0.011 % on Pile validation
+  text).
+- **Trajectory test** (time-stamped analysis plan, Pythia-410m): as written
+  (R3), Kendall's tau = -0.50, one-sided p = 0.96; the hypothesis is not
+  supported. The first execution, which selected positions at `gamma = 0.1`
+  instead of `gamma = 1`, gave tau = -0.667, p = 0.994.
 
-| Experiment | Model(s) | Scope | Result |
-|---|---|---|---|
-| Full-scale screen | GPT-2 Large, TinyLlama, Mistral-7B | all positions | gamma\*=0 (all three) |
-| E1 | GPT-2 Large | (F12,F13), 4 constructions | 0/4 cleared selection |
-| E2 | Pythia 410m/1b/1.4b/2.8b | all positions (92 total) | 0/92 positive gates |
-| E3 | GPT-2 Large | all 35 positions, copy_next + hard_ot | 0/70 positive gates |
-| E4 | Pythia-1.4b, 9 training checkpoints | all positions per checkpoint | 0/9 checkpoints |
-| E5 | GPT-2 Large, 3 independent selection pools | all 35 positions per pool | 0/105 positive gates |
-| E6 | Pythia 410m/1b (downstream accuracy) | 14 tasks (10 BigBench + 4 controls) | 0/2 gates retained |
-| E7 (OpenWebText) | GPT-2 Large | all 35 positions | 0/35 positive gates |
-| E7 (WikiText-103) | GPT-2 Large | all 35 positions | 0/35 positive gates |
-| Pre-registered trajectory test | Pythia-410m, 9 checkpoints | Kendall's tau, small-gamma slope vs. training | tau=-0.667, one-sided p=0.9937 (H1 rejected) |
+## Layout
 
-**The finding across every architecture, position, checkpoint, and pool
-tested is a consistent, materiality-gated null: gamma\*=0.** This is treated
-as the primary result, not a negative outcome to be explained away -- the
-two-stage protocol and certified safe-fallback guarantee are validated
-extensively by this consistency. See the paper's Results and Limitations
-sections for the full discussion, including the max-t multiplicity analysis
-in `ot_depth_runs/` (E5) that illustrates why materiality gating, not
-p-value alone, is essential to the protocol. The pre-registered trajectory
-test (see Pre-registration below) is a qualitatively stronger form of
-evidence than the other rows: it commits to a single directional
-hypothesis before running anything, and the hypothesis is cleanly rejected
-rather than merely unconfirmed.
+- `otbli/` -- the reference implementation: unit atomization, entropic
+  free-support barycenter, gated insertion, the two-stage protocol, the
+  accuracy-domain variant (`otbli/otbli/task_protocol.py`) and the gate
+  constants (`otbli/otbli/config.py`). Results of the reference screens and
+  confirmations: `otbli/results/`. This code was first written as companion
+  code of a related manuscript (see the note in `otbli/README.md`).
+- `ot_depth_runs/` -- the extended pipeline (`otdepth.py`, `run_screen.py`,
+  `run_final_pool.py`): experiments E1-E7, the positive control, the
+  trajectory test, the re-runs (`review/`) and R8.
+- `pythia_code/` -- a third, separately written implementation for Pythia,
+  used to cross-check the other two.
 
-## A bug was found and fixed during this work
+## Where each result lives
 
-`ot_depth_runs/otdepth.py`'s original gate-selection rule did not implement
-the pre-registered objective *J* -- it used a simpler loss-only heuristic
-that the paper's own `otbli` protocol treats as an explicitly secondary,
-non-primary signal. This was caught via a cross-check against `otbli`'s
-independently-validated implementation, fixed, and every experiment above
-was run (or re-run) under the corrected rule. Full details, including exact
-numbers before and after the fix and what was and was not affected:
-**[`ot_depth_runs/ERRATA.md`](ot_depth_runs/ERRATA.md)**.
+| In the paper | What | Where |
+|---|---|---|
+| Reference screen | GPT-2 Large, TinyLlama, Mistral-7B; matching diagnostic | `otbli/results/full_scale_*.json`, `otbli/results/*_allpos_corrected/`, `otbli/results/*_confirmation_*/` |
+| Constructions at (F12,F13) | six constructions, one disjoint-pool evaluation each | `otbli/results/gpt2_baseline_comparison/`, `otbli/results/gpt2_confirmation_f12_f13_g03/` |
+| Cross-check | reference vs. extended pipeline | `otbli/results/crosscheck/`, `ot_depth_runs/runs/calibration_gpt2_*` |
+| E1 | four constructions at (F12,F13) | `ot_depth_runs/build_locked_gpt2.py`; output captured in R5 |
+| E2 | Pythia 410m-2.8b, every position | `ot_depth_runs/runs/e2_pythia-*/` |
+| E3 | `copy_next`, `hard_ot`, GPT-2 Large | `ot_depth_runs/runs/e3_copy_next/`, `ot_depth_runs/runs/e3_hard_ot/` |
+| E4 | Pythia-1.4b, nine checkpoints | `ot_depth_runs/runs/e4_step*/` |
+| E5 | GPT-2 Large on pools A, D, E; max-t | `ot_depth_runs/runs/e5_pool*/`, `ot_depth_runs/runs/e5_maxt/` |
+| E6a, E6b | downstream accuracy | `otbli/results/task_gate_pythia-*.json`, `otbli/results/results_standard_suite/` |
+| E7 | OpenWebText, WikiText-103 | `ot_depth_runs/runs/e7_openwebtext/`, `ot_depth_runs/runs/e7_wikitext/` |
+| Positive control | detection threshold of the selection code | `ot_depth_runs/positive_control.py`, `ot_depth_runs/positive_control_output.txt` |
+| Trajectory test | plan, script, first execution | `ot_depth_runs/preregistration_trajectory.md`, `ot_depth_runs/preregistration_timestamp.txt`, `ot_depth_runs/prereg_trajectory_test.py`, `ot_depth_runs/runs/prereg410m_*` |
+| R1 | `copy_next` at position 34, full grid, pools A, D, E | `ot_depth_runs/review/r1/` |
+| R2 | three best positions of each of 27 screens; latency | `ot_depth_runs/review/r2/` (outputs in `r2_results.tgz`) |
+| R3, R4, R5 | trajectory test as written; held-out pool H; E1 re-run | `ot_depth_runs/review/r345/` (outputs in `r345_results.tgz`) |
+| R4b, R1b | pool D and H screens; out-of-sample confirmation | `ot_depth_runs/review/r4b_r1b/` (outputs in `r4b_r1b_results.tgz`), `ot_depth_runs/review/r1b/PLAN.md` |
+| R6, R7 | job timeline; pool overlap | `ot_depth_runs/review/r6_r7/` |
+| R8 | Llama-3.2-1B and the OT-DUS alignment | `ot_depth_runs/review/r8/` (plan, results, analysis), `ot_depth_runs/runs/r8/`, `ot_depth_runs/r8_*.py`, `ot_depth_runs/run_screen_r8.py`, `ot_depth_runs/test_r8.py`, `ot_depth_runs/third_party/OpT-DeUS/` |
+| Figures | gamma profiles, J decomposition, shortfall, position profiles, trajectory; price of compute; R8 | `ot_depth_runs/figures/`, `ot_depth_runs/review/stats/`, `ot_depth_runs/review/r8/analysis/` |
+| CPU-only checks | power simulation, price sensitivity, cross-pool transfer, paired contrasts | `ot_depth_runs/review/stats/` |
 
-## Pool construction and provenance
+## History
 
-`ot_depth_runs/pools/pool_A.jsonl` and `pool_B.jsonl` exist in two versions
-across the experiments in this repo (an original version and a version
-padded for cross-tokenizer robustness) -- documented, with exact SHA-256
-hashes and which experiments used which version, in
-**[`ot_depth_runs/PROVENANCE.md`](ot_depth_runs/PROVENANCE.md)**.
+The work was recorded in three stages, and the commits cited in the paper
+keep their hashes:
+
+- `b7d6ccf` (2 September 2026): E1-E7, the positive control, the first
+  execution of the trajectory test and the three implementations.
+- Branch `reruns-2026-11`: the re-runs of November 2026 (R1-R7, R1b, R4b),
+  the figure scripts, the R2 outputs and the CPU-only checks. The R1b plan
+  was committed in `7d37f8c`, before the candidate was built.
+- Branch `r8-llama`: R8. `3869e96` commits the plan and the code before any
+  run, `e20568c` the pinned model revision and pool hashes, and `8d4c953`
+  the results and analysis. It is merged into `reruns-2026-11` in
+  `a69f534`.
+
+All commit times are self-recorded; none of the plans was registered
+externally.
+
+## Errata
+
+`ot_depth_runs/ERRATA.md` documents three implementation gaps found by
+cross-checking the implementations: the original selection rule of
+`ot_depth_runs` (fixed on 30 August 2026, before any reported result), a
+missing feasibility term (fixed on 2 September 2026) and the latency term of
+`C_eff` (kept as run; it makes every null of the extended pipeline
+conservative). It also documents two padding records shared by pools A and
+B, which were never evaluated. None of these changes a verdict.
+
+## Data and provenance
+
+Every model and corpus was obtained from the Hugging Face Hub; the paper's
+appendix lists identifiers, versions and licences. Pool construction is
+documented in `ot_depth_runs/PROVENANCE.md` and in the manifests
+`ot_depth_runs/pools/manifest.json` (pools A-G), `pools_heldout/manifest.json`
+(pools H and H', built by `ot_depth_runs/make_heldout_pools.sh`; inside
+`ot_depth_runs/review/r345/r345_results.tgz`) and
+`ot_depth_runs/pools_r8/manifest.json` (R8). Tokenized pools, weight caches
+and locked candidate weights (`*.pt`) are not committed; they can be
+regenerated from the manifests.
 
 ## Reproducing
 
-Both packages were run on SCITAS Kuma (EPFL), H100 partition. See:
-- `otbli/requirements.txt`, `ot_depth_runs/requirements.txt` for the Python
-  environment (PyTorch built against CUDA 12.4).
-- `otbli/slurm/*.sbatch`, `ot_depth_runs/*.sbatch` for the exact SLURM job
-  scripts used for every result above.
-- `ot_depth_runs/RUNBOOK.md` for the full step-by-step sequence (pool
-  construction, calibration, E1-E7), including the fix note at the top.
-- `ot_depth_runs/pools/manifest.json` for pool construction provenance
-  (document counts, source stream index ranges, SHA-256 hashes).
+All runs used SCITAS Kuma (EPFL), one H100 per job, float32.
 
-## Pre-registration
+- Environments: `otbli/requirements.txt` and `ot_depth_runs/requirements.txt`
+  for the original runs. The re-runs and R8 used PyTorch 2.14.1 and
+  Transformers 4.57.6 (`ot_depth_runs/review/r1/r1_env_versions.txt`), and R8
+  also POT 0.9.5.
+- SLURM scripts: `otbli/slurm/`, `ot_depth_runs/*.sbatch`.
+- Step by step: `ot_depth_runs/RUNBOOK.md` (E1-E7), the READMEs and reports
+  under `ot_depth_runs/review/` (re-runs), `ot_depth_runs/review/r8/PLAN.md`
+  and `ot_depth_runs/review/r8/RUNBOOK.md` (R8).
+- The re-run outputs are stored as archives.
+  `ot_depth_runs/review/stats/README.md` shows how to unpack them and rerun
+  the analyses; `ot_depth_runs/review/r8/analysis/README.md` does the same
+  for R8.
 
-`ot_depth_runs/preregistration_trajectory.md` (locked 2026-08-16, before any
-evaluation ran; SHA-256 and UTC timestamp in
-`ot_depth_runs/preregistration_timestamp.txt`) commits to a single,
-falsifiable trend test (paper Section 6.5): does the small-gamma slope of
-the loss response decay toward zero/positive as Pythia-410m trains, per a
-one-sided Kendall's tau test?
+## Licence
 
-**Result: no.** `ot_depth_runs/prereg_trajectory_test_output.txt` (script:
-`prereg_trajectory_test.py`) reports **tau = -0.667, one-sided p = 0.9937**
-against the pre-registered H1 (tau > 0) -- a clean rejection in the
-direction opposite the hypothesis, not an inconclusive result. The
-pre-registered secondary confirmation (the single most negative slope among
-early checkpoints, step=4000 at position 7) was run once as committed:
-gamma\*=0, not retained (`runs/prereg410m_secondary_confirm`).
-
-Both the primary screen (`runs/prereg410m_step*`) and the secondary
-confirmation used this repository's corrected `ot_depth_runs` pipeline
-(see ERRATA.md) to compute the pre-registered objective -- not the
-`pythia_select.py`/`pythia_confirm.py` scripts named in `CHECKLIST.md`,
-which come from an earlier, independent implementation of the same
-protocol (not yet included in this repository). That earlier work ran
-static selection+confirmation across all four Pythia sizes and a separate
-1.4b trajectory sweep, both consistent with the null found throughout this
-repository -- but neither is the specific 410m/Kendall's-tau trend test
-this pre-registration commits to, which is the analysis above.
+MIT (see `LICENSE`), except `ot_depth_runs/third_party/OpT-DeUS/`, which
+reproduces functions of the code released with OT-DUS (Cao, Wang and
+Aletras) under the Apache License 2.0; see the `LICENSE` and `NOTICE.md` in
+that directory.
 
 ## Status
 
-Working repository accompanying an in-preparation manuscript (target
-venues: TMLR, ACL, EMNLP, NeurIPS). Contact: Nikitas Georgakis, EPFL.
+Manuscript in preparation. Contact: Nikitas Georgakis, EPFL.

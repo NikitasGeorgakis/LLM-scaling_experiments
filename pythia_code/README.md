@@ -1,5 +1,11 @@
 # OT barycentric layer insertion on Pythia — full-fidelity Kuma runbook
 
+> **Note (December 2026).** Section and equation numbers below refer to the
+> companion manuscript "Scaling without re-training" (an earlier version of
+> "Risk-aware Wasserstein geometry for frozen residual depth expansion").
+> In this repository `pythia_code/` is the third, separately written
+> implementation used for cross-checking; see the top-level `README.md`.
+
 Complete, no-shortcuts implementation of the paper's method on real Pythia
 checkpoints: the **entire** gate-selection machinery of Section 3.4 (not just
 ΔL), the two-stage selection/confirmation protocol (eq. 3.48) with the
