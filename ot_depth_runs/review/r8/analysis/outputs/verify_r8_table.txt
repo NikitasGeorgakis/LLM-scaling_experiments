@@ -1,0 +1,6 @@
+otdus_released  OK  sel [-0.9  -3.83  1.87] oos [-0.39 -2.58  1.84] g1 mean 0.94 [0.25,3.97] [True, True, True, True, True, True]
+otdus_aligned   OK  sel [-2.39 -5.61  0.66] oos [-0.44 -3.54  2.6 ] g1 mean 1.25 [0.27,6.96] [True, True, True, True, True, True]
+barycenter      OK  sel [-0.8  -2.    0.46] oos [-0.51 -1.56  0.58] g1 mean 3.03 [1.42,7.12] [True, True, True, True, True, True]
+naive           OK  sel [-1.17 -3.37  0.66] oos [-0.15 -1.6   1.25] g1 mean 5.66 [1.79,32.95] [True, True, True, True, True, True]
+copy_next       OK  sel [-14.52 -25.24  -2.96] oos [-17.94 -27.57  -8.56] g1 mean 15.45 [2.72,163.89] [True, True, True, True, True, True]
+TABLE OK

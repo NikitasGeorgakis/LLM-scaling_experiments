@@ -1,0 +1,22 @@
+git: not a repository on this host
+NVIDIA H100, 560.35.03, 95830 MiB
+start 2026-12-09T17:59:02Z
+`torch_dtype` is deprecated! Use `dtype` instead!
+OOS pool pools_r8/L_conf.jsonl (fwe_conf) sha256=d1804e49f57c3cae L0=2.383135 batches=(40, 8, 1024)
+  otdus_released  lossonly i=6 g=0.03: dL_conf=-3.9279e-06 (-0.000%) CI=[-2.579e-05,+1.844e-05] KL=8.67e-06 feasible=True
+  otdus_aligned   lossonly i=12 g=0.05: dL_conf=-4.4346e-06 (-0.000%) CI=[-3.543e-05,+2.598e-05] KL=2.77e-05 feasible=True
+  barycenter      lossonly i=12 g=0.01: dL_conf=-5.0604e-06 (-0.000%) CI=[-1.564e-05,+5.782e-06] KL=3.97e-06 feasible=True
+  naive           lossonly i=14 g=0.01: dL_conf=-1.4693e-06 (-0.000%) CI=[-1.600e-05,+1.253e-05] KL=1.04e-05 feasible=True
+  copy_next       lossonly i=7 g=0.03: dL_conf=-1.7940e-04 (-0.008%) CI=[-2.757e-04,-8.557e-05] KL=2.13e-04 feasible=True
+  pair otdus_aligned - otdus_released: -5.0664e-07 CI=[-3.223e-05,+3.190e-05] -> no material difference
+  pair barycenter - otdus_released: -1.1325e-06 CI=[-2.319e-05,+2.018e-05] -> no material difference
+  pair otdus_released - naive: -2.4587e-06 CI=[-2.918e-05,+2.410e-05] -> no material difference
+  pair copy_next - otdus_released: -1.7547e-04 CI=[-2.742e-04,-7.825e-05] -> no material difference
+  pair otdus_aligned - barycenter: +6.2585e-07 CI=[-2.369e-05,+2.398e-05] -> no material difference
+  pair otdus_aligned - naive: -2.9653e-06 CI=[-3.663e-05,+3.317e-05] -> no material difference
+  pair otdus_aligned - copy_next: +1.7496e-04 CI=[+8.239e-05,+2.708e-04] -> no material difference
+  pair barycenter - naive: -3.5912e-06 CI=[-2.199e-05,+1.597e-05] -> no material difference
+  pair barycenter - copy_next: +1.7434e-04 CI=[+8.106e-05,+2.691e-04] -> no material difference
+  pair naive - copy_next: +1.7793e-04 CI=[+8.670e-05,+2.739e-04] -> no material difference
+done in 397s -> runs/r8/fwe_conf
+end 2026-12-09T18:06:32Z

@@ -1,0 +1,74 @@
+{
+ "argv": [
+  "run_screen_r8.py",
+  "--model-key",
+  "meta-llama/Llama-3.2-1B",
+  "--revision",
+  "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+  "--arms",
+  "barycenter,naive,copy_next",
+  "--pool",
+  "pools_r8/L_sel.jsonl",
+  "--pool-tag",
+  "fwe_sel",
+  "--n-batches",
+  "25",
+  "--grid",
+  "full",
+  "--positions",
+  "all",
+  "--refine-top",
+  "3",
+  "--out",
+  "runs/r8/fwe_sel_ours"
+ ],
+ "started_utc": "2026-12-09T15:30:57Z",
+ "finished_utc": "2026-12-09T17:58:36Z",
+ "wallclock_s": 8858.980603933334,
+ "env": {
+  "python": "3.11.7",
+  "torch": "2.14.1+cu126",
+  "numpy": "2.4.6",
+  "host": "kh009",
+  "transformers": "4.57.6",
+  "pot": "0.9.5",
+  "gpu": "NVIDIA H100",
+  "cuda": "12.6",
+  "tf32_matmul": false
+ },
+ "git_head": null,
+ "plan": "review/r8/PLAN.md",
+ "plan_sha256": "13ea9b1ff4f1c8a8bff0a44682f9a9a8b145b161f7ef83ed2e1b9cff8665c75d",
+ "otdepth_sha256": "5c11b92f53891a20efb1b725f8aa11f552e2ac7d78d759d4a920de0f620c84cc",
+ "r8_constructions_sha256": "830ffe4f85c227409815e472d71643cd32f5aa36157dd8374ea71c9dc308479a",
+ "runner_sha256": "23c2dac45565b7091e902c92b994dcdee9cd47ca4091324a8ec737851f94af43",
+ "arms": [
+  "barycenter",
+  "naive",
+  "copy_next"
+ ],
+ "pool": "pools_r8/L_sel.jsonl",
+ "pool_tag": "fwe_sel",
+ "pool_sha256": "9484d0e485e7360f961761af758db407fd9aa16a2d672a6df55c9a411cbf37da",
+ "L0": 2.3783818244934083,
+ "exact_recovery": {
+  "barycenter": {
+   "i": 0,
+   "bit_exact": true,
+   "max_abs": 0.0,
+   "deterministic_rebuild": true
+  },
+  "naive": {
+   "i": 0,
+   "bit_exact": true,
+   "max_abs": 0.0,
+   "deterministic_rebuild": true
+  },
+  "copy_next": {
+   "i": 0,
+   "bit_exact": true,
+   "max_abs": 0.0,
+   "deterministic_rebuild": true
+  }
+ }
+}

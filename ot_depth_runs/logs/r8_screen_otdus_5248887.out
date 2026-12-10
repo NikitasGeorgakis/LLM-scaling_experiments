@@ -1,0 +1,47 @@
+git: not a repository on this host
+NVIDIA H100, 560.35.03, 95830 MiB
+start 2026-12-09T15:30:35Z
+`torch_dtype` is deprecated! Use `dtype` instead!
+meta-llama/Llama-3.2-1B@4e20de362430cd3b72f300e6b0f18e50e7166e08 blocks=16 L0=2.378382 pool=pools_r8/L_sel.jsonl (fwe_sel) sha256=9484d0e485e7360f batches=(25, 8, 1024)
+V1 otdus_released  i=0: exact=True (max 0); rebuild identical=True
+V1 otdus_aligned   i=0: exact=True (max 0); rebuild identical=True
+  otdus_released  pos  0: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+7.153e-08 | dL(g=1)=+8.688e-02 KL(1)=2.99e-02 | build 0s eval 158s
+  otdus_aligned   pos  0: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+1.049e-07 | dL(g=1)=+7.009e-02 KL(1)=4.04e-02 | build 0s eval 157s
+  otdus_released  pos  1: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+2.956e-07 | dL(g=1)=+9.450e-02 KL(1)=9.37e-02 | build 3s eval 157s
+  otdus_aligned   pos  1: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+1.478e-07 | dL(g=1)=+7.976e-02 KL(1)=7.94e-02 | build 0s eval 157s
+  otdus_released  pos  2: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+4.292e-08 | dL(g=1)=+1.580e-02 KL(1)=1.31e-02 | build 2s eval 157s
+  otdus_aligned   pos  2: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-1.531e-06 | dL(g=1)=+1.285e-02 KL(1)=1.30e-02 | build 0s eval 157s
+  otdus_released  pos  3: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+5.245e-08 | dL(g=1)=+1.063e-02 KL(1)=9.38e-03 | build 0s eval 157s
+  otdus_aligned   pos  3: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=-8.106e-08 | dL(g=1)=+9.248e-03 KL(1)=9.99e-03 | build 0s eval 157s
+  otdus_released  pos  4: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-2.337e-06 | dL(g=1)=+1.186e-02 KL(1)=1.24e-02 | build 0s eval 157s
+  otdus_aligned   pos  4: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-1.406e-05 | dL(g=1)=+1.071e-02 KL(1)=1.13e-02 | build 0s eval 157s
+  otdus_released  pos  5: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=-9.537e-09 | dL(g=1)=+5.996e-03 KL(1)=7.24e-03 | build 2s eval 157s
+  otdus_aligned   pos  5: gamma*=0      dL=+0.000e+00 | lo: g=0.0003 dL=-5.722e-08 | dL(g=1)=+6.928e-03 KL(1)=8.34e-03 | build 0s eval 157s
+  otdus_released  pos  6: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-8.998e-06 | dL(g=1)=+7.633e-03 KL(1)=7.22e-03 | build 0s eval 157s
+  otdus_aligned   pos  6: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-1.318e-05 | dL(g=1)=+1.034e-02 KL(1)=9.89e-03 | build 0s eval 157s
+  otdus_released  pos  7: gamma*=0      dL=+0.000e+00 | lo: g=0.001  dL=-7.153e-08 | dL(g=1)=+9.340e-03 KL(1)=1.03e-02 | build 3s eval 157s
+  otdus_aligned   pos  7: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-2.851e-06 | dL(g=1)=+1.232e-02 KL(1)=1.36e-02 | build 0s eval 157s
+  otdus_released  pos  8: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-4.578e-07 | dL(g=1)=+7.722e-03 KL(1)=7.00e-03 | build 2s eval 157s
+  otdus_aligned   pos  8: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-1.261e-05 | dL(g=1)=+8.847e-03 KL(1)=8.67e-03 | build 0s eval 157s
+  otdus_released  pos  9: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=+9.537e-09 | dL(g=1)=+1.033e-02 KL(1)=1.04e-02 | build 2s eval 157s
+  otdus_aligned   pos  9: gamma*=0      dL=+0.000e+00 | lo: g=0.0001 dL=-4.768e-09 | dL(g=1)=+1.217e-02 KL(1)=1.23e-02 | build 0s eval 157s
+  otdus_released  pos 10: gamma*=0      dL=+0.000e+00 | lo: g=0.003  dL=-3.052e-07 | dL(g=1)=+9.310e-03 KL(1)=8.91e-03 | build 0s eval 157s
+  otdus_aligned   pos 10: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-2.050e-06 | dL(g=1)=+1.219e-02 KL(1)=1.23e-02 | build 0s eval 157s
+  otdus_released  pos 11: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-1.097e-06 | dL(g=1)=+6.543e-03 KL(1)=5.96e-03 | build 2s eval 157s
+  otdus_aligned   pos 11: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-6.442e-06 | dL(g=1)=+6.435e-03 KL(1)=6.63e-03 | build 0s eval 157s
+  otdus_released  pos 12: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-3.839e-06 | dL(g=1)=+8.198e-03 KL(1)=8.45e-03 | build 0s eval 157s
+  otdus_aligned   pos 12: gamma*=0      dL=+0.000e+00 | lo: g=0.03   dL=-2.122e-05 | dL(g=1)=+8.999e-03 KL(1)=1.04e-02 | build 0s eval 157s
+  otdus_released  pos 13: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-1.574e-06 | dL(g=1)=+1.494e-02 KL(1)=1.53e-02 | build 3s eval 157s
+  otdus_aligned   pos 13: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-9.012e-07 | dL(g=1)=+1.891e-02 KL(1)=1.97e-02 | build 0s eval 157s
+  otdus_released  pos 14: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-6.433e-06 | dL(g=1)=+3.400e-02 KL(1)=3.75e-02 | build 2s eval 157s
+  otdus_aligned   pos 14: gamma*=0      dL=+0.000e+00 | lo: g=0.01   dL=-5.088e-06 | dL(g=1)=+1.655e-01 KL(1)=1.76e-01 | build 0s eval 157s
+  otdus_released  refine pos  6: gamma**=0      dL=+0.000e+00 | lo: (0.05, -5.307197570800782e-06)
+  otdus_released  refine pos 14: gamma**=0      dL=+0.000e+00 | lo: (0.05, 3.864765167236328e-05)
+  otdus_released  refine pos 12: gamma**=0      dL=+0.000e+00 | lo: (0.05, 3.757476806640625e-06)
+== otdus_released: retained under J: screen 0/15, refine 0/3; loss-only best: i=6 g=0.03 dL=-8.9979e-06 (-0.000%)
+  otdus_aligned   refine pos 12: gamma**=0      dL=+0.000e+00 | lo: (0.05, -2.3922920227050782e-05)
+  otdus_aligned   refine pos  4: gamma**=0      dL=+0.000e+00 | lo: (0.05, -9.698867797851562e-06)
+  otdus_aligned   refine pos  6: gamma**=0      dL=+0.000e+00 | lo: (0.05, -8.687973022460937e-06)
+== otdus_aligned: retained under J: screen 0/15, refine 0/3; loss-only best: i=12 g=0.05 dL=-2.3923e-05 (-0.001%)
+done in 5778s -> runs/r8/fwe_sel_otdus
+end 2026-12-09T17:07:25Z

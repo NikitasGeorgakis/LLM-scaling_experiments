@@ -1,0 +1,122 @@
+
+================ fwe_sel ================
+otdus_released  L0=2.378382 cells=168 (refine 18) |rec-npz|max=0.0e+00
+   Ceff range 0.03518..0.03527 -> cost term 0.01759..0.01764
+   feasible cells with J<0: 0; min J (constrained) +0.01759 at (i=6, g=0.003); cells with dL<-delta: 0
+   cells dL<0: 46/168; of which CI<0 (2k boot): 2; most negative dL over ALL cells: -8.998e-06 at (i=6, g=0.03) KL=8.4e-06
+   best constrained: (i=6, g=0.03, screen) dL=-8.9979e-06 (-0.0004%) CI10k=[-3.802e-05,+1.921e-05] shortfall=4656x
+   gamma=1: mean +0.94% top-half +0.53% min +0.25% (i=5) max +3.97% (i=1) medKL 0.0103 n_constrained 14 n_CIabove0 15
+   median SE of batch-mean dL at gamma in (0.01,0.03): 9.69e-06 nats
+otdus_aligned   L0=2.378382 cells=168 (refine 18) |rec-npz|max=0.0e+00
+   Ceff range 0.03518..0.03523 -> cost term 0.01759..0.01761
+   feasible cells with J<0: 0; min J (constrained) +0.01759 at (i=6, g=0.003); cells with dL<-delta: 0
+   cells dL<0: 65/168; of which CI<0 (2k boot): 10; most negative dL over ALL cells: -2.392e-05 at (i=12, g=0.05) KL=3.1e-05
+   best constrained: (i=12, g=0.05, refine) dL=-2.3923e-05 (-0.0010%) CI10k=[-5.515e-05,+8.021e-06] shortfall=1758x
+   gamma=1: mean +1.25% top-half +1.29% min +0.27% (i=11) max +6.96% (i=14) medKL 0.0123 n_constrained 12 n_CIabove0 15
+   median SE of batch-mean dL at gamma in (0.01,0.03): 1.11e-05 nats
+barycenter      L0=2.378382 cells=168 (refine 18) |rec-npz|max=0.0e+00
+   Ceff range 0.03518..0.03520 -> cost term 0.01759..0.01760
+   feasible cells with J<0: 0; min J (constrained) +0.01759 at (i=11, g=0.001); cells with dL<-delta: 0
+   cells dL<0: 35/168; of which CI<0 (2k boot): 1; most negative dL over ALL cells: -8.006e-06 at (i=12, g=0.01) KL=4.4e-06
+   best constrained: (i=12, g=0.01, screen) dL=-8.0061e-06 (-0.0003%) CI10k=[-1.981e-05,+4.516e-06] shortfall=5232x
+   gamma=1: mean +3.03% top-half +2.14% min +1.42% (i=11) max +7.12% (i=2) medKL 0.0551 n_constrained 6 n_CIabove0 15
+   median SE of batch-mean dL at gamma in (0.01,0.03): 1.89e-05 nats
+naive           L0=2.378382 cells=168 (refine 18) |rec-npz|max=0.0e+00
+   Ceff range 0.03518..0.03518 -> cost term 0.01759..0.01759
+   feasible cells with J<0: 0; min J (constrained) +0.01759 at (i=14, g=0.001); cells with dL<-delta: 0
+   cells dL<0: 37/168; of which CI<0 (2k boot): 6; most negative dL over ALL cells: -1.175e-05 at (i=14, g=0.01) KL=1.2e-05
+   best constrained: (i=14, g=0.01, screen) dL=-1.1749e-05 (-0.0005%) CI10k=[-3.238e-05,+6.657e-06] shortfall=3567x
+   gamma=1: mean +5.66% top-half +2.72% min +1.79% (i=11) max +32.95% (i=0) medKL 0.0720 n_constrained 2 n_CIabove0 15
+   median SE of batch-mean dL at gamma in (0.01,0.03): 2.30e-05 nats
+copy_next       L0=2.378382 cells=168 (refine 18) |rec-npz|max=0.0e+00
+   Ceff range 0.03518..0.03518 -> cost term 0.01759..0.01759
+   feasible cells with J<0: 0; min J (constrained) +0.01758 at (i=7, g=0.003); cells with dL<-delta: 0
+   cells dL<0: 68/168; of which CI<0 (2k boot): 44; most negative dL over ALL cells: -1.452e-04 at (i=7, g=0.03) KL=2.2e-04
+   best constrained: (i=7, g=0.03, screen) dL=-1.4523e-04 (-0.0061%) CI10k=[-2.519e-04,-2.883e-05] shortfall=296x
+   gamma=1: mean +15.45% top-half +25.18% min +2.72% (i=6) max +163.89% (i=14) medKL 0.1091 n_constrained 0 n_CIabove0 15
+   median SE of batch-mean dL at gamma in (0.01,0.03): 5.43e-05 nats
+  fraction of positions with dL<0 by gamma (screen grid):
+   otdus_released  0.0001: 9 0.0003: 9 0.001: 9 0.003: 8 0.01: 8 0.03: 2 0.1: 0 0.2: 0 0.5: 0 1: 0
+   otdus_aligned   0.0001:13 0.0003:11 0.001:11 0.003:10 0.01:10 0.03: 6 0.1: 0 0.2: 0 0.5: 0 1: 0
+   barycenter      0.0001: 9 0.0003: 7 0.001: 7 0.003: 7 0.01: 5 0.03: 0 0.1: 0 0.2: 0 0.5: 0 1: 0
+   naive           0.0001: 9 0.0003: 8 0.001: 8 0.003: 8 0.01: 4 0.03: 0 0.1: 0 0.2: 0 0.5: 0 1: 0
+   copy_next       0.0001:13 0.0003:13 0.001:13 0.003:12 0.01:10 0.03: 5 0.1: 0 0.2: 0 0.5: 0 1: 0
+
+================ pile_H ================
+otdus_released  L0=2.524430 cells=150 (refine 0) |rec-npz|max=0.0e+00
+   Ceff range 0.03518..0.03524 -> cost term 0.01759..0.01762
+   feasible cells with J<0: 0; min J (constrained) +0.01759 at (i=11, g=0.01); cells with dL<-delta: 0
+   cells dL<0: 71/150; of which CI<0 (2k boot): 43; most negative dL over ALL cells: -1.014e-04 at (i=11, g=0.1) KL=5.9e-05
+   best constrained: (i=11, g=0.1, screen) dL=-1.0137e-04 (-0.0040%) CI10k=[-2.265e-04,+2.150e-05] shortfall=444x
+   gamma=1: mean +0.79% top-half +0.53% min +0.19% (i=5) max +3.21% (i=1) medKL 0.0120 n_constrained 13 n_CIabove0 15
+   median SE of batch-mean dL at gamma in (0.01,0.03): 1.24e-05 nats
+otdus_aligned   L0=2.524430 cells=150 (refine 0) |rec-npz|max=0.0e+00
+   Ceff range 0.03518..0.03525 -> cost term 0.01759..0.01762
+   feasible cells with J<0: 0; min J (constrained) +0.01758 at (i=2, g=0.01); cells with dL<-delta: 0
+   cells dL<0: 73/150; of which CI<0 (2k boot): 51; most negative dL over ALL cells: -1.393e-04 at (i=6, g=0.1) KL=1.1e-04
+   best constrained: (i=6, g=0.1, screen) dL=-1.3927e-04 (-0.0055%) CI10k=[-2.617e-04,-1.729e-05] shortfall=325x
+   gamma=1: mean +1.13% top-half +1.16% min +0.24% (i=5) max +5.61% (i=14) medKL 0.0132 n_constrained 12 n_CIabove0 15
+   median SE of batch-mean dL at gamma in (0.01,0.03): 1.54e-05 nats
+barycenter      L0=2.524430 cells=150 (refine 0) |rec-npz|max=0.0e+00
+   Ceff range 0.03518..0.04084 -> cost term 0.01759..0.02042
+   feasible cells with J<0: 0; min J (constrained) +0.01758 at (i=8, g=0.01); cells with dL<-delta: 0
+   cells dL<0: 61/150; of which CI<0 (2k boot): 30; most negative dL over ALL cells: -8.742e-05 at (i=8, g=0.03) KL=3.9e-05
+   best constrained: (i=8, g=0.03, screen) dL=-8.7423e-05 (-0.0035%) CI10k=[-1.512e-04,-2.423e-05] shortfall=511x
+   gamma=1: mean +2.95% top-half +2.23% min +1.55% (i=12) max +7.00% (i=2) medKL 0.0583 n_constrained 5 n_CIabove0 15
+   median SE of batch-mean dL at gamma in (0.01,0.03): 2.20e-05 nats
+naive           L0=2.524430 cells=150 (refine 0) |rec-npz|max=0.0e+00
+   Ceff range 0.03518..0.03518 -> cost term 0.01759..0.01759
+   feasible cells with J<0: 0; min J (constrained) +0.01759 at (i=8, g=0.003); cells with dL<-delta: 0
+   cells dL<0: 71/150; of which CI<0 (2k boot): 31; most negative dL over ALL cells: -8.794e-05 at (i=8, g=0.03) KL=5.5e-05
+   best constrained: (i=8, g=0.03, screen) dL=-8.7943e-05 (-0.0035%) CI10k=[-1.668e-04,-9.103e-06] shortfall=509x
+   gamma=1: mean +5.14% top-half +2.82% min +2.07% (i=11) max +25.75% (i=0) medKL 0.0671 n_constrained 3 n_CIabove0 15
+   median SE of batch-mean dL at gamma in (0.01,0.03): 2.47e-05 nats
+copy_next       L0=2.524430 cells=150 (refine 0) |rec-npz|max=0.0e+00
+   Ceff range 0.03518..0.03518 -> cost term 0.01759..0.01759
+   feasible cells with J<0: 0; min J (constrained) +0.01757 at (i=5, g=0.003); cells with dL<-delta: 0
+   cells dL<0: 77/150; of which CI<0 (2k boot): 58; most negative dL over ALL cells: -2.764e-04 at (i=5, g=0.03) KL=2.0e-04
+   best constrained: (i=5, g=0.03, screen) dL=-2.7644e-04 (-0.0110%) CI10k=[-4.453e-04,-1.219e-04] shortfall=165x
+   gamma=1: mean +15.93% top-half +25.30% min +3.27% (i=7) max +159.80% (i=14) medKL 0.1288 n_constrained 0 n_CIabove0 15
+   median SE of batch-mean dL at gamma in (0.01,0.03): 6.71e-05 nats
+  fraction of positions with dL<0 by gamma (screen grid):
+   otdus_released  0.0001:11 0.0003:12 0.001:10 0.003:10 0.01:10 0.03: 9 0.1: 6 0.2: 3 0.5: 0 1: 0
+   otdus_aligned   0.0001:12 0.0003:12 0.001:11 0.003:11 0.01:10 0.03: 8 0.1: 7 0.2: 2 0.5: 0 1: 0
+   barycenter      0.0001:12 0.0003:12 0.001:12 0.003:11 0.01: 9 0.03: 5 0.1: 0 0.2: 0 0.5: 0 1: 0
+   naive           0.0001:14 0.0003:14 0.001:14 0.003:13 0.01:12 0.03: 4 0.1: 0 0.2: 0 0.5: 0 1: 0
+   copy_next       0.0001:15 0.0003:15 0.001:14 0.003:14 0.01:13 0.03: 6 0.1: 0 0.2: 0 0.5: 0 1: 0
+
+== Spearman of gamma=1 harm profile between pools ==
+   otdus_released  rho=+0.918
+   otdus_aligned   rho=+0.857
+   barycenter      rho=+0.932
+   naive           rho=+0.968
+   copy_next       rho=+0.936
+
+== gamma=1 dL/L0 (%) per position, fwe_sel ==
+   i:                  0       1       2       3       4       5       6       7       8       9      10      11      12      13      14
+   otdus_released     3.65    3.97    0.66    0.45    0.50    0.25    0.32    0.39    0.32    0.43    0.39    0.28    0.34    0.63    1.43
+   otdus_aligned      2.95    3.35    0.54    0.39    0.45    0.29    0.43    0.52    0.37    0.51    0.51    0.27    0.38    0.80    6.96
+   barycenter         6.05    5.49    7.12    2.69    2.90    2.58    1.54    1.92    1.96    2.08    2.23    1.42    1.44    2.56    3.48
+   naive             32.95    9.16    7.92    3.36    4.01    3.28    2.39    3.03    3.13    2.83    2.49    1.79    1.83    2.70    3.98
+   copy_next          4.48    5.10    6.22    5.17    3.28    3.40    2.72    3.01    4.27    5.76    6.93    6.08    5.79    5.70  163.89
+== gamma=1 dL/L0 (%) per position, pile_H ==
+   otdus_released     2.29    3.21    0.60    0.46    0.48    0.19    0.33    0.27    0.30    0.50    0.48    0.30    0.43    0.61    1.38
+   otdus_aligned      2.57    2.88    0.57    0.44    0.46    0.24    0.52    0.38    0.41    0.63    0.63    0.29    0.49    0.81    5.61
+   barycenter         4.88    5.12    7.00    2.47    3.29    2.12    1.58    1.59    1.99    2.22    2.70    1.60    1.55    2.50    3.68
+   naive             25.75    8.10    8.41    3.14    3.80    3.06    2.21    2.38    3.00    2.96    2.91    2.07    2.08    2.69    4.47
+   copy_next          5.17    4.94    9.20    4.92    4.07    4.69    3.48    3.27    6.26    6.01    7.23    6.83    6.57    6.48  159.80
+
+== OOS (fwe_conf) recomputed ==
+L0_conf 2.383135363459587 n 40 pool sha d1804e49f57c3cae base mean 2.383135363459587
+   otdus_released  (i=6, g=0.03) dL_sel=-8.998e-06 dL_conf=-3.9279e-06 (-0.0002%) CI=[-2.572e-05,+1.859e-05] t=-0.34 p1=3.67e-01 | json mean -3.9279e-06 KL 8.67e-06 rep 4.19e-07 g1 0.007628890872001648
+   otdus_aligned   (i=12, g=0.05) dL_sel=-2.392e-05 dL_conf=-4.4346e-06 (-0.0002%) CI=[-3.488e-05,+2.482e-05] t=-0.29 p1=3.88e-01 | json mean -4.4346e-06 KL 2.77e-05 rep 4.26e-06 g1 0.00973438024520874
+   barycenter      (i=12, g=0.01) dL_sel=-8.006e-06 dL_conf=-5.0604e-06 (-0.0002%) CI=[-1.571e-05,+6.158e-06] t=-0.90 p1=1.86e-01 | json mean -5.0604e-06 KL 3.97e-06 rep 8.63e-07 g1 0.034691122174263
+   naive           (i=14, g=0.01) dL_sel=-1.175e-05 dL_conf=-1.4693e-06 (-0.0001%) CI=[-1.557e-05,+1.282e-05] t=-0.20 p1=4.20e-01 | json mean -1.4693e-06 KL 1.04e-05 rep 4.67e-06 g1 0.09566969871520996
+   copy_next       (i=7, g=0.03) dL_sel=-1.452e-04 dL_conf=-1.7940e-04 (-0.0075%) CI=[-2.739e-04,-8.540e-05] t=-3.71 p1=3.24e-04 | json mean -1.7940e-04 KL 2.13e-04 rep 1.90e-05 g1 0.0723406046628952
+   barycenter - otdus_released: -1.132e-06 CI=[-2.297e-05,+2.098e-05]
+   copy_next - otdus_released: -1.755e-04 CI=[-2.747e-04,-8.232e-05]
+   otdus_aligned - otdus_released: -5.066e-07 CI=[-3.204e-05,+3.208e-05]
+
+== yardstick ==
+   cost term 0.05*Ceff/0.1 with Ceff = 0.75*60821504/(1235814400+60821504) = 0.01759018389791557
+   Kaplan alpha_N/L = 0.00475  m = 0.2700369721866792

@@ -1,0 +1,68 @@
+== run_meta ==
+runs/r8/fwe_sel_otdus
+  started 2026-12-09T15:30:57Z finished 2026-12-09T17:07:16Z wall_h 1.61
+  env {'torch': '2.14.1+cu126', 'transformers': '4.57.6', 'pot': '0.9.5', 'numpy': '2.4.6', 'python': '3.11.7', 'gpu': 'NVIDIA H100', 'cuda': '12.6', 'tf32_matmul': False, 'host': 'kh009'}
+  plan 13ea9b1ff4f1c8a8 otdepth 5c11b92f53891a20 r8c 830ffe4f85c22740 runner 23c2dac45565b709 git None
+  V1: {'otdus_released': (True, 0.0, True), 'otdus_aligned': (True, 0.0, True)}
+  pool pools_r8/L_sel.jsonl 9484d0e485e7360f L0 2.3783818244934083
+runs/r8/fwe_sel_ours
+  started 2026-12-09T15:30:57Z finished 2026-12-09T17:58:36Z wall_h 2.46
+  env {'torch': '2.14.1+cu126', 'transformers': '4.57.6', 'pot': '0.9.5', 'numpy': '2.4.6', 'python': '3.11.7', 'gpu': 'NVIDIA H100', 'cuda': '12.6', 'tf32_matmul': False, 'host': 'kh009'}
+  plan 13ea9b1ff4f1c8a8 otdepth 5c11b92f53891a20 r8c 830ffe4f85c22740 runner 23c2dac45565b709 git None
+  V1: {'barycenter': (True, 0.0, True), 'naive': (True, 0.0, True), 'copy_next': (True, 0.0, True)}
+  pool pools_r8/L_sel.jsonl 9484d0e485e7360f L0 2.3783818244934083
+runs/r8/fwe_conf
+  started 2026-12-09T17:59:27Z finished 2026-12-09T18:06:05Z wall_h 0.11
+  env {'torch': '2.14.1+cu126', 'transformers': '4.57.6', 'pot': '0.9.5', 'numpy': '2.4.6', 'python': '3.11.7', 'gpu': 'NVIDIA H100', 'cuda': '12.6', 'tf32_matmul': False, 'host': 'kh083'}
+  plan 13ea9b1ff4f1c8a8 otdepth 5c11b92f53891a20 r8c 830ffe4f85c22740 runner d6e206eeaf08e6c0 git None
+runs/r8/pile_H
+  started 2026-12-09T15:30:57Z finished 2026-12-09T18:53:29Z wall_h 3.38
+  env {'torch': '2.14.1+cu126', 'transformers': '4.57.6', 'pot': '0.9.5', 'numpy': '2.4.6', 'python': '3.11.7', 'gpu': 'NVIDIA H100', 'cuda': '12.6', 'tf32_matmul': False, 'host': 'kh020'}
+  plan 13ea9b1ff4f1c8a8 otdepth 5c11b92f53891a20 r8c 830ffe4f85c22740 runner 23c2dac45565b709 git None
+  V1: {'otdus_released': (True, 0.0, True), 'otdus_aligned': (True, 0.0, True), 'barycenter': (True, 0.0, True), 'naive': (True, 0.0, True), 'copy_next': (True, 0.0, True)}
+  pool pools_heldout/H_sel.jsonl 49cfa7352d9dd336 L0 2.524429860115051
+== summaries ==
+runs/r8/fwe_sel_otdus/otdus_aligned/summary.json
+   rev 4e20de362430cd3b72f300e6b0f18e50e7166e08 blocks 16 pool fwe_sel 9484d0e485e7360f nb 25 retained 0 0 refine_at [12, 4, 6] mismatch [] lossonly 12 0.05 locked ['lossonly']
+runs/r8/fwe_sel_otdus/otdus_released/summary.json
+   rev 4e20de362430cd3b72f300e6b0f18e50e7166e08 blocks 16 pool fwe_sel 9484d0e485e7360f nb 25 retained 0 0 refine_at [6, 14, 12] mismatch [] lossonly 6 0.03 locked ['lossonly']
+runs/r8/fwe_sel_ours/barycenter/summary.json
+   rev 4e20de362430cd3b72f300e6b0f18e50e7166e08 blocks 16 pool fwe_sel 9484d0e485e7360f nb 25 retained 0 0 refine_at [12, 7, 11] mismatch [] lossonly 12 0.01 locked ['lossonly']
+runs/r8/fwe_sel_ours/copy_next/summary.json
+   rev 4e20de362430cd3b72f300e6b0f18e50e7166e08 blocks 16 pool fwe_sel 9484d0e485e7360f nb 25 retained 0 0 refine_at [7, 6, 5] mismatch [] lossonly 7 0.03 locked ['lossonly']
+runs/r8/fwe_sel_ours/naive/summary.json
+   rev 4e20de362430cd3b72f300e6b0f18e50e7166e08 blocks 16 pool fwe_sel 9484d0e485e7360f nb 25 retained 0 0 refine_at [14, 7, 12] mismatch [] lossonly 14 0.01 locked ['lossonly']
+runs/r8/pile_H/barycenter/summary.json
+   rev 4e20de362430cd3b72f300e6b0f18e50e7166e08 blocks 16 pool pile_H_sel 49cfa7352d9dd336 nb 25 retained 0 0 refine_at [] mismatch [] lossonly 8 0.03 locked []
+runs/r8/pile_H/copy_next/summary.json
+   rev 4e20de362430cd3b72f300e6b0f18e50e7166e08 blocks 16 pool pile_H_sel 49cfa7352d9dd336 nb 25 retained 0 0 refine_at [] mismatch [] lossonly 5 0.03 locked []
+runs/r8/pile_H/naive/summary.json
+   rev 4e20de362430cd3b72f300e6b0f18e50e7166e08 blocks 16 pool pile_H_sel 49cfa7352d9dd336 nb 25 retained 0 0 refine_at [] mismatch [] lossonly 8 0.03 locked []
+runs/r8/pile_H/otdus_aligned/summary.json
+   rev 4e20de362430cd3b72f300e6b0f18e50e7166e08 blocks 16 pool pile_H_sel 49cfa7352d9dd336 nb 25 retained 0 0 refine_at [] mismatch [] lossonly 6 0.1 locked []
+runs/r8/pile_H/otdus_released/summary.json
+   rev 4e20de362430cd3b72f300e6b0f18e50e7166e08 blocks 16 pool pile_H_sel 49cfa7352d9dd336 nb 25 retained 0 0 refine_at [] mismatch [] lossonly 11 0.1 locked []
+== preflight ==
+passed True failed [] started 2026-12-09T15:11:52Z finished 2026-12-09T15:14:29Z
+n_params 1235814400 block_params 60821504 timing {'forward_s': 0.5298315957188606, 'per_arm_position_eval_s': 148.35284680128098, 'screen_per_arm_h': 0.6181368616720041, 'refine_per_arm_h': 0.16483649644586776}
+env {'python': '3.11.7', 'torch': '2.14.1+cu126', 'numpy': '2.4.6', 'host': 'kh074', 'transformers': '4.57.6', 'pot': '0.9.5', 'gpu': 'NVIDIA H100', 'cuda': '12.6', 'tf32_matmul': False}
+   V0_config {'ok': True}
+   V0_tokenizer_eos {'ok': True, 'eos': 128001, 'bos': 128000}
+   V1_otdus_released {'ok': True, 'i': 7, 'max_abs': 0.0, 'build_s': 5.520644187927246}
+   D_otdus_released_rebuild_identical {'ok': True, 'i': 7}
+   V1_otdus_aligned {'ok': True, 'i': 7, 'max_abs': 0.0, 'build_s': 1.1468822956085205}
+   D_otdus_aligned_rebuild_identical {'ok': True, 'i': 7}
+   V1_barycenter {'ok': True, 'i': 7, 'max_abs': 0.0, 'build_s': 13.780471324920654}
+   D_barycenter_rebuild_identical {'ok': True, 'i': 7}
+   V1_naive {'ok': True, 'i': 7, 'max_abs': 0.0, 'build_s': 1.0803496837615967}
+   D_naive_rebuild_identical {'ok': True, 'i': 7}
+   V1_copy_next {'ok': True, 'i': 7, 'max_abs': 0.0, 'build_s': 1.080369472503662}
+   D_copy_next_rebuild_identical {'ok': True, 'i': 7}
+   V2_otdus_zero_identity_all_positions {'ok': True}
+   V3_blocks_restored {'ok': True, 'n_blocks': 16, 'num_hidden_layers': 16}
+   V5_diagnostics_recorded {'ok': True, 'positions': 15}
+   V4_gauge_fix_function_preserving {'ok': True}
+   V5b_cpu_vs_gpu {'ok': True, 'position': 7, 'worst_rel': 3.824189320766891e-07}
+V4 {'0': {'rel_change': 9.352003189633251e-07, 'up_norm_maxdev': 1.1920928955078125e-07}, '7': {'rel_change': 8.902857189241331e-07, 'up_norm_maxdev': 1.1920928955078125e-07}, '14': {'rel_change': 9.339568123323261e-07, 'up_norm_maxdev': 1.1920928955078125e-07}}
+V2 all identical: True max_abs 0.0 n 15
+V0 got {'model_type': 'llama', 'num_hidden_layers': 16, 'hidden_size': 2048, 'intermediate_size': 8192, 'num_attention_heads': 32, 'num_key_value_heads': 8, 'vocab_size': 128256, 'tie_word_embeddings': True} {'ok': True, 'eos': 128001, 'bos': 128000}
