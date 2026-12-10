@@ -1,0 +1,24 @@
+A (35, 8, 25) L0 3.0337 gammas [np.float64(0.0), np.float64(0.0001), np.float64(0.0003), np.float64(0.001), np.float64(0.003), np.float64(0.01), np.float64(0.03), np.float64(0.1)]
+D (35, 8, 25) L0 2.3679 gammas [np.float64(0.0), np.float64(0.0001), np.float64(0.0003), np.float64(0.001), np.float64(0.003), np.float64(0.01), np.float64(0.03), np.float64(0.1)]
+E (35, 8, 25) L0 2.4471 gammas [np.float64(0.0), np.float64(0.0001), np.float64(0.0003), np.float64(0.001), np.float64(0.003), np.float64(0.01), np.float64(0.03), np.float64(0.1)]
+H (35, 11, 25) L0 2.8678 gammas [np.float64(0.0), np.float64(0.0001), np.float64(0.0003), np.float64(0.001), np.float64(0.003), np.float64(0.01), np.float64(0.03), np.float64(0.1), np.float64(0.2), np.float64(0.5), np.float64(1.0)]
+common gammas: [np.float64(0.0001), np.float64(0.0003), np.float64(0.001), np.float64(0.003), np.float64(0.01), np.float64(0.03), np.float64(0.1)]
+
+select on row pool (best mean dL over 35 positions x gamma<=0.1), evaluate same cell on column pool: dL/L0 in % [95% CI]
+  sel A: pos 11, gamma 0.1    in-sample -0.089% |  D: -0.065% [-0.131,-0.023]  E: -0.082% [-0.113,-0.057]  H: -0.047% [-0.070,-0.027]
+  sel D: pos 17, gamma 0.1    in-sample -0.139% |  A: -0.060% [-0.084,-0.039]  E: -0.076% [-0.097,-0.055]  H: -0.078% [-0.103,-0.056]
+  sel E: pos 11, gamma 0.1    in-sample -0.082% |  A: -0.089% [-0.166,-0.038]  D: -0.065% [-0.131,-0.023]  H: -0.047% [-0.070,-0.027]
+  sel H: pos 16, gamma 0.1    in-sample -0.080% |  A: -0.075% [-0.103,-0.050]  D: -0.134% [-0.203,-0.077]  E: -0.061% [-0.077,-0.046]
+
+select on the mean relative dL of three pools, evaluate on the held-out pool:
+  held-out A: pos 17, gamma 0.1: selection mean -0.097% -> held-out -0.060% [-0.084,-0.039]  (-1.83e-3 nats)
+  held-out D: pos 11, gamma 0.1: selection mean -0.073% -> held-out -0.065% [-0.131,-0.023]  (-1.55e-3 nats)
+  held-out E: pos 16, gamma 0.1: selection mean -0.096% -> held-out -0.061% [-0.077,-0.046]  (-1.48e-3 nats)
+  held-out H: pos 17, gamma 0.1: selection mean -0.091% -> held-out -0.078% [-0.103,-0.056]  (-2.24e-3 nats)
+
+R5 paired contrasts at (F12,F13), pool A:
+  files: ['diffs_barycenter.npy', 'diffs_copy_next.npy', 'diffs_hard_ot.npy', 'diffs_naive.npy', 'records_barycenter.json', 'records_copy_next.json', 'records_hard_ot.json', 'records_naive.json']
+   barycenter keys ['model_key', 'i', 'pair', 'construction', 'pool', 'pool_sha256', 'grid', 'gamma_star']
+   copy_next keys ['model_key', 'i', 'pair', 'construction', 'pool', 'pool_sha256', 'grid', 'gamma_star']
+   hard_ot keys ['model_key', 'i', 'pair', 'construction', 'pool', 'pool_sha256', 'grid', 'gamma_star']
+   naive keys ['model_key', 'i', 'pair', 'construction', 'pool', 'pool_sha256', 'grid', 'gamma_star']

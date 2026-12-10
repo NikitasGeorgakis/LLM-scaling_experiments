@@ -1,0 +1,30 @@
+grid [0.0, 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.2, 0.5, 1.0] shape (11, 25) pool pools/pool_A.jsonl keys ['model_key', 'i', 'pair', 'construction', 'pool', 'pool_sha256', 'grid', 'gamma_star', 'dL_at_gamma_star', 'J_reproduces_select_gamma', 'records']
+L0 None
+gamma=0.1: copy_next -3.15  hard_ot -1.57  barycenter -2.71  naive -2.11  (1e-3 nats)
+     copy_next  - hard_ot   : -1.58 [-2.50,-0.79] *
+     copy_next  - barycenter: -0.44 [-1.28,+0.55]  
+     copy_next  - naive     : -1.04 [-1.86,-0.24] *
+     hard_ot    - barycenter: +1.14 [+0.41,+2.29] *
+     hard_ot    - naive     : +0.54 [-0.02,+1.42]  
+     barycenter - naive     : -0.60 [-0.92,-0.37] *
+gamma=0.2: copy_next -5.72  hard_ot -2.82  barycenter -4.43  naive -3.41  (1e-3 nats)
+     copy_next  - hard_ot   : -2.90 [-4.69,-1.37] *
+     copy_next  - barycenter: -1.29 [-3.03,+0.62]  
+     copy_next  - naive     : -2.31 [-3.99,-0.72] *
+     hard_ot    - barycenter: +1.61 [+0.32,+3.68] *
+     hard_ot    - naive     : +0.59 [-0.41,+2.16]  
+     barycenter - naive     : -1.02 [-1.62,-0.59] *
+gamma=0.5: copy_next -10.44  hard_ot -4.76  barycenter -4.10  naive -2.91  (1e-3 nats)
+     copy_next  - hard_ot   : -5.69 [-9.69,-2.27] *
+     copy_next  - barycenter: -6.34 [-10.82,-1.98] *
+     copy_next  - naive     : -7.53 [-11.96,-3.65] *
+     hard_ot    - barycenter: -0.65 [-3.00,+3.13]  
+     hard_ot    - naive     : -1.84 [-3.71,+0.93]  
+     barycenter - naive     : -1.19 [-2.41,-0.33] *
+gamma=1.0: copy_next -10.23  hard_ot -2.35  barycenter +15.63  naive +11.07  (1e-3 nats)
+     copy_next  - hard_ot   : -7.88 [-14.36,-2.32] *
+     copy_next  - barycenter: -25.87 [-34.11,-18.76] *
+     copy_next  - naive     : -21.30 [-29.63,-14.17] *
+     hard_ot    - barycenter: -17.99 [-21.69,-13.38] *
+     hard_ot    - naive     : -13.42 [-16.48,-10.16] *
+     barycenter - naive     : +4.56 [+2.75,+6.01] *

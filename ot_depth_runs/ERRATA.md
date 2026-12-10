@@ -177,3 +177,35 @@ and B's start should be set from that, not from `extra_a`.
 disjoint" from A/B. They are not disjoint by construction (A/B: shuffled
 stream; C-G: unshuffled stream; positions are not comparable). R7 found 0
 shared documents by exact hashing; corrected in `PROVENANCE.md` sections 1-3.
+
+## Addendum (2026-11-16; entry added 2026-12-10): latency term of `C_eff` (gamma=1 vs gamma=0)
+
+**What.** `_efficiency_cost()` in `otdepth.py` takes the latency component
+of `C_eff` from timing the model with the candidate inserted at gamma=0 and
+at gamma=1, clipped at zero. `GatedBlock.forward` runs the inserted block at
+every gamma (gamma only scales its residual update), so both timings include
+the block and their difference is timing noise. The latency term is
+therefore zero in most evaluated cells and below 0.1 % in the rest (in the
+re-run screens it is positive in 14-22 % of the cells and at most 0.08 %;
+in R8 it is below 0.1 % in 149 of the 150 screened (arm, position) cells
+and 2.3 % in one cell of the exploratory screen). `C_eff` as run thus
+reduces to its parameter-based terms, 0.75 x param_frac: 0.0186 for one
+GPT-2 Large block, against 0.0255 in `otbli`, which times against the base
+model.
+
+**Size.** `measure_latency.py` (R2) also times the model without the
+inserted block. One block adds 2.68 % latency in GPT-2 Large and 3.77 % /
+3.91 % in Pythia-410m / -1.4b, close to 1/(L+1); including it would raise
+`C_eff` by 36-42 % (GPT-2 Large: 0.0186 -> 0.0253). Outputs:
+`runs/r2_latency/*.json` in `review/r2/r2_results.tgz`; method in
+`review/r2/README.md`.
+
+**What this affects.** No verdict. The error lowers `C_eff`, and with it
+the loss reduction a candidate needs for J < 0, so every gamma*=0 verdict of
+`ot_depth_runs` is conservative with respect to it. Shortfall ratios
+computed from these runs are lower bounds; with the latency included they
+would be 18-41 % larger.
+
+**Fix / handling.** Not changed in the code, so that all runs keep
+comparable `C_eff` values; measured separately in R2 and reported in the
+paper. Found while preparing R2 (2026-11-16).

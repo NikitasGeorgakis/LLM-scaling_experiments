@@ -107,3 +107,18 @@ screened positions on the full grid (10 non-zero gammas instead of 7) plus one
 refinement (about one more full-grid position). The same formula gives 348 s
 for R1 against the 296 s it took. The latency measurements are budgeted at
 ~5 min each. `--time` is about 2.5x the estimate.
+
+## Results (added 2026-12-10)
+
+`r2_results.tgz` (sha256 `f876e719b8927906599a86e750a6de4ec1cefdb9d7eb8a31bfb7e967e0e1348d`) holds the outputs of jobs 4977595
+(GPT-2 Large), 4977596 (Pythia) and 4977597 (trajectory checkpoints):
+`runs/r2_*/` (`summary.json`, `screen.csv`, `screen.npz`,
+`refine_diffs.npy`), `runs/r2_latency/*.json`, the job logs and
+`env_home_versions.txt`. Unpack with `tar xzf r2_results.tgz -C <dir>`.
+
+`analyze_r2.py <dir> <out.json>` recomputes, for every run and screened
+position, the terms of J, the minimum of J over gamma > 0, the loss-only
+optima with bootstrap intervals and the shortfall factor, and prints a
+summary table. `r2_summary.csv` is the per-(run, position) summary made from
+that analysis on 2026-11-17 (81 rows). `../stats/README.md` shows how to
+rerun it from this repository.
