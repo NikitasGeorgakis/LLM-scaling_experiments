@@ -43,8 +43,9 @@ margin of 1e-3 nats, and is confirmed once on a disjoint pool.
   free-support barycenter, gated insertion, the two-stage protocol, the
   accuracy-domain variant (`otbli/otbli/task_protocol.py`) and the gate
   constants (`otbli/otbli/config.py`). Results of the reference screens and
-  confirmations: `otbli/results/`. This code was first written as companion
-  code of a related manuscript (see the note in `otbli/README.md`).
+  confirmations: `otbli/results/`. Its comments number sections and equations
+  as in the original specification of the method (see *Numbering in code
+  comments* below).
 - `ot_depth_runs/` -- the extended pipeline (`otdepth.py`, `run_screen.py`,
   `run_final_pool.py`): experiments E1-E7, the positive control, the
   trajectory test, the re-runs (`review/`) and R8.
@@ -75,6 +76,41 @@ margin of 1e-3 nats, and is confirmed once on a disjoint pool.
 | R8 | Llama-3.2-1B and the OT-DUS alignment | `ot_depth_runs/review/r8/` (plan, results, analysis), `ot_depth_runs/runs/r8/`, `ot_depth_runs/r8_*.py`, `ot_depth_runs/run_screen_r8.py`, `ot_depth_runs/test_r8.py`, `ot_depth_runs/third_party/OpT-DeUS/` |
 | Figures | gamma profiles, J decomposition, shortfall, position profiles, trajectory; price of compute; R8 | `ot_depth_runs/figures/`, `ot_depth_runs/review/stats/`, `ot_depth_runs/review/r8/analysis/` |
 | CPU-only checks | power simulation, price sensitivity, cross-pool transfer, paired contrasts | `ot_depth_runs/review/stats/` |
+
+## Numbering in code comments
+
+The code and the older documents in `otbli/` and `pythia_code/` (READMEs,
+docstrings, comments, the analysis plan and the logs) were written before the
+paper. They number sections, equations, propositions and tables as in the
+original specification of the method, a draft that is not part of this
+repository; where their comments say "the paper", they mean that
+specification. `pythia_code/` follows an earlier version of it, whose
+equation numbers differ by one in places. `ot_depth_runs/` uses the same
+equation numbers for the objective and the rules, and
+`ot_depth_runs/review/r8/PLAN.md` the same Section 3.6; the other section
+numbers in `ot_depth_runs/` refer to earlier drafts of this paper (the
+reports under `review/`) or to the plan documents themselves.
+Time-stamped files are kept as they were. The table maps the specification's
+numbers to the paper.
+
+| Topic | `otbli/`, `ot_depth_runs/` | `pythia_code/` | Paper |
+|---|---|---|---|
+| The method as a whole | Section 3 | - | Section 3 |
+| Gate; exact fallback; base weights untouched | eq. (3.24); Section 6.1, note (ii) | eq. 3.23 | Section 3.1, eq. (1) |
+| Barycenter, ground cost, solver | Sections 3.1-3.2; eqs. (3.12), (3.15)-(3.18); Section 6.1, note (i) | Sections 3.1-3.2; eqs. 3.14, 3.16-3.17 | Section 3.2, eq. (2); Appendix B ("Computation") |
+| Coupled unit descriptors; invariance to the order of the units | Propositions 3.1-3.2 | Prop. 3.1 | Appendix B ("Invariance to the order of the units"); Table 5 |
+| Design principle (orbits of the symmetry group); drift identity | Section 3.6; Section 6.1, note (iii) | Section 3.6 | Section 3.2; Appendix B, eq. (4) |
+| SwiGLU rescaling gauge | Section 3.6, remark (i) | - | Appendix B ("Gauge fixing for gated MLPs") |
+| Baseline constructions | Section 4 | - | Section 3.2; Appendix B ("Alternative constructions") |
+| Gate selection: grid, measurements, feasibility, objective, tie-break, refinement | Section 3.4; eqs. (3.29)-(3.44) | Section 3.4; eqs. 3.28-3.43 | Sections 3.1 and 3.3, eq. (3) |
+| Materiality, retention, confirmation; the single confirmation; the loss-only secondary rule | eqs. (3.47), (3.48); Section 6.3 | eqs. 3.45, 3.47, 3.48 | Section 3.3 ("Materiality and confirmation"); Appendix D.1 |
+| Constants; two-stage screening | Section 6.1 | Sections 5 and 6 | Appendix B ("Constants, screening variants and the accuracy form of the rule") |
+| Mechanism diagnostics: exact recovery, drift check, matching | Section 6.4; eq. (3.49); Corollary 3.1 | Section 3.6 (diagnostic) | Section 3.1; Appendix B, eq. (4); Section 5 and Appendix D.1 |
+| Generation with an active gate (not supported) | Section 6.1, note (ii) | - | Section 9 ("Text and metrics") |
+| Full-scale evaluation and its tables; trajectory follow-up | Sections 5-6; Tables 2 and 5-7; Section 6.5 | Section 6; Section 6.5 | Section 4 and Appendices D.1-D.2; Appendix D.10 |
+
+Section, appendix, table and equation numbers of the paper are those of the
+version that cites tag `v2.1`.
 
 ## History
 

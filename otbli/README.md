@@ -1,17 +1,16 @@
 # OT-BLI: Optimal-Transport Barycentric Layer Insertion — Pythia experiments
 
 > **Note (December 2026).** This README was written for the first release of
-> `otbli` as companion code of the manuscript "Scaling without re-training",
-> an earlier version of the companion
-> manuscript now titled "Risk-aware Wasserstein geometry for frozen residual
-> depth expansion". Section and equation numbers below refer to that
-> manuscript, and "pre-registered" means fixed in advance and recorded in this
-> repository, not registered externally. In this repository `otbli` is the
-> reference implementation of the paper described in the top-level
-> `README.md`, which maps every result of that paper to its files.
+> `otbli`, before the paper described in the top-level `README.md`. In this
+> repository `otbli` is the reference implementation of that paper, and the
+> top-level `README.md` maps every result of the paper to its files. Section,
+> equation and proposition numbers here and in the comments of `otbli/` follow
+> the original specification of the method, which is not part of this
+> repository; the table *Numbering in code comments* in the top-level
+> `README.md` maps them to the paper. "Pre-registered" means fixed in advance
+> and recorded in this repository, not registered externally.
 
-Companion code for **"Scaling without re-training"** (EPFL, 2026).
-This repository contains everything needed to reproduce the **full-scale evaluation on
+This directory contains everything needed to reproduce the **full-scale evaluation on
 pretrained Pythia checkpoints** (paper Section 6) and the **checkpoint-trajectory
 follow-up** (Section 6.5), exactly as pre-registered.
 

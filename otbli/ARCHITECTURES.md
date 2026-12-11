@@ -1,5 +1,9 @@
 # Architectures: how the theory maps onto each MLP family
 
+> **Note (December 2026).** Section, proposition and remark numbers in this file
+> follow the original specification of the method; see *Numbering in code
+> comments* in the top-level `README.md`, which maps them to the paper.
+
 The protocol layer (Sinkhorn, barycenter, gate grid, feasibility, rules 3.47/3.48) is
 architecture-agnostic. Architecture enters only through the atomization maps `A_b` /
 `Q_b` (`otbli/atomize.py`) and the layer-stack path (`otbli/arch.py`). The design
