@@ -1,7 +1,7 @@
 """Optimal-Transport Barycentric Layer Insertion (OT-BLI) experiments.
 
 Companion code for:
-  N. Georgakis & V. Panaretos, "Scaling without re-training" (EPFL, 2026).
+  "Scaling without re-training" (EPFL, 2026).
 """
 __version__ = "0.2.0"  # multi-architecture: GPT-NeoX, GPT-2, SwiGLU (gauge-fixed) + hardened Kuma pipeline
 
