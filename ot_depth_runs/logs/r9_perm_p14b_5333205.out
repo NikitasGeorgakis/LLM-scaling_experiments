@@ -1,0 +1,22 @@
+NVIDIA H100, 560.35.03, 95830 MiB
+start 2026-12-14T22:41:19Z
+`torch_dtype` is deprecated! Use `dtype` instead!
+pythia-1.4b@None arch=neox blocks=24 L0=2.064390 pool=pools/pool_A.jsonl sha256=f252518f92f819ba batches=(25, 8, 1024)
+reference runs/r2_e2_pythia-1.4b/screen.npz: positions [2, 4, 9], L0 2.0643902111053465 (this run 2.0643902111053465; equal=True)
+
+=== position 2 (block between 3 and 4): 8192 units, descriptor dim 4097
+  prod built (24s); instrumented twin identical: True
+  prod       g=0.1: dL=-5.373e-03  g=0.2: dL=-7.584e-03  g=0.5: dL=-3.730e-03  g=1: dL=+3.523e-02  (56s)
+  perm1      g=0.1: dL=-5.932e-03  g=0.2: dL=-8.495e-03  g=0.5: dL=-4.461e-03  g=1: dL=+3.553e-02  (56s)
+  perm2      g=0.1: dL=-5.200e-03  g=0.2: dL=-7.428e-03  g=0.5: dL=-3.449e-03  g=1: dL=+3.576e-02  (56s)
+  init_x1    g=0.1: dL=-3.701e-03  g=0.2: dL=-5.705e-03  g=0.5: dL=-3.208e-03  g=1: dL=+3.959e-02  (56s)
+  init_hard  g=0.1: dL=-5.435e-03  g=0.2: dL=-8.053e-03  g=0.5: dL=-5.272e-03  g=1: dL=+2.423e-02  (56s)
+  hard       g=0.1: dL=-1.275e-04  g=0.2: dL=+1.697e-03  g=0.5: dL=+8.051e-03  g=1: dL=+2.943e-02  (56s)
+  naive      g=0.1: dL=+1.545e-04  g=0.2: dL=+1.452e-03  g=0.5: dL=+9.435e-03  g=1: dL=+3.833e-02  (56s)
+  prod vs stored screen: max |per-batch difference| = 0.0
+  D^2/4 = 0.730253; objective/(D^2/4) - 1: prod +0.334, perm1 +0.334, init_x1 +0.537, init_hard +0.156, hard +0.000
+  W2^2 between measures / mean |z|^2: perm1~prod 0.546, perm2~prod 0.548, init_x1_perm~init_x1 5.52e-11, hard_perm~hard 1.82e-16
+  update at gamma=1, relative difference: perm1~prod 0.179, perm2~prod 0.182, perm2~perm1 0.168, init_x1_perm~init_x1 1.68e-05, hard_perm~hard 0, naive~prod 0.478, init_x1~prod 0.372, hard~prod 0.508, init_hard~hard 0.33, init_hard~prod 0.252
+
+done in 688 s -> runs/r9/perm/pythia-1.4b
+end 2026-12-14T22:53:08Z

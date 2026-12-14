@@ -1,0 +1,58 @@
+[ok ] objective gap as run 33-48%: in paper=True, data agree=True
+[ok ] gap from F_i 51-54%: in paper=True, data agree=True
+[ok ] gap from exact 0.3-30%: in paper=True, data agree=True
+[ok ] hard attains the minimum: in paper=True, data agree=True
+[ok ] norm ratio as run 31-38%: in paper=True, data agree=True
+[ok ] norm ratio exact 54-59%: in paper=True, data agree=True
+[ok ] norm ratio average 50-51%: in paper=True, data agree=True
+[ok ] renumbered: same objective within 0.3 pp: in paper=True, data agree=True
+[ok ] W2 between atom sets 46-72%: in paper=True, data agree=True
+[ok ] update GPT-2 L 31-38%: in paper=True, data agree=True
+[ok ] update Pythia 17-18%: in paper=True, data agree=True
+[ok ] update Llama 74-79%: in paper=True, data agree=True
+[ok ] update all 17-79% (main text): in paper=True, data agree=True
+[ok ] naive vs as run 35-84%: in paper=True, data agree=True
+[ok ] order-independent start: atoms < 1e-10: in paper=True, data agree=True
+[ok ] order-independent start: update < 2e-5: in paper=True, data agree=True
+[ok ] exact barycenter unchanged: in paper=True, data agree=True
+[ok ] labellings within 8.5e-4 at 0.1: in paper=True, data agree=True
+[ok ] at most 0.04% of L0: in paper=True, data agree=True
+[ok ] 7-37% of the reduction (GPT-2, Pythia cells): in paper=True, data agree=True
+[ok ] 5 of 12 exclude zero: in paper=True, data agree=True
+[ok ] gamma=1 difference 2.1e-2: in paper=True, data agree=True
+[ok ] position 16: 1.35% vs 0.65%: in paper=True, data agree=True
+[ok ] 168 evaluations, all J>0: in paper=True, data agree=True
+[ok ] min J +0.0092: in paper=True, data agree=True
+[ok ] never more than 1e-4 below the efficiency term: in paper=True, data agree=True
+[ok ] largest feasible 0.41% (Pythia-1.4b, renumbered, 0.2): in paper=True, data agree=True
+[ok ] as run 0.37% there: in paper=True, data agree=True
+[ok ] smallest shortfall 6.1x (same run, 0.1): in paper=True, data agree=True
+[ok ] as run 6.7x: in paper=True, data agree=True
+[ok ] Llama cells: every block, every gate positive: in paper=True, data agree=True
+[ok ] exact worse in four cells by 0.3-5.2e-3: in paper=True, data agree=True
+[ok ] exact better in one (Pythia-410m, 0.5e-3): in paper=True, data agree=True
+[ok ] main text: exact worse in four cells: in paper=True, data agree=True
+[ok ] gamma=1: exact less harmful in 4 GPT-2/Pythia cells, more in Llama: in paper=True, data agree=True
+[ok ] Llama gamma=1: 4.3%, 5.8% vs 1.4%, 1.9%: in paper=True, data agree=True
+[ok ] Pythia-1.4b@2: exact -0.006%, naive +0.007%, CIs include zero: in paper=True, data agree=True
+[ok ] five entropic runs 0.18-0.29%: in paper=True, data agree=True
+[ok ] naive worse in five cells, better in one (GPT-2@16): in paper=True, data agree=True
+[ok ] position 16: naive better by 0.8, 1.4, 2.2e-3: in paper=True, data agree=True
+[ok ] main text: loses by 0.8-2.2e-3 five positions later: in paper=True, data agree=True
+[ok ] main text: beats by 0.6-1.2e-3 at position 11: in paper=True, data agree=True
+[ok ] at least 99.95% re-assigned: in paper=True, data agree=True
+[ok ] distance lowered by 8-16%: in paper=True, data agree=True
+[ok ] main text: 6-16% (with the reference diagnostic 6-11%): in paper=True, data agree=True
+[ok ] D2 is 82-92% of the sum of squared norms: in paper=True, data agree=True
+[ok ] index pairs 98-100%: in paper=True, data agree=True
+[ok ] plans: medians 4767/8192, 2459/4096, 5582/8192; other plan 1.0: in paper=True, data agree=True
+[ok ] row marginals: 0.4-1.5 in Pythia, < 0.02 elsewhere: in paper=True, data agree=True
+[ok ] reproduction exact, hash identical: in paper=True, data agree=True
+[ok ] L0 values in the caption: in paper=True, data agree=True
+[ok ] compute 1.0 GPU-h: in paper=True, data agree=True
+[ok ] D.7: exact worse by 1.1 and 1.6e-3 at 0.1, 0.2; better by 18.0e-3 at 1; n.s. at 0.5: in paper=True, data agree=True
+[ok ] D.7: copy vs barycenter -0.4, -1.3e-3 with CIs [-1.3,+0.6], [-3.0,+0.6]: in paper=True, data agree=True
+[ok ] D.7: copy better by 6.3 and 25.9e-3 at 0.5 and 1: in paper=True, data agree=True
+[ok ] table: 36 generated rows, 0 not found verbatim in the paper
+
+RESULT: ALL R9 NUMBERS IN THE PAPER AGREE WITH THE RESULT FILES

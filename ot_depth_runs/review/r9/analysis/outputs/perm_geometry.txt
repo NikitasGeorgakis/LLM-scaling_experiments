@@ -1,0 +1,109 @@
+=== A. Geometry of the two layers
+cell                    units     D2idx     D2opt  opt/idx  rematch     refsq D2opt/2refsq D2idx/2refsq spread_ref
+gpt2-large@11            5120   10.2478    8.7771    0.856   0.9996    5.2159        0.841        0.982      0.982
+gpt2-large@16            5120   10.7903    9.0247    0.836   1.0000    5.4915        0.822        0.982      0.981
+pythia-1.4b@2            8192    3.1848    2.9210    0.917   0.9999    1.6059        0.909        0.992      0.990
+pythia-410m@5            4096    2.0629    1.7948    0.870   0.9995    1.0404        0.863        0.991      0.989
+llama-3.2-1b@12          8192    4.8198    4.4468    0.923   0.9998    2.4126        0.922        0.999      0.998
+llama-3.2-1b@7           8192    4.3981    3.9045    0.888   1.0000    2.2088        0.884        0.996      0.994
+
+=== B. Exact objective (2) relative to its minimum D^2/4:  objective/(D^2/4) - 1
+cell                         prod      perm1    init_x1  init_hard       hard   W2sq_to_i / W2sq_to_next (prod)
+gpt2-large@11             +0.3907    +0.3916    +0.5335    +0.1288    +0.0000   3.0728 / 3.0304  (D2/4=2.1943)
+gpt2-large@16             +0.4703    +0.4706    +0.5106    +0.2259    +0.0000   3.3864 / 3.2480  (D2/4=2.2562)
+pythia-1.4b@2             +0.3336    +0.3339    +0.5365    +0.1563    +0.0000   0.5664 / 1.3813  (D2/4=0.7303)
+pythia-410m@5             +0.3713    +0.3744    +0.5264    +0.1350    +0.0000   0.3683 / 0.8623  (D2/4=0.4487)
+llama-3.2-1b@12           +0.3756    +0.3757    +0.5166    +0.0034    +0.0000   2.2074 / 0.8510  (D2/4=1.1117)
+llama-3.2-1b@7            +0.4788    +0.4793    +0.5319    +0.3013    +0.0000   1.5091 / 1.3780  (D2/4=0.9761)
+
+=== C. Atoms: mean squared norm and spread relative to the layers; distance from the initialisation
+gpt2-large@11
+    prod            norm^2 ratio 0.375  spread ratio 0.364  rel dist to init 0.4832
+    perm1           norm^2 ratio 0.375  spread ratio 0.363  rel dist to init 0.4863
+    perm2           norm^2 ratio 0.376  spread ratio 0.364  rel dist to init 0.4838
+    init_x1         norm^2 ratio 0.298  spread ratio 0.286  rel dist to init 0.4998
+    init_hard       norm^2 ratio 0.496  spread ratio 0.487  rel dist to init 0.306
+    hard            norm^2 ratio 0.579  spread ratio 0.572  rel dist to init None
+    index_midpoint  norm^2 ratio 0.509  spread ratio 0.500  rel dist to init None
+gpt2-large@16
+    prod            norm^2 ratio 0.353  spread ratio 0.341  rel dist to init 0.53
+    perm1           norm^2 ratio 0.353  spread ratio 0.341  rel dist to init 0.53
+    perm2           norm^2 ratio 0.354  spread ratio 0.342  rel dist to init 0.5296
+    init_x1         norm^2 ratio 0.322  spread ratio 0.309  rel dist to init 0.5091
+    init_hard       norm^2 ratio 0.469  spread ratio 0.459  rel dist to init 0.397
+    hard            norm^2 ratio 0.589  spread ratio 0.582  rel dist to init None
+    index_midpoint  norm^2 ratio 0.509  spread ratio 0.500  rel dist to init None
+pythia-1.4b@2
+    prod            norm^2 ratio 0.359  spread ratio 0.354  rel dist to init 0.5176
+    perm1           norm^2 ratio 0.360  spread ratio 0.354  rel dist to init 0.5179
+    perm2           norm^2 ratio 0.360  spread ratio 0.354  rel dist to init 0.5175
+    init_x1         norm^2 ratio 0.262  spread ratio 0.256  rel dist to init 0.5019
+    init_hard       norm^2 ratio 0.440  spread ratio 0.435  rel dist to init 0.3616
+    hard            norm^2 ratio 0.545  spread ratio 0.542  rel dist to init None
+    index_midpoint  norm^2 ratio 0.504  spread ratio 0.500  rel dist to init None
+pythia-410m@5
+    prod            norm^2 ratio 0.384  spread ratio 0.378  rel dist to init 0.5289
+    perm1           norm^2 ratio 0.382  spread ratio 0.376  rel dist to init 0.532
+    perm2           norm^2 ratio 0.383  spread ratio 0.377  rel dist to init 0.5314
+    init_x1         norm^2 ratio 0.297  spread ratio 0.290  rel dist to init 0.4958
+    init_hard       norm^2 ratio 0.470  spread ratio 0.465  rel dist to init 0.3199
+    hard            norm^2 ratio 0.569  spread ratio 0.565  rel dist to init None
+    index_midpoint  norm^2 ratio 0.504  spread ratio 0.500  rel dist to init None
+llama-3.2-1b@12
+    prod            norm^2 ratio 0.336  spread ratio 0.336  rel dist to init 0.5536
+    perm1           norm^2 ratio 0.337  spread ratio 0.336  rel dist to init 0.5536
+    perm2           norm^2 ratio 0.337  spread ratio 0.336  rel dist to init 0.5533
+    init_x1         norm^2 ratio 0.267  spread ratio 0.266  rel dist to init 0.5065
+    init_hard       norm^2 ratio 0.507  spread ratio 0.506  rel dist to init 0.054
+    hard            norm^2 ratio 0.539  spread ratio 0.539  rel dist to init None
+    index_midpoint  norm^2 ratio 0.501  spread ratio 0.500  rel dist to init None
+llama-3.2-1b@7
+    prod            norm^2 ratio 0.308  spread ratio 0.305  rel dist to init 0.5958
+    perm1           norm^2 ratio 0.308  spread ratio 0.305  rel dist to init 0.5969
+    perm2           norm^2 ratio 0.308  spread ratio 0.305  rel dist to init 0.5958
+    init_x1         norm^2 ratio 0.270  spread ratio 0.267  rel dist to init 0.5075
+    init_hard       norm^2 ratio 0.398  spread ratio 0.395  rel dist to init 0.4888
+    hard            norm^2 ratio 0.558  spread ratio 0.556  rel dist to init None
+    index_midpoint  norm^2 ratio 0.502  spread ratio 0.500  rel dist to init None
+
+=== D. Last-round plans (production)
+gpt2-large@11          prod       plan_i: row 1.84e-02 col 2.09e-06 eff med 1.1 [1.0,1797.8] mass 1.000000 | plan_next: row 1.17e-02 col 2.21e-06 eff med 1.1 [1.0,1731.2]
+gpt2-large@11          init_x1    plan_i: row 1.34e-02 col 1.85e-06 eff med 1.0 [1.0,228.9] mass 1.000000 | plan_next: row 1.19e-02 col 1.55e-06 eff med 3936.0 [1.0,4787.9]
+gpt2-large@11          init_hard  plan_i: row 1.02e-02 col 1.85e-06 eff med 1.0 [1.0,1038.2] mass 1.000000 | plan_next: row 9.48e-03 col 2.15e-06 eff med 1.0 [1.0,1017.0]
+gpt2-large@16          prod       plan_i: row 1.48e-02 col 2.26e-06 eff med 1.1 [1.0,2162.9] mass 1.000000 | plan_next: row 1.44e-02 col 1.91e-06 eff med 1.1 [1.0,1937.6]
+gpt2-large@16          init_x1    plan_i: row 1.32e-02 col 1.79e-06 eff med 1.0 [1.0,2.4] mass 1.000000 | plan_next: row 1.25e-02 col 1.67e-06 eff med 3828.6 [1.0,4369.6]
+gpt2-large@16          init_hard  plan_i: row 1.18e-02 col 1.91e-06 eff med 1.1 [1.0,1458.3] mass 1.000000 | plan_next: row 1.02e-02 col 2.03e-06 eff med 1.1 [1.0,1431.8]
+pythia-1.4b@2          prod       plan_i: row 1.51e+00 col 1.23e-05 eff med 1.0 [1.0,438.9] mass 1.000000 | plan_next: row 6.00e-01 col 7.75e-06 eff med 4766.7 [1.0,5168.6]
+pythia-1.4b@2          init_x1    plan_i: row 1.00e+00 col 7.39e-06 eff med 1.0 [1.0,1.1] mass 1.000000 | plan_next: row 7.50e-01 col 6.91e-06 eff med 7409.1 [1.0,7646.9]
+pythia-1.4b@2          init_hard  plan_i: row 1.56e+00 col 1.08e-05 eff med 1.0 [1.0,2.0] mass 1.000000 | plan_next: row 5.08e-01 col 5.36e-06 eff med 1.2 [1.0,3190.1]
+pythia-410m@5          prod       plan_i: row 1.00e+00 col 9.18e-06 eff med 1.0 [1.0,278.0] mass 1.000000 | plan_next: row 4.30e-01 col 9.54e-06 eff med 2459.4 [1.0,2786.8]
+pythia-410m@5          init_x1    plan_i: row 1.26e-02 col 3.64e-06 eff med 1.0 [1.0,1.1] mass 1.000000 | plan_next: row 5.00e-01 col 2.50e-06 eff med 3501.5 [1.0,3803.1]
+pythia-410m@5          init_hard  plan_i: row 1.05e-02 col 4.77e-06 eff med 1.0 [1.0,1.4] mass 1.000000 | plan_next: row 1.57e-02 col 2.50e-06 eff med 1.3 [1.0,1652.4]
+llama-3.2-1b@12        prod       plan_i: row 1.23e-02 col 2.15e-06 eff med 5582.3 [1.0,5808.6] mass 1.000000 | plan_next: row 1.23e-02 col 3.93e-06 eff med 1.0 [1.0,538.3]
+llama-3.2-1b@12        init_x1    plan_i: row 1.27e-02 col 2.98e-06 eff med 1.0 [1.0,1.2] mass 1.000000 | plan_next: row 1.25e-02 col 2.15e-06 eff med 7631.0 [1.0,7816.8]
+llama-3.2-1b@12        init_hard  plan_i: row 1.23e-02 col 2.50e-06 eff med 1.1 [1.0,2612.7] mass 1.000000 | plan_next: row 1.22e-02 col 2.26e-06 eff med 1.1 [1.0,2967.9]
+llama-3.2-1b@7         prod       plan_i: row 1.20e-02 col 2.50e-06 eff med 1.2 [1.0,4165.7] mass 1.000000 | plan_next: row 1.21e-02 col 3.58e-06 eff med 1.2 [1.0,3579.8]
+llama-3.2-1b@7         init_x1    plan_i: row 1.36e-02 col 2.26e-06 eff med 1.0 [1.0,1.6] mass 1.000000 | plan_next: row 1.39e-02 col 2.98e-06 eff med 7481.0 [1.0,7829.8]
+llama-3.2-1b@7         init_hard  plan_i: row 1.41e-02 col 3.34e-06 eff med 1.1 [1.0,3134.1] mass 1.000000 | plan_next: row 1.11e-02 col 2.74e-06 eff med 1.1 [1.0,2804.5]
+
+=== E. W2^2 between measures of related variants, relative to mean |z|^2
+gpt2-large@11          perm1~prod 0.721  perm2~prod 0.719  init_x1_perm~init_x1 2.79e-13  hard_perm~hard 9.07e-16
+gpt2-large@16          perm1~prod 0.661  perm2~prod 0.658  init_x1_perm~init_x1 3.35e-13  hard_perm~hard 1.05e-15
+pythia-1.4b@2          perm1~prod 0.546  perm2~prod 0.548  init_x1_perm~init_x1 5.52e-11  hard_perm~hard 1.82e-16
+pythia-410m@5          perm1~prod 0.463  perm2~prod 0.464  init_x1_perm~init_x1 7.38e-13  hard_perm~hard 2.23e-16
+llama-3.2-1b@12        perm1~prod 0.522  perm2~prod 0.521  init_x1_perm~init_x1 1.67e-13  hard_perm~hard 5.58e-18
+llama-3.2-1b@7         perm1~prod 0.629  perm2~prod 0.634  init_x1_perm~init_x1 4.72e-13  hard_perm~hard 1.71e-17
+
+=== F. Update G(h)-h at gamma=1 on batch 0: relative difference, and norm relative to prod
+gpt2-large@11          perm1~prod 0.329  perm2~prod 0.332  perm2~perm1 0.332  init_x1_perm~init_x1 9.83e-07  hard_perm~hard 0  naive~prod 0.346  init_x1~prod 0.37  hard~prod 0.743  init_hard~hard 0.482  init_hard~prod 0.553
+                       norms/prod: prod 1.000  perm1 0.985  perm2 0.973  init_x1 0.883  init_x1_perm 0.883  init_hard 0.917  hard 0.803  hard_perm 0.803  naive 0.920
+gpt2-large@16          perm1~prod 0.312  perm2~prod 0.377  perm2~perm1 0.383  init_x1_perm~init_x1 1.36e-06  hard_perm~hard 0  naive~prod 0.367  init_x1~prod 0.351  hard~prod 0.695  init_hard~hard 0.531  init_hard~prod 0.508
+                       norms/prod: prod 1.000  perm1 0.998  perm2 1.155  init_x1 0.966  init_x1_perm 0.966  init_hard 0.952  hard 0.797  hard_perm 0.797  naive 1.043
+pythia-1.4b@2          perm1~prod 0.179  perm2~prod 0.182  perm2~perm1 0.168  init_x1_perm~init_x1 1.68e-05  hard_perm~hard 0  naive~prod 0.478  init_x1~prod 0.372  hard~prod 0.508  init_hard~hard 0.33  init_hard~prod 0.252
+                       norms/prod: prod 1.000  perm1 1.053  perm2 1.036  init_x1 0.712  init_x1_perm 0.712  init_hard 1.073  hard 1.189  hard_perm 1.189  naive 0.794
+pythia-410m@5          perm1~prod 0.166  perm2~prod 0.168  perm2~perm1 0.163  init_x1_perm~init_x1 3.84e-07  hard_perm~hard 0  naive~prod 0.457  init_x1~prod 0.202  hard~prod 0.331  init_hard~hard 0.189  init_hard~prod 0.243
+                       norms/prod: prod 1.000  perm1 1.000  perm2 0.998  init_x1 0.921  init_x1_perm 0.921  init_hard 0.981  hard 0.989  hard_perm 0.989  naive 0.678
+llama-3.2-1b@12        perm1~prod 0.741  perm2~prod 0.742  perm2~perm1 0.73  init_x1_perm~init_x1 1.04e-06  hard_perm~hard 0  naive~prod 0.666  init_x1~prod 0.707  hard~prod 1.07  init_hard~hard 0.18  init_hard~prod 0.993
+                       norms/prod: prod 1.000  perm1 1.017  perm2 1.013  init_x1 0.883  init_x1_perm 0.883  init_hard 1.265  hard 1.324  hard_perm 1.324  naive 1.165
+llama-3.2-1b@7         perm1~prod 0.778  perm2~prod 0.788  perm2~perm1 0.782  init_x1_perm~init_x1 1.55e-06  hard_perm~hard 0  naive~prod 0.842  init_x1~prod 0.756  hard~prod 1.18  init_hard~hard 0.482  init_hard~prod 0.964
+                       norms/prod: prod 1.000  perm1 1.009  perm2 1.007  init_x1 0.798  init_x1_perm 0.798  init_hard 1.144  hard 1.320  hard_perm 1.320  naive 1.258

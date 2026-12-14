@@ -36,6 +36,14 @@ margin of 1e-3 nats, and is confirmed once on a disjoint pool.
   (R3), Kendall's tau = -0.50, one-sided p = 0.96; the hypothesis is not
   supported. The first execution, which selected positions at `gamma = 0.1`
   instead of `gamma = 1`, gave tau = -0.667, p = 0.994.
+- **R9, item 1 (exploratory, December 2026).** The "barycenter" of the
+  screens is an entropic iteration started from the index-wise average of
+  the two layers. At six cells in four models its value of the barycenter
+  objective is 33-48 % above the minimum, and its output depends on how the
+  units are numbered. No verdict depends on this: renumbered,
+  order-independent and exact versions all give `J > 0` and loss reductions
+  of the same order, and the exact barycenter (`hard_ot`) is no better
+  (`ot_depth_runs/review/r9/README.md`).
 
 ## Layout
 
@@ -48,7 +56,7 @@ margin of 1e-3 nats, and is confirmed once on a disjoint pool.
   comments* below).
 - `ot_depth_runs/` -- the extended pipeline (`otdepth.py`, `run_screen.py`,
   `run_final_pool.py`): experiments E1-E7, the positive control, the
-  trajectory test, the re-runs (`review/`) and R8.
+  trajectory test, the re-runs (`review/`), R8 and R9.
 - `pythia_code/` -- a third, separately written implementation for Pythia,
   used to cross-check the other two.
 
@@ -74,6 +82,7 @@ margin of 1e-3 nats, and is confirmed once on a disjoint pool.
 | R4b, R1b | pool D and H screens; out-of-sample confirmation | `ot_depth_runs/review/r4b_r1b/` (outputs in `r4b_r1b_results.tgz`), `ot_depth_runs/review/r1b/PLAN.md` |
 | R6, R7 | job timeline; pool overlap | `ot_depth_runs/review/r6_r7/` |
 | R8 | Llama-3.2-1B and the OT-DUS alignment | `ot_depth_runs/review/r8/` (plan, results, analysis), `ot_depth_runs/runs/r8/`, `ot_depth_runs/r8_*.py`, `ot_depth_runs/run_screen_r8.py`, `ot_depth_runs/test_r8.py`, `ot_depth_runs/third_party/OpT-DeUS/` |
+| R9 | checks requested by an external review (exploratory); item 1: order dependence of the barycenter as run | `ot_depth_runs/review/r9/` (plan, run record, results, analysis), `ot_depth_runs/runs/r9/`, `ot_depth_runs/r9_*.py`, `ot_depth_runs/r9_*.sbatch`, `ot_depth_runs/r9_*.sh`, `ot_depth_runs/test_r9.py` |
 | Figures | gamma profiles, J decomposition, shortfall, position profiles, trajectory; price of compute; R8 | `ot_depth_runs/figures/`, `ot_depth_runs/review/stats/`, `ot_depth_runs/review/r8/analysis/` |
 | CPU-only checks | power simulation, price sensitivity, cross-pool transfer, paired contrasts | `ot_depth_runs/review/stats/` |
 
@@ -110,7 +119,8 @@ numbers to the paper.
 | Full-scale evaluation and its tables; trajectory follow-up | Sections 5-6; Tables 2 and 5-7; Section 6.5 | Section 6; Section 6.5 | Section 4 and Appendices D.1-D.2; Appendix D.10 |
 
 Section, appendix, table and equation numbers of the paper are those of the
-version that cites tag `v2.1`.
+version that cites tag `v2.1`. The version in preparation adds an appendix
+section on R9 (D.11) and keeps these numbers.
 
 ## History
 
@@ -126,6 +136,12 @@ keep their hashes:
   run, `e20568c` the pinned model revision and pool hashes, and `8d4c953`
   the results and analysis. It is merged into `reruns-2026-11` in
   `a69f534`.
+- After tag `v2.1`: R9, exploratory checks requested by an external review
+  of the manuscript (December 2026). `c3cd54b` commits the plan and the
+  code. They were written before any R9 computation, and every job verified
+  their hashes, but that commit was made after the first run. The commit
+  after it adds the results and the analysis of item 1; items 2-4 have not
+  been run yet.
 
 All commit times are self-recorded; none of the plans was registered
 externally.
@@ -157,13 +173,14 @@ regenerated from the manifests.
 All runs used SCITAS Kuma (EPFL), one H100 per job, float32.
 
 - Environments: `otbli/requirements.txt` and `ot_depth_runs/requirements.txt`
-  for the original runs. The re-runs and R8 used PyTorch 2.14.1 and
+  for the original runs. The re-runs, R8 and R9 used PyTorch 2.14.1 and
   Transformers 4.57.6 (`ot_depth_runs/review/r1/r1_env_versions.txt`), and R8
-  also POT 0.9.5.
+  and R9 also POT 0.9.5.
 - SLURM scripts: `otbli/slurm/`, `ot_depth_runs/*.sbatch`.
 - Step by step: `ot_depth_runs/RUNBOOK.md` (E1-E7), the READMEs and reports
   under `ot_depth_runs/review/` (re-runs), `ot_depth_runs/review/r8/PLAN.md`
-  and `ot_depth_runs/review/r8/RUNBOOK.md` (R8).
+  and `ot_depth_runs/review/r8/RUNBOOK.md` (R8), `ot_depth_runs/review/r9/PLAN.md`
+  and `ot_depth_runs/review/r9/RUNBOOK.md` (R9; the latter in Greek).
 - The re-run outputs are stored as archives.
   `ot_depth_runs/review/stats/README.md` shows how to unpack them and rerun
   the analyses; `ot_depth_runs/review/r8/analysis/README.md` does the same

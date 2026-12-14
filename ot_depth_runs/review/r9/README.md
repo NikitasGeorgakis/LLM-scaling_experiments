@@ -1,0 +1,116 @@
+# R9: checks requested by an external review (December 2026)
+
+Exploratory. R9 tests no hypothesis fixed in advance and changes no plan, code
+or result of R1-R8. What is run and why: `PLAN.md`. How it was run on the
+cluster: `RUNBOOK.md` (in Greek).
+
+## Status
+
+| Item | Question | Status |
+|---|---|---|
+| 1 | Does the implemented barycenter depend on how the units are numbered? | run on 14 December 2026; results below |
+| 2 | R8 at position 6 with a log-domain Sinkhorn; a block made of half the next block | not run yet |
+| 3 | KL and drift on every batch for the closest cell | not run yet |
+| 4 | Composition of the evaluated tokens of each pool, per tokenizer | not run yet |
+
+## Files
+
+| Path (under `ot_depth_runs/`) | What |
+|---|---|
+| `review/r9/PLAN.md`, `RUNBOOK.md`, `EXPECTED.sha256` | plan, run instructions, hashes of the 30 files that R9 reads |
+| `r9_common.py`, `r9_perm.py`, `r9_r8pos6.py`, `r9_r1b_kl.py`, `r9_pool_tokens.py` | code of items 1-4 |
+| `r9_perm.sbatch`, `r9_perm_submit.sh`, `r9_r8pos6.sbatch`, `r9_r1b_kl.sbatch`, `r9_pool_tokens.sh`, `r9_inputs.sh` | job scripts and the input check |
+| `test_r9.py` | CPU tests of every script against the production code, on tiny random models |
+| `review/r9/INPUTS.sha256` | written on the cluster by `r9_inputs.sh` before the jobs; verified by every job |
+| `runs/r9/perm/<model>/summary.json`, `diffs.npz` | item 1: results per model and per-batch loss changes |
+| `logs/r9_perm_*.out` | item 1: job logs (seven: see the run record) |
+| `review/r9/analysis/` | analysis scripts and their outputs |
+
+## Run record of item 1
+
+- 14 December 2026: plan and code written and installed on the cluster as
+  `r9_package.zip` (sha256 `9bbe866c183fa58f080bea66d189a704cb7074fd59bf0f7e2323f4bab550a3e8`).
+  `test_r9.py` passed there, and `r9_inputs.sh` found the 30 inputs unchanged.
+- 18:50 UTC: four jobs submitted (`r9_perm_submit.sh`). The Llama-3.2-1B job
+  (5329691) completed. The other three (5329688, 5329689, 5329690) stopped
+  within two minutes, before any computation: the weights of GPT-2 Large,
+  Pythia-1.4b and Pythia-410m were no longer in the cache on `/scratch`, and
+  the jobs run offline. Their logs are kept.
+- The three models were downloaded again on the login node (Hugging Face
+  snapshots `32b71b12589c2f8d625668d2335a01cac3249519`,
+  `fedc38a16eea3bd36a96b906d78d11d2ce18ed79` and
+  `9879c9b5f8bea9051dcb0e68dff21493d67e9d4f`), and the same three jobs were
+  submitted again with the same arguments (5333200, 5333205, 5333207;
+  22:41 UTC). All completed.
+- About 1.0 GPU-hours on one H100 per job.
+- Software: PyTorch 2.14.1 (CUDA 12.6), Transformers 4.57.6, NumPy 2.4.6,
+  SciPy 1.17.1, POT 0.9.5; float32.
+
+The rebuilt production blocks give per-batch losses identical to those of the
+stored screens (R2 for GPT-2 Large and Pythia, R8 for Llama-3.2-1B), so the
+weights downloaded again are the ones the earlier runs used.
+
+## Item 1: what was run
+
+At six cells (GPT-2 Large, positions 11 and 16; Pythia-1.4b, position 2;
+Pythia-410m, position 5; all on pool A; Llama-3.2-1B, positions 12 and 7, on
+its FineWeb-Edu selection pool) the script builds seven blocks and evaluates
+each at gamma = 0.1, 0.2, 0.5 and 1 on the 25 selection batches:
+
+| Name in the files | Block |
+|---|---|
+| `prod` | the barycenter as run in every screen: entropic iteration started from the index-wise average |
+| `perm1`, `perm2` | the same iteration after a random renumbering of the MLP units of block i+1 (a reparameterisation that leaves the function of block i+1 unchanged) |
+| `init_x1` | the same iteration started from the units of block i (a start that does not depend on the numbering) |
+| `init_hard` | the same iteration started from the exact barycenter |
+| `hard` | the exact barycenter: one-to-one assignment, then the matched midpoint (`hard_ot`) |
+| `naive` | the index-wise average |
+
+`init_x1_perm` and `hard_perm` (the last two after the renumbering) are built
+for the invariance checks only. Attention, norms and biases are the same in
+all blocks.
+
+## Item 1: results
+
+Numbers: `review/r9/analysis/outputs/` (`perm_facts.txt` for the summary).
+
+- **The stored screens are reproduced exactly** at all six cells and four
+  gates; for Llama-3.2-1B the state hash of the block equals the one R8
+  stored. The exact barycenter and the average at position 11 of GPT-2 Large,
+  and the average at the two Llama positions, reproduce R5 and R8.
+- **The iteration does not reach the minimum of the barycenter objective.**
+  Its value is 33-48 % above the minimum D^2/4, which `hard_ot` attains.
+  Started from the units of block i it ends 51-54 % above; started from the
+  exact barycenter it leaves it and ends 0.3-30 % above. The atoms are
+  shrunk: their mean squared norm is 31-38 % of the two layers' (exact
+  barycenter 54-59 %).
+- **Its output depends on the numbering of the units.** After a renumbering
+  the iteration reaches the same objective value (within 0.3 percentage
+  points) at different atoms: the squared W2 distance between the two atom
+  sets is 46-72 % of their mean squared norm, and at gamma = 1 the update of
+  the inserted block differs by 31-38 % (GPT-2 Large), 17-18 % (Pythia) and
+  74-79 % (Llama-3.2-1B) in relative norm. With the order-independent start
+  the same renumbering changes the update by less than 2e-5, and the exact
+  barycenter not at all.
+- **The losses move with it.** At gamma = 0.1 the three numberings differ by
+  at most 8.5e-4 nats (0.04 % of the base loss; 7-37 % of the reduction
+  itself in the GPT-2 Large and Pythia cells); at gamma = 1 by up to 2.1e-2
+  nats.
+- **No verdict depends on it.** J > 0 in all 168 evaluations (minimum
+  +0.0092). The largest feasible reduction is 0.41 % of the base loss
+  (a renumbered run, Pythia-1.4b, gamma = 0.2), and the smallest shortfall is
+  6.1x.
+- **The exact barycenter is no better.** At gamma = 0.1 it is worse than the
+  block as run in four of the six cells, better in one and indistinguishable
+  in one. At position 2 of Pythia-1.4b, the barycenter's best cell on pool A,
+  the exact barycenter and the index-wise average give no reduction, while
+  the five entropic runs give 0.18-0.29 %.
+- **Little correspondence between adjacent layers.** The exact assignment
+  re-assigns at least 99.95 % of the units and lowers the mean squared
+  distance between paired units by 8-16 % relative to pairing by index.
+- In three cells one of the two transport plans of the last round is close to
+  uniform for most atoms, and in the two Pythia cells the plans miss their row
+  marginals after the 80 Sinkhorn iterations.
+
+Every result labelled "barycenter" elsewhere in this repository is that of the
+iteration as run, with the units in the order of the released checkpoints.

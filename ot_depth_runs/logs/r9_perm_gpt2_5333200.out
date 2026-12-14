@@ -1,0 +1,36 @@
+NVIDIA H100, 560.35.03, 95830 MiB
+start 2026-12-14T22:41:12Z
+`torch_dtype` is deprecated! Use `dtype` instead!
+gpt2-large@None arch=gpt2 blocks=36 L0=3.033674 pool=pools/pool_A.jsonl sha256=f252518f92f819ba batches=(25, 8, 1024)
+reference runs/r2_e5_poolA/screen.npz: positions [11, 16, 17], L0 3.0336740732192995 (this run 3.0336740732192995; equal=True)
+
+=== position 11 (block between 12 and 13): 5120 units, descriptor dim 2561
+  prod built (10s); instrumented twin identical: True
+  prod       g=0.1: dL=-2.707e-03  g=0.2: dL=-4.432e-03  g=0.5: dL=-4.102e-03  g=1: dL=+1.563e-02  (49s)
+  perm1      g=0.1: dL=-2.861e-03  g=0.2: dL=-4.801e-03  g=0.5: dL=-5.402e-03  g=1: dL=+1.178e-02  (50s)
+  perm2      g=0.1: dL=-2.897e-03  g=0.2: dL=-4.882e-03  g=0.5: dL=-5.691e-03  g=1: dL=+1.050e-02  (49s)
+  init_x1    g=0.1: dL=-2.582e-03  g=0.2: dL=-4.372e-03  g=0.5: dL=-5.243e-03  g=1: dL=+7.336e-03  (49s)
+  init_hard  g=0.1: dL=-2.419e-03  g=0.2: dL=-4.115e-03  g=0.5: dL=-5.074e-03  g=1: dL=+5.857e-03  (49s)
+  hard       g=0.1: dL=-1.567e-03  g=0.2: dL=-2.822e-03  g=0.5: dL=-4.755e-03  g=1: dL=-2.353e-03  (49s)
+  naive      g=0.1: dL=-2.108e-03  g=0.2: dL=-3.411e-03  g=0.5: dL=-2.911e-03  g=1: dL=+1.107e-02  (49s)
+  prod vs stored screen: max |per-batch difference| = 0.0
+  D^2/4 = 2.19427; objective/(D^2/4) - 1: prod +0.391, perm1 +0.392, init_x1 +0.533, init_hard +0.129, hard +0.000
+  W2^2 between measures / mean |z|^2: perm1~prod 0.721, perm2~prod 0.719, init_x1_perm~init_x1 2.79e-13, hard_perm~hard 9.07e-16
+  update at gamma=1, relative difference: perm1~prod 0.329, perm2~prod 0.332, perm2~perm1 0.332, init_x1_perm~init_x1 9.83e-07, hard_perm~hard 0, naive~prod 0.346, init_x1~prod 0.37, hard~prod 0.743, init_hard~hard 0.482, init_hard~prod 0.553
+
+=== position 16 (block between 17 and 18): 5120 units, descriptor dim 2561
+  prod built (10s); instrumented twin identical: True
+  prod       g=0.1: dL=-2.268e-03  g=0.2: dL=-3.642e-03  g=0.5: dL=-2.230e-03  g=1: dL=+1.964e-02  (49s)
+  perm1      g=0.1: dL=-2.276e-03  g=0.2: dL=-3.666e-03  g=0.5: dL=-2.299e-03  g=1: dL=+1.976e-02  (49s)
+  perm2      g=0.1: dL=-3.116e-03  g=0.2: dL=-4.894e-03  g=0.5: dL=-1.442e-03  g=1: dL=+4.094e-02  (49s)
+  init_x1    g=0.1: dL=-2.255e-03  g=0.2: dL=-3.645e-03  g=0.5: dL=-2.452e-03  g=1: dL=+1.768e-02  (49s)
+  init_hard  g=0.1: dL=-1.840e-03  g=0.2: dL=-2.899e-03  g=0.5: dL=-1.603e-03  g=1: dL=+1.412e-02  (49s)
+  hard       g=0.1: dL=-1.622e-03  g=0.2: dL=-2.833e-03  g=0.5: dL=-4.029e-03  g=1: dL=+1.466e-03  (49s)
+  naive      g=0.1: dL=-3.052e-03  g=0.2: dL=-5.059e-03  g=0.5: dL=-4.448e-03  g=1: dL=+1.991e-02  (49s)
+  prod vs stored screen: max |per-batch difference| = 0.0
+  D^2/4 = 2.25617; objective/(D^2/4) - 1: prod +0.470, perm1 +0.471, init_x1 +0.511, init_hard +0.226, hard +0.000
+  W2^2 between measures / mean |z|^2: perm1~prod 0.661, perm2~prod 0.658, init_x1_perm~init_x1 3.35e-13, hard_perm~hard 1.05e-15
+  update at gamma=1, relative difference: perm1~prod 0.312, perm2~prod 0.377, perm2~perm1 0.383, init_x1_perm~init_x1 1.36e-06, hard_perm~hard 0, naive~prod 0.367, init_x1~prod 0.351, hard~prod 0.695, init_hard~hard 0.531, init_hard~prod 0.508
+
+done in 918 s -> runs/r9/perm/gpt2-large
+end 2026-12-14T22:56:57Z

@@ -1,0 +1,7 @@
+GPT-2 Large, position 11: R5 barycenter against R9 prod : largest per-batch difference 0.0
+GPT-2 Large, position 11: R5 hard_ot    against R9 hard : largest per-batch difference 0.0
+GPT-2 Large, position 11: R5 naive      against R9 naive: largest per-batch difference 0.0
+Llama-3.2-1B, position 12: R8 naive      against R9 naive: largest per-batch difference 0.0
+Llama-3.2-1B, position  7: R8 naive      against R9 naive: largest per-batch difference 0.0
+
+RESULT: OK

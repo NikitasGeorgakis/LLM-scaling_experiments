@@ -1,0 +1,71 @@
+== review/r9/INPUTS.sha256
+  40 files listed; 30 expected inputs
+  [ok] the 30 expected inputs are listed with the expected hashes
+  [ok] review/r9/PLAN.md as committed
+  [ok] r9_common.py as committed
+  [ok] r9_perm.py as committed
+  [ok] r9_r8pos6.py as committed
+  [ok] r9_r1b_kl.py as committed
+  [ok] r9_pool_tokens.py as committed
+  [ok] r9_perm.sbatch as committed
+  [ok] r9_r8pos6.sbatch as committed
+  [ok] r9_r1b_kl.sbatch as committed
+  [ok] otbli/otbli/config.py (recorded as /home/georgaki/otbli/otbli/config.py) as committed
+
+== gpt2-large
+  model openai-community/gpt2-large revision None; positions 11,16; pool pools/pool_A.jsonl; gates 0.1,0.2,0.5,1.0; renumbering seeds 1,2
+  barycenter: tau 0.5, eta 0.05, rounds 25, Sinkhorn iterations 80, cost normalisation mean; float32
+  torch 2.14.1+cu126, transformers 4.57.6, numpy 2.4.6, scipy 1.17.1, POT 0.9.5; NVIDIA H100; node kh083
+  started 2026-12-14T22:41:35Z, finished 2026-12-14T22:56:54Z, 918 s
+  [ok] pool hash as expected
+  [ok] stored screen used for the check has the expected hash
+  [ok] base loss equals the stored screen's
+  [ok] position 11: production block reproduces the stored screen at gates ['0.1', '0.2', '0.5', '1.0'] (largest per-batch difference 0.0)
+  [ok] position 11: instrumented twin identical to the production block
+  [ok] position 11: diffs.npz agrees with the records (largest difference of means 0.0)
+  [ok] position 16: production block reproduces the stored screen at gates ['0.1', '0.2', '0.5', '1.0'] (largest per-batch difference 0.0)
+  [ok] position 16: instrumented twin identical to the production block
+  [ok] position 16: diffs.npz agrees with the records (largest difference of means 0.0)
+
+== llama-3.2-1b
+  model meta-llama/Llama-3.2-1B revision 4e20de362430cd3b72f300e6b0f18e50e7166e08; positions 12,7; pool pools_r8/L_sel.jsonl; gates 0.1,0.2,0.5,1.0; renumbering seeds 1,2
+  barycenter: tau 0.5, eta 0.05, rounds 25, Sinkhorn iterations 80, cost normalisation mean; float32
+  torch 2.14.1+cu126, transformers 4.57.6, numpy 2.4.6, scipy 1.17.1, POT 0.9.5; NVIDIA H100; node kh079
+  started 2026-12-14T18:50:25Z, finished 2026-12-14T19:15:28Z, 1503 s
+  [ok] pool hash as expected
+  [ok] stored screen used for the check has the expected hash
+  [ok] base loss equals the stored screen's
+  [ok] position 12: production block reproduces the stored screen at gates ['0.1', '0.2', '0.5', '1.0'] (largest per-batch difference 0.0)
+  [ok] position 12: instrumented twin identical to the production block
+  [ok] position 12: state hash equals the one stored by R8
+  [ok] position 12: diffs.npz agrees with the records (largest difference of means 0.0)
+  [ok] position 7: production block reproduces the stored screen at gates ['0.1', '0.2', '0.5', '1.0'] (largest per-batch difference 0.0)
+  [ok] position 7: instrumented twin identical to the production block
+  [ok] position 7: state hash equals the one stored by R8
+  [ok] position 7: diffs.npz agrees with the records (largest difference of means 0.0)
+
+== pythia-1.4b
+  model EleutherAI/pythia-1.4b revision None; positions 2; pool pools/pool_A.jsonl; gates 0.1,0.2,0.5,1.0; renumbering seeds 1,2
+  barycenter: tau 0.5, eta 0.05, rounds 25, Sinkhorn iterations 80, cost normalisation mean; float32
+  torch 2.14.1+cu126, transformers 4.57.6, numpy 2.4.6, scipy 1.17.1, POT 0.9.5; NVIDIA H100; node kh035
+  started 2026-12-14T22:41:35Z, finished 2026-12-14T22:53:04Z, 688 s
+  [ok] pool hash as expected
+  [ok] stored screen used for the check has the expected hash
+  [ok] base loss equals the stored screen's
+  [ok] position 2: production block reproduces the stored screen at gates ['0.1', '0.2', '0.5', '1.0'] (largest per-batch difference 0.0)
+  [ok] position 2: instrumented twin identical to the production block
+  [ok] position 2: diffs.npz agrees with the records (largest difference of means 0.0)
+
+== pythia-410m
+  model EleutherAI/pythia-410m revision None; positions 5; pool pools/pool_A.jsonl; gates 0.1,0.2,0.5,1.0; renumbering seeds 1,2
+  barycenter: tau 0.5, eta 0.05, rounds 25, Sinkhorn iterations 80, cost normalisation mean; float32
+  torch 2.14.1+cu126, transformers 4.57.6, numpy 2.4.6, scipy 1.17.1, POT 0.9.5; NVIDIA H100; node kh026
+  started 2026-12-14T22:41:35Z, finished 2026-12-14T22:46:17Z, 281 s
+  [ok] pool hash as expected
+  [ok] stored screen used for the check has the expected hash
+  [ok] base loss equals the stored screen's
+  [ok] position 5: production block reproduces the stored screen at gates ['0.1', '0.2', '0.5', '1.0'] (largest per-batch difference 0.0)
+  [ok] position 5: instrumented twin identical to the production block
+  [ok] position 5: diffs.npz agrees with the records (largest difference of means 0.0)
+
+RESULT: OK
