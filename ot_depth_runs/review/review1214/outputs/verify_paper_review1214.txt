@@ -1,0 +1,29 @@
+ok    Hoffmann: 0.11--0.16% of L0
+ok    Hoffmann: m = 0.12--0.17
+ok    Hoffmann: 3.3--3.8e-3 nats
+ok    J four to six times steeper than Kaplan
+ok    J six to twelve times steeper than Hoffmann
+ok    abstract: at least four times
+ok    R1b m* first batch 0.19 [0.08, 0.34], P(below Kaplan) 0.72
+ok    R1b m* all batches 0.13 [0.03, 0.26]
+ok    at either rate only A retained (first batch); between the two rates out of sample; D with all-batch KL at both
+ok    Table 6: C_eff fully vs base 0.0258
+ok    R8 simultaneous lower bounds -5.2e-4 (-0.022%), Pile -0.027%
+ok    R8 840 = 750 + 15 x 6; six new gates 0.05--0.75
+ok    R8 copy: 18% of delta, not material
+ok    R8: fused within 3.4e-4 of half; stops at iteration 0; aligned 5e-17--6e-14 at the stops
+ok    Kendall exact one-sided p: 0.978, 0.997, 0.090 (and the figure data)
+ok    Pythia on D: at most 0.0014% (58 and 50 cells)
+ok    529 distinct Pythia cells, all raise the loss at gamma = 1
+ok    GPT-2 L on H: 16 pointwise, 13 with max-t, 106 of 350 (p_global 0.0004)
+ok    E5: Monte Carlo error of p_global 0.002
+ok    E6 power: 0.998 and 0.989 (S2); S1 split 0.947 x 0.808, 0.887 x 0.729
+ok    E6 threshold 1.26 (1b), delta (410m); gamma^2 term 0.43--0.48 points
+ok    E6a Stage-B candidates at gamma = 1: KL 0.08--0.10, drift 0.11--0.19
+ok    E6b: 9183 of 9783 questions from MMLU (94%), base accuracy 0.23
+ok    documents behind the evaluated tokens: 176, 88, 177
+ok    pool boundaries in the unshuffled stream; 200-character minimum
+ok    Table 8: seed 2 the only one with d < 0; seeds 1, 3, 4 select 0; seed 0 (gamma 0.5) d = +9e-5
+ok    revisions: FineWeb-Edu 87f0914; R9 downloads 32b71b1, fedc38a, 9879c9b
+27 of 27 checks pass
+RESULT: ALL OK

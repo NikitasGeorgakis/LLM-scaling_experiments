@@ -715,8 +715,10 @@ def fig_trajectory(runs, a, rep):
         G = [ghat_boot(r) for r in rs]
         B = [best_feasible(r) for r in rs]
         gm = np.array([x[1] for x in G]); glo = np.array([x[2] for x in G]); ghi = np.array([x[3] for x in G])
-        tau, p2 = kendalltau(steps, gm)
-        p1 = p2 / 2 if tau > 0 else 1 - p2 / 2
+        # Exact one-sided p for H1: tau > 0, from the permutation distribution of tau (nine checkpoints,
+        # no ties). The former conversion of the two-sided p (1 - p/2 for tau < 0) left out the
+        # probability of the observed value (ERRATA.md, 2026-12-15).
+        tau, p1 = kendalltau(steps, gm, alternative="greater", method="exact")
         lab = f"{pool} ({ph})"
         h0.append(plot_series(axes[0], steps, gm, glo, ghi, np.ones(len(rs), bool), pool, lab))
         bm = np.array([x[2] for x in B]); blo = np.array([x[3] for x in B]); bhi = np.array([x[4] for x in B])

@@ -31,11 +31,13 @@ margin of 1e-3 nats, and is confirmed once on a disjoint pool.
   constructions, including the released OT-DUS alignment of Cao, Wang and
   Aletras, retains a gate or lowers the loss by more than 0.006 % on text
   crawled after the model's knowledge cutoff (0.011 % on Pile validation
-  text).
+  text). These are point estimates; the simultaneous 95 % bounds over all
+  cells exclude reductions above 0.022 % (0.027 %).
 - **Trajectory test** (time-stamped analysis plan, Pythia-410m): as written
-  (R3), Kendall's tau = -0.50, one-sided p = 0.96; the hypothesis is not
-  supported. The first execution, which selected positions at `gamma = 0.1`
-  instead of `gamma = 1`, gave tau = -0.667, p = 0.994.
+  (R3), Kendall's tau = -0.50, exact one-sided p = 0.98; the hypothesis is
+  not supported. The first execution, which selected positions at
+  `gamma = 0.1` instead of `gamma = 1`, gave tau = -0.667, p = 0.997 (the
+  scripts printed 0.96 and 0.994; see the errata).
 - **R9, item 1 (exploratory, December 2026).** The "barycenter" of the
   screens is an entropic iteration started from the index-wise average of
   the two layers. At six cells in four models its value of the barycenter
@@ -126,8 +128,8 @@ numbers to the paper.
 | Full-scale evaluation and its tables; trajectory follow-up | Sections 5-6; Tables 2 and 5-7; Section 6.5 | Section 6; Section 6.5 | Section 4 and Appendices D.1-D.2; Appendix D.10 |
 
 Section, appendix, table and equation numbers of the paper are those of the
-version that cites tag `v2.1`. The version in preparation adds three appendix
-sections on R9 (D.11-D.13) and keeps these numbers.
+version that cites tag `v2.2`, which adds three appendix sections on R9
+(D.11-D.13) to the version that cited `v2.1` and keeps these numbers.
 
 ## History
 
@@ -148,7 +150,13 @@ keep their hashes:
   code. They were written before any R9 computation, and every job verified
   their hashes, but that commit was made after the first run. The commit
   after it adds the results and the analysis of item 1, the next those of
-  items 3 and 4; item 2 has not been run yet.
+  items 3 and 4. Item 2 has been run; its results are not part of this
+  release.
+- Tag `v2.2` (15 December 2026): the corrections that an external review of
+  14 December 2026 led to in the paper. The figure script now computes the
+  exact one-sided Kendall p-value (see the errata), and
+  `ot_depth_runs/review/review1214/` recomputes every new number of the
+  corrected paper from the files of this repository.
 
 All commit times are self-recorded; none of the plans was registered
 externally.
@@ -161,7 +169,9 @@ cross-checking the implementations: the original selection rule of
 missing feasibility term (fixed on 2 September 2026) and the latency term of
 `C_eff` (kept as run; it makes every null of the extended pipeline
 conservative). It also documents two padding records shared by pools A and
-B, which were never evaluated. None of these changes a verdict.
+B, which were never evaluated, and the conversion of the one-sided p-value of
+the Kendall trend test (corrected on 15 December 2026). None of these changes
+a verdict.
 
 ## Data and provenance
 

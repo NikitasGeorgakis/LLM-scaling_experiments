@@ -55,12 +55,16 @@ I3, I4 = NU["item3"], NU["item4"]
 r2 = lambda x: f"{x:.2f}"
 
 # ---- 2. main text ----------------------------------------------------------------
-claim("4.2: with all-batch KL pool D retained too; out of sample 0.13",
-      "With KL and $\\Drep$ on every batch, pool~D would be retained too, and out of sample "
-      "the multiplier is $0.13$ (Appendix~\\ref{sec:allbatch}).",
-      I3["retained_all"] == ["A", "D"] and r2(S["C"]["break_even_all"]) == "0.13")
-claim("4.2: one-batch break-even 0.19 out of sample (unchanged statement)",
-      "out-of-sample measurement (break-even multiplier $0.19$)",
+# 15 Dec 2026: Section 4.2 (4) and the conclusion were rewritten (corrections of the 14 Dec review: the
+# scaling laws of Kaplan and of Hoffmann); the statements below are the new wording, same data.
+ci_all = KF["C_r1b"]["rows"]["0.1"]["m_star_all_ci"]
+claim("4.2: with all-batch KL out of sample 0.13 [0.03, 0.26]; pool D retained too",
+      "with KL and $\\Drep$ on every batch it is $0.13$ ($[0.03,0.26]$), and pool~D would be retained as "
+      "well (Appendix~\\ref{sec:allbatch}).",
+      I3["retained_all"] == ["A", "D"] and r2(S["C"]["break_even_all"]) == "0.13"
+      and r2(ci_all[0]) == "0.03" and r2(ci_all[1]) == "0.26")
+claim("4.2: one-batch break-even 0.19 out of sample",
+      "Out of sample its break-even multiplier is $0.19$",
       r2(S["C"]["break_even_first"]) == "0.19" and I3["retained_first"] == ["A"])
 lo, hi = I3["KL_ratio_all_range"]
 claim("limitations: 51-259 documents; KL 0.1-2 times on every batch; J positive",
@@ -70,8 +74,8 @@ claim("limitations: 51-259 documents; KL 0.1-2 times on every batch; J positive"
       "(Appendix~\\ref{sec:allbatch}).",
       I4["docs"] == [51, 259] and round(lo, 1) == 0.1 and round(hi) == 2
       and all(s["J_all_min"] > 0 for s in S.values()))
-claim("conclusion: retained on A, on D with all-batch KL, not on E or out of sample",
-      "retained on pool~A, where it was selected, and on D with all-batch KL; not on E or out of sample.",
+claim("conclusion: at scaling-law prices the copy is at break-even (A retained; D with all-batch KL)",
+      "At the lower prices implied by neural scaling laws it is at break-even.",
       I3["retained_first"] == ["A"] and I3["retained_all"] == ["A", "D"])
 R = {(r["pool"], r["tokenizer"]): r for r in PT["rows"]}
 cols = PT["columns"]
@@ -84,7 +88,7 @@ claim("6(1): code and legal text in A; biomedical articles in D; a book about ha
       and all(top(("D_sel", t), 1)[0][1] == "PMC" for t in ("gpt2", "pythia"))
       and all(40 <= b <= 55 for b in I4["H_book"]))
 claim("abstract, 4.1, 4.2, conclusion: 'two other Pile pools' / 'pools D and H' replace 'typical Pile text'",
-      "Pythia shows none on two other Pile pools, seen in training or not.",
+      "Pythia shows none detectable on two other Pile pools, seen in training or not.",
       "typical Pile text, seen" not in T and "Pythia on typical Pile text" not in T
       and "on typical Pile text," not in T)
 

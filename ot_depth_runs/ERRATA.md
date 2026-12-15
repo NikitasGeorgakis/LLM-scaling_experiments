@@ -209,3 +209,29 @@ would be 18-41 % larger.
 **Fix / handling.** Not changed in the code, so that all runs keep
 comparable `C_eff` values; measured separately in R2 and reported in the
 paper. Found while preparing R2 (2026-11-16).
+
+## Addendum (2026-12-15): one-sided p-values of the Kendall trend test
+
+**What.** `prereg_trajectory_test.py` (the analysis script of the plan) and
+`figures/make_figures.py` (`fig_trajectory`) converted the two-sided p-value
+of `scipy.stats.kendalltau` into the one-sided p-value for H1: tau > 0 as
+p/2 if tau > 0 and 1 - p/2 otherwise. For tau < 0 this leaves
+out the probability of the observed value of tau, which is large for nine
+checkpoints. The exact one-sided p-value, from the permutation distribution of
+tau for nine ranks without ties, is 0.978 for the trajectory test as written
+(R3, tau = -0.500; was 0.962) and 0.997 for its first execution (tau = -0.667;
+was 0.994). The exploratory value on pool H (tau = +0.389, p = 0.090) was
+already exact. Found by an external review of the manuscript (14 December 2026).
+
+**What this affects.** Two numbers in the paper and in Figure 6 (the legend of
+panel a); `figures/data/trajectory.csv`, row `A,R3,kendall`. No conclusion:
+the hypothesis is not supported either way.
+
+**Fix.** `fig_trajectory` now calls
+`kendalltau(steps, ghat, alternative="greater", method="exact")`. Only the
+trajectory figure and that row of `trajectory.csv` change; the other figures
+and data files are reproduced unchanged. `prereg_trajectory_test.py` is
+left as it was, since it is part of the record of the plan; the p-values it
+prints (`prereg_trajectory_test_output.txt`, and 0.9624 for R3) are
+superseded by the exact ones. Checked by
+`review/review1214/verify_paper_review1214.py`.

@@ -1,8 +1,8 @@
 [ok ] appendix subsections D.12 and D.13 as generated from the results (21 pieces): in paper=True, data agree=True
-[ok ] 4.2: with all-batch KL pool D retained too; out of sample 0.13: in paper=True, data agree=True
-[ok ] 4.2: one-batch break-even 0.19 out of sample (unchanged statement): in paper=True, data agree=True
+[ok ] 4.2: with all-batch KL out of sample 0.13 [0.03, 0.26]; pool D retained too: in paper=True, data agree=True
+[ok ] 4.2: one-batch break-even 0.19 out of sample: in paper=True, data agree=True
 [ok ] limitations: 51-259 documents; KL 0.1-2 times on every batch; J positive: in paper=True, data agree=True
-[ok ] conclusion: retained on A, on D with all-batch KL, not on E or out of sample: in paper=True, data agree=True
+[ok ] conclusion: at scaling-law prices the copy is at break-even (A retained; D with all-batch KL): in paper=True, data agree=True
 [ok ] 6(1): code and legal text in A; biomedical articles in D; a book about half of H: in paper=True, data agree=True
 [ok ] abstract, 4.1, 4.2, conclusion: 'two other Pile pools' / 'pools D and H' replace 'typical Pile text': in paper=True, data agree=True
 [ok ] D.8: same composition by documents; evaluated tokens differ: in paper=True, data agree=True
