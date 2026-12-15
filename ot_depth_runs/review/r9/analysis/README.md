@@ -1,8 +1,11 @@
-# R9, item 1: analysis (2026-12-15)
+# R9, items 1, 3 and 4: analysis (2026-12-15)
 
-Scripts and captured outputs behind the paper's appendix section "The
-barycenter as run: order dependence and optimality (R9)" and the statements
-that refer to it. All scripts only read. Run them from `ot_depth_runs/`:
+Scripts and captured outputs behind the paper's appendix sections "The
+barycenter as run: order dependence and optimality (R9)" (item 1), "KL and
+D_rep on every batch (R9)" (item 3) and "The tokens that the screens
+evaluate (R9)" (item 4), and the statements that refer to them. All scripts
+only read (`make_r9_34_sections.py` writes the LaTeX it is given a path for).
+Run them from `ot_depth_runs/`:
 
 | Script | Reads | Gives |
 |---|---|---|
@@ -12,7 +15,11 @@ that refer to it. All scripts only read. Run them from `ot_depth_runs/`:
 | `perm_losses.py .` | the same | loss change, KL, drift and J of the seven blocks at the four gates; paired differences from the production block |
 | `perm_facts.py . <out.json>` | summaries and `diffs.npz` | every number cited in the paper (`outputs/perm_facts.json`) and a printed summary |
 | `make_order_table.py <perm_facts.json>` | `perm_facts.json` | the rows of the paper's table |
-| `verify_paper_r9.py <main.tex> <perm_facts.json> [<r5_paired_contrasts.txt> [<order_table_rows.tex>]]` | the paper source (not in this repository) | each R9 statement of the paper against the recomputed value |
+| `verify_paper_r9.py <main.tex> <perm_facts.json> [<r5_paired_contrasts.txt> [<order_table_rows.tex>]]` | the paper source (not in this repository) | each item-1 statement of the paper against the recomputed value |
+| `r1b_kl_facts.py runs/r9/r1b_kl <out.json>` | `runs/r9/r1b_kl/` | item 3: integrity checks; per gate KL and drift, first batch against all batches; J, feasibility and break-even multipliers with each |
+| `pool_tokens_facts.py runs/r9/pool_tokens/pool_tokens.json review/r9/pool_doc_subsets.json <out.json>` | the same | item 4: labels reproduced; tokens per pool and tokenizer by subset; concentration on documents; pool A against the paper's table |
+| `make_r9_34_sections.py <r1b_kl_facts.json> <pool_tokens_facts.json> <pool_tokens.json> <pool_doc_subsets.json> <dir>/review/r4b/components_pool_A.json <out.tex> [<numbers.json>]` | the outputs above, and `review/r4b_r1b/r4b_r1b_results.tgz` unpacked into `<dir>` | the paper's appendix subsections on items 3 and 4, every number from the files |
+| `verify_paper_r9_34.py <main.tex> <r1b_kl_facts.json> <pool_tokens_facts.json> <r9_34_numbers.json> <r9_34_sections.tex> <perm_facts.json>` | the paper source and the outputs above | each statement of the paper on items 3 and 4, and R9's GPU time |
 
 `outputs/` holds the output of each script as run on 2026-12-15 on this
 directory tree. Intervals are percentile bootstrap intervals over the 25

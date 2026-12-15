@@ -49,7 +49,7 @@
 [ok ] row marginals: 0.4-1.5 in Pythia, < 0.02 elsewhere: in paper=True, data agree=True
 [ok ] reproduction exact, hash identical: in paper=True, data agree=True
 [ok ] L0 values in the caption: in paper=True, data agree=True
-[ok ] compute 1.0 GPU-h: in paper=True, data agree=True
+[ok ] compute: item 1 is about 1.0 of the 1.2 GPU-h stated for R9: in paper=True, data agree=True
 [ok ] D.7: exact worse by 1.1 and 1.6e-3 at 0.1, 0.2; better by 18.0e-3 at 1; n.s. at 0.5: in paper=True, data agree=True
 [ok ] D.7: copy vs barycenter -0.4, -1.3e-3 with CIs [-1.3,+0.6], [-3.0,+0.6]: in paper=True, data agree=True
 [ok ] D.7: copy better by 6.3 and 25.9e-3 at 0.5 and 1: in paper=True, data agree=True

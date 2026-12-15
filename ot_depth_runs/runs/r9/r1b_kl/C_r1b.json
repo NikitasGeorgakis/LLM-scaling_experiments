@@ -1,0 +1,111 @@
+{
+ "script": "r9_r1b_kl.py",
+ "tag": "C_r1b",
+ "args": {
+  "model_key": "gpt2-large",
+  "revision": null,
+  "construction": "copy_next",
+  "position": 34,
+  "pool": "pools/C_final.jsonl",
+  "n_batches": 40,
+  "batch_seqs": 8,
+  "seq_len": 1024,
+  "gammas": "0.1",
+  "ceff": 0.018593851800723774,
+  "ref_final": "runs/r1b_final/final.json",
+  "ref_summary": null,
+  "ref_npz": null,
+  "locked": "runs/r1b_locked/copy_next.pt",
+  "boot": 10000,
+  "tag": "C_r1b",
+  "device": "cuda",
+  "dtype": "float32",
+  "out": "runs/r9/r1b_kl"
+ },
+ "env": {
+  "python": "3.11.7",
+  "torch": "2.14.1+cu126",
+  "numpy": "2.4.6",
+  "host": "kh005",
+  "transformers": "4.57.6",
+  "scipy": "1.17.1",
+  "ot": "0.9.5",
+  "datasets": "5.0.1",
+  "tokenizers": "0.22.2",
+  "gpu": "NVIDIA H100",
+  "cuda": "12.6",
+  "tf32_matmul": false
+ },
+ "git_head": null,
+ "model": "openai-community/gpt2-large",
+ "construction": "copy_next",
+ "position": 34,
+ "pool_sha256": "22937885eae14a9d5e8a1699dda3832a4a9867ca153cfdcf72bb3fcfe66a4ed2",
+ "n_batches": 40,
+ "candidate_state_sha256": "507af2ee8ea3b9beba42fdebfc6d19bd5c86436fa581f5ea1a42cf3e4229190b",
+ "locked": {
+  "path": "runs/r1b_locked/copy_next.pt",
+  "file_sha256": "a2742ffd24b4876ccb267d61cbe86d18b0093d3a1a7450f89912e13b7b4e922e",
+  "gamma": 0.1,
+  "i": 34,
+  "state_identical": true
+ },
+ "Ceff": 0.018593851800723774,
+ "Ceff_source": "argument",
+ "L0": 2.749914714694023,
+ "gammas": [
+  0.1
+ ],
+ "checks": {
+  "final_base_losses_max_abs": 0.0,
+  "final_candidate_losses_max_abs": 0.0,
+  "final_KL_first_batch": {
+   "stored": 0.000241528483456932,
+   "this_run": 0.000241528483456932
+  },
+  "final_rep_first_batch": {
+   "stored": 0.0004559478654298478,
+   "this_run": 0.0004559478654298478
+  }
+ },
+ "rows": {
+  "0.1": {
+   "gamma": 0.1,
+   "dL": -0.007801342010498047,
+   "dL_rel": -0.002836939621731536,
+   "dL_se": 0.002068527202610606,
+   "KL_mean": 0.00047767353789822663,
+   "KL_sd": 0.00028003713330330943,
+   "KL_first_batch": 0.000241528483456932,
+   "rep_mean": 0.0005266664789868529,
+   "rep_sd": 8.947913909053536e-05,
+   "rep_first_batch": 0.0004559478654298478,
+   "r": 0.0028369396114150723,
+   "P_all_batches": 0.001582013554783306,
+   "P_first_batch": 0.0010390048323437118,
+   "c": 0.009296925900361887,
+   "J_all_batches": 0.008041999843730122,
+   "J_first_batch": 0.007498991121290525,
+   "J_ci": [
+    0.006847542105642401,
+    0.008981152692901595
+   ],
+   "P_ci": [
+    0.0014488740641773275,
+    0.0017919099192449074
+   ],
+   "shortfall": 3.8347448114056792,
+   "shortfall_ci": [
+    2.6224513731954517,
+    5.989300802559452
+   ],
+   "m_star": 0.13498290403529167,
+   "m_star_ci": [
+    0.03396533551461339,
+    0.2634616884086538
+   ],
+   "P_J_positive": 1.0
+  }
+ },
+ "wallclock_s": 114.68563461303711
+}

@@ -1,0 +1,24 @@
+nohup: ignoring input
+streaming for pools/manifest.json: ('C_final', 'D_sel', 'E_sel')
+  C_final    docs=3000 reproduced=True
+  D_sel      docs=1500 reproduced=True
+  E_sel      docs=1500 reproduced=True
+streaming for pools_heldout/manifest.json: ('H_sel',)
+  H_sel      docs=1500 reproduced=True
+replaying the stream of pool_A
+Token indices sequence length is longer than the specified maximum sequence length for this model (2036 > 1024). Running this sequence through the model will result in indexing errors
+  pool_A: {'exact': 200, 'exact_padding': 150} of 350 records; streamed 3000
+-> review/r9/pool_doc_subsets.json (54 s)
+pool_A   gpt2   tokens=204800 documents=176 top1/5/10=12.0/31.8/44.1% eff.docs=29 | top: FreeLaw 12.0%, Github 9.2%, ArXiv 4.0% | Github 24.6%, Pile-CC 21.1%, FreeLaw 14.9%, StackExchange 10.1%
+pool_A   pythia tokens=204800 documents=183 top1/5/10=11.9/32.5/44.3% eff.docs=30 | top: FreeLaw 11.9%, PubMed Central 7.7%, Github 6.4% | Pile-CC 20.9%, Github 18.5%, FreeLaw 14.8%, PubMed Central 12.6% (approx.)
+Token indices sequence length is longer than the specified maximum sequence length for this model (4751 > 1024). Running this sequence through the model will result in indexing errors
+C_final  gpt2   tokens=327680 documents=259 top1/5/10=6.3/26.7/39.7% eff.docs=45 | top: FreeLaw 6.3%, ArXiv 5.8%, PubMed Central 5.1% | Pile-CC 19.5%, ArXiv 15.6%, PubMed Central 13.5%, FreeLaw 11.6%
+D_sel    gpt2   tokens=204800 documents=88 top1/5/10=18.8/51.4/69.5% eff.docs=13 | top: PubMed Central 18.8%, Gutenberg (PG-19) 12.7%, PubMed Central 9.2% | PubMed Central 41.2%, Github 14.2%, Gutenberg (PG-19) 12.7%, Pile-CC 9.9%
+D_sel    pythia tokens=204800 documents=133 top1/5/10=13.0/37.1/52.3% eff.docs=21 | top: PubMed Central 13.0%, Gutenberg (PG-19) 12.6%, Github 4.2% | PubMed Central 29.0%, Pile-CC 20.1%, Gutenberg (PG-19) 12.6%, Github 11.3%
+E_sel    gpt2   tokens=204800 documents=177 top1/5/10=7.8/30.3/42.9% eff.docs=37 | top: ArXiv 7.8%, Github 7.2%, Github 5.5% | Github 27.9%, Pile-CC 24.5%, USPTO Backgrounds 9.3%, StackExchange 8.9%
+H_sel    gpt2   tokens=204800 documents=51 top1/5/10=53.1/73.1/85.7% eff.docs=3 | top: Gutenberg (PG-19) 53.1%, PubMed Central 6.7%, FreeLaw 5.3% | Gutenberg (PG-19) 53.1%, PubMed Central 15.9%, FreeLaw 11.8%, Github 4.3%
+H_sel    pythia tokens=204800 documents=69 top1/5/10=47.1/64.2/77.3% eff.docs=4 | top: Gutenberg (PG-19) 47.1%, FreeLaw 5.3%, PubMed Central 5.3% | Gutenberg (PG-19) 47.1%, PubMed Central 13.2%, FreeLaw 12.4%, Github 7.3%
+H_sel    llama  tokens=204800 documents=87 top1/5/10=43.6/61.3/74.1% eff.docs=5 | top: Gutenberg (PG-19) 43.6%, PubMed Central 5.4%, FreeLaw 5.4% | Gutenberg (PG-19) 43.6%, PubMed Central 13.4%, FreeLaw 12.3%, Pile-CC 7.4%
+L_sel    llama  tokens=204800 documents=229 top1/5/10=2.6/10.5/17.8% eff.docs=125 | top: n/a 2.6%, n/a 2.5%, n/a 1.9% | n/a 100.0%
+L_conf   llama  tokens=327680 documents=333 top1/5/10=2.3/8.2/13.8% eff.docs=175 | top: n/a 2.3%, n/a 1.6%, n/a 1.6% | n/a 100.0%
+-> runs/r9/pool_tokens/pool_tokens.json

@@ -10,8 +10,8 @@ cluster: `RUNBOOK.md` (in Greek).
 |---|---|---|
 | 1 | Does the implemented barycenter depend on how the units are numbered? | run on 14 December 2026; results below |
 | 2 | R8 at position 6 with a log-domain Sinkhorn; a block made of half the next block | not run yet |
-| 3 | KL and drift on every batch for the closest cell | not run yet |
-| 4 | Composition of the evaluated tokens of each pool, per tokenizer | not run yet |
+| 3 | KL and drift on every batch for the closest cell | run on 15 December 2026 (job 5334928); results below |
+| 4 | Composition of the evaluated tokens of each pool, per tokenizer | run on 15 December 2026 on a login node; results below |
 
 ## Files
 
@@ -24,6 +24,11 @@ cluster: `RUNBOOK.md` (in Greek).
 | `review/r9/INPUTS.sha256` | written on the cluster by `r9_inputs.sh` before the jobs; verified by every job |
 | `runs/r9/perm/<model>/summary.json`, `diffs.npz` | item 1: results per model and per-batch loss changes |
 | `logs/r9_perm_*.out` | item 1: job logs (seven: see the run record) |
+| `runs/r9/r1b_kl/<tag>.json`, `<tag>_per_batch.npz` | item 3: per gate and per batch loss change, KL and drift; `C_r1b` (pool C, R1b's gate, 40 batches), `A_r1`, `D_r1`, `E_r1` (R1's gates, 25 batches) |
+| `logs/r9_r1b_kl_5334928.out` | item 3: job log |
+| `review/r9/pool_doc_subsets.json` | item 4: Pile subset of every document of pools C, D, E, H, and the source documents of pool A's records (re-streamed) |
+| `runs/r9/pool_tokens/pool_tokens.json` | item 4: evaluated tokens per pool and tokenizer, by document, subset and batch |
+| `logs/r9_pool_tokens_login.out` | item 4: log of the login-node run |
 | `review/r9/analysis/` | analysis scripts and their outputs |
 
 ## Run record of item 1
@@ -49,6 +54,60 @@ cluster: `RUNBOOK.md` (in Greek).
 The rebuilt production blocks give per-batch losses identical to those of the
 stored screens (R2 for GPT-2 Large and Pythia, R8 for Llama-3.2-1B), so the
 weights downloaded again are the ones the earlier runs used.
+
+## Run record of items 3 and 4
+
+- 15 December 2026, 02:15-02:29 UTC: item 3 as one job (`sbatch r9_r1b_kl.sbatch`,
+  job 5334928), after checking that GPT-2 Large was in the cache. The job
+  verified `INPUTS.sha256` before starting. 0.22 GPU-hours by the scripts' own
+  clocks (13.7 minutes for the job). Same software as item 1.
+- The same night, item 4 on the login node (`bash r9_pool_tokens.sh`, run with
+  `nohup`): labels by re-streaming the Pile (54 s), then token counts offline
+  with the cached tokenizers of GPT-2 Large, Pythia-410m and Llama-3.2-1B at
+  R8's pinned revision.
+
+## Item 3: results
+
+copy_next at position 34 of GPT-2 Large; KL and drift on every batch instead
+of the first (`analysis/outputs/r1b_kl_facts.txt`).
+
+- **Reproduced exactly.** The per-batch losses equal R1b's `final.json` and
+  R1's screens (largest difference 0 at every stored gate); the first-batch KL
+  and drift equal the stored values; the rebuilt candidate equals the locked
+  one.
+- **One batch is a noisy estimate.** Mean KL over all batches against the
+  first batch: 1.3-1.8 times on pool A, 2.0 times on C, 1.0-1.3 times on E,
+  0.09-0.43 times on D (its first batch is atypical). Drift: 1.05, 1.16, 0.87,
+  0.56 times.
+- **No verdict changes at the pre-specified price.** With all-batch KL and
+  drift, J > 0 at every gate on every pool (smallest +0.0062, pool D).
+  Feasibility changes only on pool D at gamma = 0.4, 0.5, 0.75 (infeasible to
+  feasible), where J >= +0.023.
+- **Break-even multipliers of lambda_eff move:** pool A 0.283 -> 0.254,
+  D 0.137 -> 0.330, E 0.103 -> 0.108, C (out of sample) 0.193 -> 0.135, with
+  wide bootstrap intervals (all quantities resampled jointly). At the
+  scaling-law exchange rate for GPT-2 Large (m = 0.23) the copy would be
+  retained on A and D with all-batch values, on A only with the first batch;
+  never on E or out of sample.
+
+## Item 4: results
+
+Tokens that a screen evaluates (the first B x 8 x 1024 tokens of each pool
+file, as `pack_pool` reads them), attributed to source documents and Pile
+subsets (`analysis/outputs/pool_tokens_facts.txt`).
+
+- **Labels reproduced exactly** for pools C, D, E and H by re-streaming; pool A's
+  350 records matched by replaying its stream. Pool A's GPT-2 shares agree with
+  the earlier count (`review/r4b/components_pool_A.json`) to within 0.02
+  percentage points.
+- **A few documents carry each Pile pool:** 51-259 documents per pool and
+  tokenizer, effective number 3-45; in 10-22 of 25 batches (22 of 40 on C)
+  one document is more than half the batch. The FineWeb-Edu pools of R8: 229
+  and 333 documents, effective 125 and 175.
+- **The evaluated text differs from the pool's text by documents.** Pool D is
+  41 % PubMed Central by GPT-2 tokens (3.7 % of its documents) and 13 % one
+  Gutenberg book; pool H is 53 % one Gutenberg book (47 % with Pythia's
+  tokenizer, 44 % with Llama's); pool E is 28 % GitHub, pool C 16 % arXiv.
 
 ## Item 1: what was run
 

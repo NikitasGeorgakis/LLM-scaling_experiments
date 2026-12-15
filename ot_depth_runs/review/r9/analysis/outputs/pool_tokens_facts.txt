@@ -1,0 +1,35 @@
+labels:
+  C_final  documents=3000 reproduced=True
+  D_sel    documents=1500 reproduced=True
+  E_sel    documents=1500 reproduced=True
+  H_sel    documents=1500 reproduced=True
+  pool_A   {'exact': 200, 'exact_padding': 150} of 350 records
+
+pool     tok      tokens  docs    eff   top1   top5  top10  b.med b>50% |     CC PubMed     SE GitHub   Wiki  USPTO    PMC    Law  arXiv    DMM  other
+pool_A   gpt2     204800   176   29.4  12.0%  31.8%  44.1%  44.1%    10 |   21.1    3.2   10.1   24.6    2.4    4.9    5.9   14.9    7.6    5.0    0.3
+pool_A   pythia   204800   183   30.1  11.9%  32.5%  44.3%  47.3%    11 |   20.9    3.2    8.6   18.5    2.4    4.7   12.6   14.8    9.0    4.9    0.4  approx.
+C_final  gpt2     327680   259   44.8   6.3%  26.7%  39.7%  52.3%    22 |   19.5    3.4    8.3   10.2    8.5    3.2   13.5   11.6   15.6    4.4    1.8
+D_sel    gpt2     204800    88   13.2  18.8%  51.4%  69.5%  78.7%    20 |    9.9    1.2    8.3   14.2    2.9    1.4   41.2    8.1    0.0    0.0   12.8
+D_sel    pythia   204800   133   21.4  13.0%  37.1%  52.3%  55.0%    15 |   20.1    2.0    7.9   11.3    3.5    2.0   29.0    7.2    0.0    1.7   15.3
+E_sel    gpt2     204800   177   37.4   7.8%  30.3%  42.9%  39.5%    10 |   24.5    3.6    8.9   27.9    4.8    9.3    4.0    2.9    7.8    3.7    2.6
+H_sel    gpt2     204800    51    3.4  53.1%  73.1%  85.7% 100.0%    22 |    3.5    1.4    1.1    4.3    3.2    3.8   15.9   11.8    0.0    0.0   55.0
+H_sel    pythia   204800    69    4.3  47.1%  64.2%  77.3%  88.8%    20 |    6.3    1.4    1.2    7.3    3.3    3.8   13.2   12.4    0.0    1.9   49.4
+H_sel    llama    204800    87    4.9  43.6%  61.3%  74.1%  81.2%    16 |    7.4    1.8    2.1    7.4    4.3    3.8   13.4   12.3    0.0    1.8   45.8
+L_sel    llama    204800   229  125.3   2.6%  10.5%  17.8%  27.3%     1 |   (no Pile subsets)
+L_conf   llama    327680   333  174.6   2.3%   8.2%  13.8%  28.7%     3 |   (no Pile subsets)
+
+pool A, GPT-2, by tokens: [21.1, 3.2, 10.1, 24.6, 2.4, 4.9, 5.9, 14.9, 7.6, 5.0, 0.3]
+  paper table:             [21.1, 3.2, 10.1, 24.6, 2.4, 4.9, 5.9, 14.9, 7.6, 5.1, 0.3] -> max deviation 0.058 pp, agrees; documents 176 (paper 176)
+
+evaluated tokens against whole-pool documents (percentage points, largest gaps):
+  C_final  gpt2   arXiv +14.3, PubMed -14.3, CC -11.3
+  D_sel    gpt2   PMC +37.5, CC -22.8, PubMed -14.7
+  D_sel    pythia PMC +25.3, PubMed -13.9, other +12.8
+  E_sel    gpt2   GitHub +18.0, PubMed -14.1, SE -9.0
+  H_sel    gpt2   other +52.5, CC -28.8, PubMed -15.0
+  H_sel    pythia other +46.9, CC -26.0, PubMed -15.0
+  H_sel    llama  other +43.3, CC -24.9, PubMed -14.6
+
+-> review/r9/analysis/outputs/pool_tokens_facts.json
+
+RESULT: LABELS REPRODUCED AND POOL A MATCHES THE PAPER

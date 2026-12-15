@@ -44,6 +44,13 @@ margin of 1e-3 nats, and is confirmed once on a disjoint pool.
   order-independent and exact versions all give `J > 0` and loss reductions
   of the same order, and the exact barycenter (`hard_ot`) is no better
   (`ot_depth_runs/review/r9/README.md`).
+- **R9, items 3 and 4 (exploratory, December 2026).** KL and drift measured
+  on every batch instead of the first change no verdict (`J > 0` at every
+  gate), but the break-even multipliers of the efficiency weight move (pool D
+  0.14 to 0.33, out of sample 0.19 to 0.13). The tokens that a screen
+  evaluates on a Pile pool come from 51-259 documents, a few of which
+  dominate: pool H is about half one Gutenberg book, pool D 41 % PubMed
+  Central.
 
 ## Layout
 
@@ -82,7 +89,7 @@ margin of 1e-3 nats, and is confirmed once on a disjoint pool.
 | R4b, R1b | pool D and H screens; out-of-sample confirmation | `ot_depth_runs/review/r4b_r1b/` (outputs in `r4b_r1b_results.tgz`), `ot_depth_runs/review/r1b/PLAN.md` |
 | R6, R7 | job timeline; pool overlap | `ot_depth_runs/review/r6_r7/` |
 | R8 | Llama-3.2-1B and the OT-DUS alignment | `ot_depth_runs/review/r8/` (plan, results, analysis), `ot_depth_runs/runs/r8/`, `ot_depth_runs/r8_*.py`, `ot_depth_runs/run_screen_r8.py`, `ot_depth_runs/test_r8.py`, `ot_depth_runs/third_party/OpT-DeUS/` |
-| R9 | checks requested by an external review (exploratory); item 1: order dependence of the barycenter as run | `ot_depth_runs/review/r9/` (plan, run record, results, analysis), `ot_depth_runs/runs/r9/`, `ot_depth_runs/r9_*.py`, `ot_depth_runs/r9_*.sbatch`, `ot_depth_runs/r9_*.sh`, `ot_depth_runs/test_r9.py` |
+| R9 | checks requested by an external review (exploratory); item 1: order dependence of the barycenter as run; item 3: KL and drift on every batch; item 4: composition of the evaluated tokens | `ot_depth_runs/review/r9/` (plan, run record, results, analysis), `ot_depth_runs/runs/r9/`, `ot_depth_runs/r9_*.py`, `ot_depth_runs/r9_*.sbatch`, `ot_depth_runs/r9_*.sh`, `ot_depth_runs/test_r9.py` |
 | Figures | gamma profiles, J decomposition, shortfall, position profiles, trajectory; price of compute; R8 | `ot_depth_runs/figures/`, `ot_depth_runs/review/stats/`, `ot_depth_runs/review/r8/analysis/` |
 | CPU-only checks | power simulation, price sensitivity, cross-pool transfer, paired contrasts | `ot_depth_runs/review/stats/` |
 
@@ -119,8 +126,8 @@ numbers to the paper.
 | Full-scale evaluation and its tables; trajectory follow-up | Sections 5-6; Tables 2 and 5-7; Section 6.5 | Section 6; Section 6.5 | Section 4 and Appendices D.1-D.2; Appendix D.10 |
 
 Section, appendix, table and equation numbers of the paper are those of the
-version that cites tag `v2.1`. The version in preparation adds an appendix
-section on R9 (D.11) and keeps these numbers.
+version that cites tag `v2.1`. The version in preparation adds three appendix
+sections on R9 (D.11-D.13) and keeps these numbers.
 
 ## History
 
@@ -140,8 +147,8 @@ keep their hashes:
   of the manuscript (December 2026). `c3cd54b` commits the plan and the
   code. They were written before any R9 computation, and every job verified
   their hashes, but that commit was made after the first run. The commit
-  after it adds the results and the analysis of item 1; items 2-4 have not
-  been run yet.
+  after it adds the results and the analysis of item 1, the next those of
+  items 3 and 4; item 2 has not been run yet.
 
 All commit times are self-recorded; none of the plans was registered
 externally.

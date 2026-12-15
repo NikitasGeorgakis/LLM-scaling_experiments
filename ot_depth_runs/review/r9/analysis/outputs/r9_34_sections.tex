@@ -1,0 +1,129 @@
+\subsection{KL and $\Drep$ on every batch (R9)}\label{sec:allbatch}
+
+\slot[1]{optional connecting text: the one-batch estimate of KL matters only near break-even}
+
+\begin{res}
+\item \textbf{Question and design.} The selection code estimates KL and
+$\Drep$ on the first batch of a pool only. This exploratory check
+re-evaluates the closest cell, \texttt{copy\_next} at position~34 of GPT-2
+Large, on every batch: on pool~C at R1b's gate ($\gamma=0.1$, 40
+batches) and on pools A, D and E at the 16 gates of R1 (25 batches).
+\src{R9}
+\item \textbf{Reproduced exactly.} The per-batch losses equal those of R1b
+and of the R1 screens (largest difference~0), the first-batch KL and
+$\Drep$ equal the stored values, and the rebuilt candidate is identical to
+the locked one.
+\item \textbf{One batch is a noisy estimate.} Averaged over all batches, KL
+is 1.3--1.8 times its first-batch value on pool~A, 2.0 times on
+C, 1.0--1.3 times on E and 0.09--0.43 times on D, whose first batch
+is atypical; for $\Drep$ the factors are 1.05, 1.16, 0.87 and
+0.56.
+\item \textbf{No verdict changes at the pre-specified price.} With both
+measured on every batch, $J>0$ at every gate on every pool (smallest
+$+0.0062$, pool~D). Feasibility changes only on
+pool~D, at $\gamma=0.4$, $0.5$, $0.75$, from infeasible to feasible, where
+$J\ge+0.023$. At $\gamma\le0.1$ the KL term is at most
+10\% of the penalty terms of $J$, at $\gamma\ge0.5$ at
+least 44\%.
+\item \textbf{The break-even multipliers move} (Table~\ref{tab:allbatch}):
+from 0.28 to 0.25 on pool~A, from 0.14 to 0.33 on D, from
+0.10 to 0.11 on E, and from 0.19 to 0.13 out of sample. At the
+exchange rate of Section~\ref{sec:price} for GPT-2 Large ($m=0.23$) the
+copy would be retained on pools A and D, not on E or out of sample; the
+intervals are wide, and only that of pool~E lies below $0.23$.
+\end{res}
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{KL and $\Drep$ on every batch (R9): \texttt{copy\_next} at
+position~34 of GPT-2 Large. $m^*$: break-even multiplier of
+$\lambda_{\mathrm{eff}}$, the largest $(r-P)/c$ over the feasible gates with
+$\dL<0$, where $J=P+c-r$ with $r$ the loss term, $c$ the efficiency term and
+$P$ the other penalties; the gate in brackets. First batch: KL and $\Drep$ as
+in the screens; all batches: averaged over every batch. CI$_{95}$:
+percentile bootstrap over batches, all quantities resampled together
+(10{,}000 resamples). KL ratio: all batches over first batch, at the gate of
+the all-batch $m^*$. Smallest $J$: over all gates, all batches. Pool~C:
+R1b's gate only.}\label{tab:allbatch}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r r l l l r r@{}}
+\toprule
+Pool & Batches & $L_0$ & $m^*$, first batch & $m^*$, all batches & CI$_{95}$ & KL ratio & Smallest $J$ \\
+\midrule
+A & 25 & 3.034 & 0.283 (0.1) & 0.254 (0.1) & $[0.10,\,0.42]$ & 1.29 & $+0.0069$ \\
+D & 25 & 2.368 & 0.137 (0.05) & 0.330 (0.15) & $[-0.05,\,0.88]$ & 0.25 & $+0.0062$ \\
+E & 25 & 2.447 & 0.103 (0.075) & 0.108 (0.075) & $[0.02,\,0.20]$ & 1.01 & $+0.0083$ \\
+C (R1b) & 40 & 2.750 & 0.193 (0.1) & 0.135 (0.1) & $[0.03,\,0.26]$ & 1.98 & $+0.0080$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\subsection{The tokens that the screens evaluate (R9)}\label{sec:evaltokens}
+
+\slot[1]{optional connecting text: what a pool's composition by documents does and does not say about the evaluated text}
+
+\begin{res}
+\item \textbf{Question and design.} Table~\ref{tab:composition} counts the
+documents of a whole pool, but a screen reads only its first
+$B\times8\times1024$ tokens. This exploratory check attributes every
+evaluated token to its source document and Pile subset, per tokenizer,
+following \texttt{pack\_pool} line by line. Subsets are recovered by
+re-streaming each pool's source, reproduced exactly for pools C, D, E and
+$H$ (3{,}000, 1{,}500, 1{,}500 and 1{,}500 documents),
+and for pool~A by replaying its stream (350 of 350 records).
+Pool~A's GPT-2 shares agree with Table~\ref{tab:composition} to within
+0.02 percentage points. \src{R9}
+\item \textbf{A few documents carry each Pile pool}
+(Table~\ref{tab:evaltokens}). The evaluated tokens come from
+51--259 documents, with an effective number (inverse sum of
+squared shares) of 3--45; in 10--22 of 25 batches
+(22 of 40 on pool~C) one document makes up more
+than half the batch. The FineWeb-Edu pools of R8 are far more diverse
+(229 and 333 documents, effective
+125 and 175).
+\item \textbf{The evaluated text is not the pool's text by documents.}
+Pool~D, whose documents match $H$ by source, is by GPT-2 tokens
+41\% PubMed Central (3.7\% of its documents) and
+13\% one Gutenberg book; pool~$H$ is 53\% one Gutenberg
+book (47\% with Pythia's tokenizer, 44\% with Llama's);
+pool~E is 28\% GitHub (9.9\% of its documents) and
+pool~C 16\% arXiv (1.3\%).
+\item \textbf{What this changes.} The Pythia comparison of
+Section~\ref{sec:depend} is between three small samples of different text,
+code and legal text in A, biomedical articles and a book in D, a book that
+is about half of $H$, not between pool~A and typical Pile text; the absence of gains
+on D and $H$ holds for these samples. The Llama-3.2-1B pools are not
+concentrated in this way.
+\end{res}
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{The tokens that a screen evaluates on each pool (R9): the first
+$B\times8\times1024$ tokens of the pool file, as \texttt{pack\_pool} reads
+them, attributed to source documents and Pile subsets. Effective: inverse of
+the sum of squared document shares. Top~1, top~10: share of the largest
+document and of the ten largest, in percent. Batches $>50\%$: batches in which
+one document makes up more than half the tokens. Sources: the three largest
+Pile subsets by tokens, in percent; PG-19: Gutenberg (PG-19); other
+abbreviations as in Table~\ref{tab:composition}. $^*$Pool~A's records are
+split between their source documents in proportion to GPT-2 tokens, which is
+approximate for another tokenizer.}\label{tab:evaltokens}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l l r r r r r r l@{}}
+\toprule
+Pool & Tokenizer & Tokens & Documents & Effective & Top 1 & Top 10 & Batches $>50\%$ & Sources \\
+\midrule
+A & GPT-2 & 204{,}800 & 176 & 29.4 & 12.0 & 44.1 & 10/25 & GitHub 24.6, CC 21.1, Law 14.9 \\
+A & Pythia$^*$ & 204{,}800 & 183 & 30.1 & 11.9 & 44.3 & 11/25 & CC 20.9, GitHub 18.5, Law 14.8 \\
+C & GPT-2 & 327{,}680 & 259 & 44.8 & 6.3 & 39.7 & 22/40 & CC 19.5, arXiv 15.6, PMC 13.5 \\
+D & GPT-2 & 204{,}800 & 88 & 13.2 & 18.8 & 69.5 & 20/25 & PMC 41.2, GitHub 14.2, PG-19 12.7 \\
+D & Pythia & 204{,}800 & 133 & 21.4 & 13.0 & 52.3 & 15/25 & PMC 29.0, CC 20.1, PG-19 12.6 \\
+E & GPT-2 & 204{,}800 & 177 & 37.4 & 7.8 & 42.9 & 10/25 & GitHub 27.9, CC 24.5, USPTO 9.3 \\
+$H$ & GPT-2 & 204{,}800 & 51 & 3.4 & 53.1 & 85.7 & 22/25 & PG-19 53.1, PMC 15.9, Law 11.8 \\
+$H$ & Pythia & 204{,}800 & 69 & 4.3 & 47.1 & 77.3 & 20/25 & PG-19 47.1, PMC 13.2, Law 12.4 \\
+$H$ & Llama-3.2 & 204{,}800 & 87 & 4.9 & 43.6 & 74.1 & 16/25 & PG-19 43.6, PMC 13.4, Law 12.3 \\
+$L_{\mathrm{sel}}$ & Llama-3.2 & 204{,}800 & 229 & 125.3 & 2.6 & 17.8 & 1/25 & FineWeb-Edu (no subsets) \\
+$L_{\mathrm{conf}}$ & Llama-3.2 & 327{,}680 & 333 & 174.6 & 2.3 & 13.8 & 3/40 & FineWeb-Edu (no subsets) \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier

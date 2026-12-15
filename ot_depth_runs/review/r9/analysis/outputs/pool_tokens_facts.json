@@ -1,0 +1,762 @@
+{
+ "columns": [
+  "CC",
+  "PubMed",
+  "SE",
+  "GitHub",
+  "Wiki",
+  "USPTO",
+  "PMC",
+  "Law",
+  "arXiv",
+  "DMM",
+  "other"
+ ],
+ "rows": [
+  {
+   "pool": "pool_A",
+   "tokenizer": "gpt2",
+   "tokens": 204800,
+   "lines_used": 200,
+   "documents": 176,
+   "effective_documents": 29.404673257135915,
+   "share_top1": 0.1195263671875,
+   "share_top5": 0.317646484375,
+   "share_top10": 0.44130859375000003,
+   "batch_max_doc_share_median": 0.440673828125,
+   "batches_one_doc_over_half": 10,
+   "approximate": false,
+   "tokens_pct": [
+    21.1376953125,
+    3.18994140625,
+    10.10205078125,
+    24.56787109375,
+    2.36181640625,
+    4.87060546875,
+    5.89990234375,
+    14.9228515625,
+    7.59765625,
+    5.04150390625,
+    0.30810546875
+   ],
+   "documents_pct": [
+    34.659090909090914,
+    12.5,
+    13.068181818181818,
+    13.636363636363635,
+    8.522727272727272,
+    8.522727272727272,
+    2.840909090909091,
+    1.7045454545454544,
+    1.7045454545454544,
+    1.7045454545454544,
+    1.1363636363636365
+   ],
+   "top_documents": [
+    {
+     "doc": "pile:144",
+     "subset": "FreeLaw",
+     "tokens": 24479,
+     "share": 0.1195263671875
+    },
+    {
+     "doc": "pile:95",
+     "subset": "Github",
+     "tokens": 18908,
+     "share": 0.09232421875
+    },
+    {
+     "doc": "pile:73",
+     "subset": "ArXiv",
+     "tokens": 8272,
+     "share": 0.040390625
+    },
+    {
+     "doc": "pile:149",
+     "subset": "ArXiv",
+     "tokens": 6865,
+     "share": 0.0335205078125
+    },
+    {
+     "doc": "pile:76",
+     "subset": "Github",
+     "tokens": 6530,
+     "share": 0.031884765625
+    }
+   ]
+  },
+  {
+   "pool": "pool_A",
+   "tokenizer": "pythia",
+   "tokens": 204800,
+   "lines_used": 207,
+   "documents": 183,
+   "effective_documents": 30.067193744650996,
+   "share_top1": 0.1189990234375,
+   "share_top5": 0.32499511718749996,
+   "share_top10": 0.44323242187499995,
+   "batch_max_doc_share_median": 0.47265625,
+   "batches_one_doc_over_half": 11,
+   "approximate": true,
+   "tokens_pct": [
+    20.9296875,
+    3.23388671875,
+    8.578125,
+    18.48681640625,
+    2.376953125,
+    4.68798828125,
+    12.56494140625,
+    14.8291015625,
+    9.00244140625,
+    4.9189453125,
+    0.39111328125
+   ],
+   "documents_pct": [
+    33.87978142076503,
+    12.568306010928962,
+    13.114754098360656,
+    13.114754098360656,
+    8.743169398907105,
+    8.19672131147541,
+    3.278688524590164,
+    1.639344262295082,
+    2.185792349726776,
+    1.639344262295082,
+    1.639344262295082
+   ],
+   "top_documents": [
+    {
+     "doc": "pile:144",
+     "subset": "FreeLaw",
+     "tokens": 24371,
+     "share": 0.1189990234375
+    },
+    {
+     "doc": "pile:454",
+     "subset": "PubMed Central",
+     "tokens": 15819,
+     "share": 0.0772412109375
+    },
+    {
+     "doc": "pile:95",
+     "subset": "Github",
+     "tokens": 13126,
+     "share": 0.064091796875
+    },
+    {
+     "doc": "pile:73",
+     "subset": "ArXiv",
+     "tokens": 6990,
+     "share": 0.034130859375
+    },
+    {
+     "doc": "pile:149",
+     "subset": "ArXiv",
+     "tokens": 6253,
+     "share": 0.0305322265625
+    }
+   ]
+  },
+  {
+   "pool": "C_final",
+   "tokenizer": "gpt2",
+   "tokens": 327680,
+   "lines_used": 259,
+   "documents": 259,
+   "effective_documents": 44.79530783935824,
+   "share_top1": 0.0628631591796875,
+   "share_top5": 0.267364501953125,
+   "share_top10": 0.3973236083984375,
+   "batch_max_doc_share_median": 0.522705078125,
+   "batches_one_doc_over_half": 22,
+   "approximate": false,
+   "tokens_pct": [
+    19.46197509765625,
+    3.4368896484375,
+    8.33953857421875,
+    10.1788330078125,
+    8.51654052734375,
+    3.2354736328125,
+    13.487548828125002,
+    11.5960693359375,
+    15.580444335937498,
+    4.41436767578125,
+    1.7523193359375002
+   ],
+   "documents_pct": [
+    27.7992277992278,
+    16.602316602316602,
+    16.216216216216218,
+    8.108108108108109,
+    14.285714285714285,
+    5.405405405405405,
+    2.3166023166023164,
+    3.088803088803089,
+    1.5444015444015444,
+    1.5444015444015444,
+    3.088803088803089
+   ],
+   "top_documents": [
+    {
+     "doc": "C_final:88",
+     "subset": "FreeLaw",
+     "tokens": 20599,
+     "share": 0.0628631591796875
+    },
+    {
+     "doc": "C_final:133",
+     "subset": "ArXiv",
+     "tokens": 18968,
+     "share": 0.0578857421875
+    },
+    {
+     "doc": "C_final:129",
+     "subset": "PubMed Central",
+     "tokens": 16702,
+     "share": 0.050970458984375
+    },
+    {
+     "doc": "C_final:232",
+     "subset": "ArXiv",
+     "tokens": 16326,
+     "share": 0.049822998046875
+    },
+    {
+     "doc": "C_final:240",
+     "subset": "Pile-CC",
+     "tokens": 15015,
+     "share": 0.0458221435546875
+    }
+   ]
+  },
+  {
+   "pool": "D_sel",
+   "tokenizer": "gpt2",
+   "tokens": 204800,
+   "lines_used": 88,
+   "documents": 88,
+   "effective_documents": 13.230650594779638,
+   "share_top1": 0.18791015625,
+   "share_top5": 0.51357421875,
+   "share_top10": 0.694697265625,
+   "batch_max_doc_share_median": 0.7867431640625,
+   "batches_one_doc_over_half": 20,
+   "approximate": false,
+   "tokens_pct": [
+    9.91943359375,
+    1.23046875,
+    8.26904296875,
+    14.154296875,
+    2.93017578125,
+    1.3935546875,
+    41.17529296875,
+    8.11181640625,
+    0.0,
+    0.0,
+    12.815917968749998
+   ],
+   "documents_pct": [
+    29.545454545454547,
+    10.227272727272728,
+    21.59090909090909,
+    12.5,
+    7.954545454545454,
+    6.8181818181818175,
+    5.681818181818182,
+    3.4090909090909087,
+    0.0,
+    0.0,
+    2.272727272727273
+   ],
+   "top_documents": [
+    {
+     "doc": "D_sel:4",
+     "subset": "PubMed Central",
+     "tokens": 38484,
+     "share": 0.18791015625
+    },
+    {
+     "doc": "D_sel:31",
+     "subset": "Gutenberg (PG-19)",
+     "tokens": 26090,
+     "share": 0.127392578125
+    },
+    {
+     "doc": "D_sel:55",
+     "subset": "PubMed Central",
+     "tokens": 18880,
+     "share": 0.0921875
+    },
+    {
+     "doc": "D_sel:70",
+     "subset": "PubMed Central",
+     "tokens": 11920,
+     "share": 0.058203125
+    },
+    {
+     "doc": "D_sel:37",
+     "subset": "FreeLaw",
+     "tokens": 9806,
+     "share": 0.047880859375
+    }
+   ]
+  },
+  {
+   "pool": "D_sel",
+   "tokenizer": "pythia",
+   "tokens": 204800,
+   "lines_used": 133,
+   "documents": 133,
+   "effective_documents": 21.437621898917914,
+   "share_top1": 0.13046875,
+   "share_top5": 0.37134277343750005,
+   "share_top10": 0.5233398437500001,
+   "batch_max_doc_share_median": 0.55029296875,
+   "batches_one_doc_over_half": 15,
+   "approximate": false,
+   "tokens_pct": [
+    20.1455078125,
+    2.01123046875,
+    7.8642578125,
+    11.32763671875,
+    3.47802734375,
+    2.01904296875,
+    28.986328125,
+    7.1513671875,
+    0.0,
+    1.73388671875,
+    15.28271484375
+   ],
+   "documents_pct": [
+    33.83458646616541,
+    11.278195488721805,
+    18.045112781954884,
+    9.022556390977442,
+    9.022556390977442,
+    6.7669172932330826,
+    5.263157894736842,
+    2.2556390977443606,
+    0.0,
+    0.7518796992481203,
+    3.7593984962406015
+   ],
+   "top_documents": [
+    {
+     "doc": "D_sel:4",
+     "subset": "PubMed Central",
+     "tokens": 26720,
+     "share": 0.13046875
+    },
+    {
+     "doc": "D_sel:31",
+     "subset": "Gutenberg (PG-19)",
+     "tokens": 25726,
+     "share": 0.125615234375
+    },
+    {
+     "doc": "D_sel:0",
+     "subset": "Github",
+     "tokens": 8549,
+     "share": 0.0417431640625
+    },
+    {
+     "doc": "D_sel:37",
+     "subset": "FreeLaw",
+     "tokens": 7836,
+     "share": 0.03826171875
+    },
+    {
+     "doc": "D_sel:55",
+     "subset": "PubMed Central",
+     "tokens": 7220,
+     "share": 0.03525390625
+    }
+   ]
+  },
+  {
+   "pool": "E_sel",
+   "tokenizer": "gpt2",
+   "tokens": 204800,
+   "lines_used": 177,
+   "documents": 177,
+   "effective_documents": 37.41764147931914,
+   "share_top1": 0.0782275390625,
+   "share_top5": 0.3032666015625,
+   "share_top10": 0.42889648437500005,
+   "batch_max_doc_share_median": 0.3946533203125,
+   "batches_one_doc_over_half": 10,
+   "approximate": false,
+   "tokens_pct": [
+    24.490234375,
+    3.55322265625,
+    8.8740234375,
+    27.935546875,
+    4.7587890625,
+    9.25830078125,
+    3.9873046875,
+    2.9453125,
+    7.82275390625,
+    3.72607421875,
+    2.6484374999999996
+   ],
+   "documents_pct": [
+    33.33333333333333,
+    14.124293785310735,
+    16.38418079096045,
+    10.16949152542373,
+    10.734463276836157,
+    7.909604519774012,
+    1.694915254237288,
+    1.694915254237288,
+    0.5649717514124294,
+    1.1299435028248588,
+    2.2598870056497176
+   ],
+   "top_documents": [
+    {
+     "doc": "E_sel:123",
+     "subset": "ArXiv",
+     "tokens": 16021,
+     "share": 0.0782275390625
+    },
+    {
+     "doc": "E_sel:171",
+     "subset": "Github",
+     "tokens": 14688,
+     "share": 0.07171875
+    },
+    {
+     "doc": "E_sel:93",
+     "subset": "Github",
+     "tokens": 11169,
+     "share": 0.0545361328125
+    },
+    {
+     "doc": "E_sel:126",
+     "subset": "Github",
+     "tokens": 10516,
+     "share": 0.05134765625
+    },
+    {
+     "doc": "E_sel:87",
+     "subset": "USPTO Backgrounds",
+     "tokens": 9715,
+     "share": 0.0474365234375
+    }
+   ]
+  },
+  {
+   "pool": "H_sel",
+   "tokenizer": "gpt2",
+   "tokens": 204800,
+   "lines_used": 51,
+   "documents": 51,
+   "effective_documents": 3.370786449852325,
+   "share_top1": 0.5305419921875,
+   "share_top5": 0.7313769531250001,
+   "share_top10": 0.8571777343750002,
+   "batch_max_doc_share_median": 1.0,
+   "batches_one_doc_over_half": 22,
+   "approximate": false,
+   "tokens_pct": [
+    3.4892578124999996,
+    1.439453125,
+    1.064453125,
+    4.3310546875,
+    3.2021484375,
+    3.77099609375,
+    15.85791015625,
+    11.82275390625,
+    0.0,
+    0.0,
+    55.02197265624999
+   ],
+   "documents_pct": [
+    17.647058823529413,
+    15.686274509803921,
+    9.803921568627452,
+    15.686274509803921,
+    13.725490196078432,
+    5.88235294117647,
+    9.803921568627452,
+    5.88235294117647,
+    0.0,
+    0.0,
+    5.88235294117647
+   ],
+   "top_documents": [
+    {
+     "doc": "H_sel:45",
+     "subset": "Gutenberg (PG-19)",
+     "tokens": 108655,
+     "share": 0.5305419921875
+    },
+    {
+     "doc": "H_sel:34",
+     "subset": "PubMed Central",
+     "tokens": 13716,
+     "share": 0.06697265625
+    },
+    {
+     "doc": "H_sel:46",
+     "subset": "FreeLaw",
+     "tokens": 10840,
+     "share": 0.0529296875
+    },
+    {
+     "doc": "H_sel:40",
+     "subset": "FreeLaw",
+     "tokens": 9652,
+     "share": 0.04712890625
+    },
+    {
+     "doc": "H_sel:19",
+     "subset": "USPTO Backgrounds",
+     "tokens": 6923,
+     "share": 0.0338037109375
+    }
+   ]
+  },
+  {
+   "pool": "H_sel",
+   "tokenizer": "pythia",
+   "tokens": 204800,
+   "lines_used": 69,
+   "documents": 69,
+   "effective_documents": 4.251509391282755,
+   "share_top1": 0.470908203125,
+   "share_top5": 0.6418994140625,
+   "share_top10": 0.772861328125,
+   "batch_max_doc_share_median": 0.8876953125,
+   "batches_one_doc_over_half": 20,
+   "approximate": false,
+   "tokens_pct": [
+    6.2529296875,
+    1.3515625,
+    1.171875,
+    7.283203125,
+    3.2861328125,
+    3.80078125,
+    13.16015625,
+    12.4169921875,
+    0.0,
+    1.888671875,
+    49.38769531249999
+   ],
+   "documents_pct": [
+    24.637681159420293,
+    11.594202898550725,
+    10.144927536231885,
+    15.942028985507244,
+    11.594202898550725,
+    5.797101449275362,
+    7.246376811594203,
+    5.797101449275362,
+    0.0,
+    1.4492753623188406,
+    5.797101449275362
+   ],
+   "top_documents": [
+    {
+     "doc": "H_sel:45",
+     "subset": "Gutenberg (PG-19)",
+     "tokens": 96442,
+     "share": 0.470908203125
+    },
+    {
+     "doc": "H_sel:46",
+     "subset": "FreeLaw",
+     "tokens": 10890,
+     "share": 0.053173828125
+    },
+    {
+     "doc": "H_sel:34",
+     "subset": "PubMed Central",
+     "tokens": 10786,
+     "share": 0.052666015625
+    },
+    {
+     "doc": "H_sel:19",
+     "subset": "USPTO Backgrounds",
+     "tokens": 6916,
+     "share": 0.03376953125
+    },
+    {
+     "doc": "H_sel:54",
+     "subset": "Github",
+     "tokens": 6427,
+     "share": 0.0313818359375
+    }
+   ]
+  },
+  {
+   "pool": "H_sel",
+   "tokenizer": "llama",
+   "tokens": 204800,
+   "lines_used": 87,
+   "documents": 87,
+   "effective_documents": 4.905571065724596,
+   "share_top1": 0.436005859375,
+   "share_top5": 0.6127587890624999,
+   "share_top10": 0.7408251953124999,
+   "batch_max_doc_share_median": 0.8125,
+   "batches_one_doc_over_half": 16,
+   "approximate": false,
+   "tokens_pct": [
+    7.435546875,
+    1.83984375,
+    2.0517578125,
+    7.369140624999999,
+    4.28076171875,
+    3.791015625,
+    13.369140625,
+    12.287109375,
+    0.0,
+    1.7646484375,
+    45.81103515625
+   ],
+   "documents_pct": [
+    26.436781609195403,
+    12.643678160919542,
+    12.643678160919542,
+    12.643678160919542,
+    12.643678160919542,
+    5.747126436781609,
+    5.747126436781609,
+    4.597701149425287,
+    0.0,
+    1.1494252873563218,
+    5.747126436781609
+   ],
+   "top_documents": [
+    {
+     "doc": "H_sel:45",
+     "subset": "Gutenberg (PG-19)",
+     "tokens": 89294,
+     "share": 0.436005859375
+    },
+    {
+     "doc": "H_sel:34",
+     "subset": "PubMed Central",
+     "tokens": 11026,
+     "share": 0.053837890625
+    },
+    {
+     "doc": "H_sel:46",
+     "subset": "FreeLaw",
+     "tokens": 10981,
+     "share": 0.0536181640625
+    },
+    {
+     "doc": "H_sel:54",
+     "subset": "Github",
+     "tokens": 7486,
+     "share": 0.036552734375
+    },
+    {
+     "doc": "H_sel:19",
+     "subset": "USPTO Backgrounds",
+     "tokens": 6706,
+     "share": 0.032744140625
+    }
+   ]
+  },
+  {
+   "pool": "L_sel",
+   "tokenizer": "llama",
+   "tokens": 204800,
+   "lines_used": 229,
+   "documents": 229,
+   "effective_documents": 125.26737823455288,
+   "share_top1": 0.0262548828125,
+   "share_top5": 0.1048095703125,
+   "share_top10": 0.177568359375,
+   "batch_max_doc_share_median": 0.2730712890625,
+   "batches_one_doc_over_half": 1,
+   "approximate": false,
+   "tokens_pct": null,
+   "documents_pct": null,
+   "top_documents": [
+    {
+     "doc": "L_sel:128",
+     "subset": "n/a",
+     "tokens": 5377,
+     "share": 0.0262548828125
+    },
+    {
+     "doc": "L_sel:147",
+     "subset": "n/a",
+     "tokens": 5022,
+     "share": 0.024521484375
+    },
+    {
+     "doc": "L_sel:179",
+     "subset": "n/a",
+     "tokens": 3918,
+     "share": 0.019130859375
+    },
+    {
+     "doc": "L_sel:116",
+     "subset": "n/a",
+     "tokens": 3589,
+     "share": 0.0175244140625
+    },
+    {
+     "doc": "L_sel:17",
+     "subset": "n/a",
+     "tokens": 3559,
+     "share": 0.0173779296875
+    }
+   ]
+  },
+  {
+   "pool": "L_conf",
+   "tokenizer": "llama",
+   "tokens": 327680,
+   "lines_used": 333,
+   "documents": 333,
+   "effective_documents": 174.61624253479988,
+   "share_top1": 0.023126220703125,
+   "share_top5": 0.08216247558593749,
+   "share_top10": 0.13792114257812502,
+   "batch_max_doc_share_median": 0.287109375,
+   "batches_one_doc_over_half": 3,
+   "approximate": false,
+   "tokens_pct": null,
+   "documents_pct": null,
+   "top_documents": [
+    {
+     "doc": "L_conf:249",
+     "subset": "n/a",
+     "tokens": 7578,
+     "share": 0.023126220703125
+    },
+    {
+     "doc": "L_conf:46",
+     "subset": "n/a",
+     "tokens": 5254,
+     "share": 0.016033935546875
+    },
+    {
+     "doc": "L_conf:140",
+     "subset": "n/a",
+     "tokens": 5243,
+     "share": 0.0160003662109375
+    },
+    {
+     "doc": "L_conf:157",
+     "subset": "n/a",
+     "tokens": 4542,
+     "share": 0.013861083984375
+    },
+    {
+     "doc": "L_conf:81",
+     "subset": "n/a",
+     "tokens": 4306,
+     "share": 0.013140869140625
+    }
+   ]
+  }
+ ],
+ "labels_ok": true
+}

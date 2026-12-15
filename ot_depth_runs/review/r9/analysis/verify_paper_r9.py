@@ -134,7 +134,11 @@ claim("row marginals: 0.4-1.5 in Pythia, < 0.02 elsewhere", "deviation of a row 
 claim("reproduction exact, hash identical", "(largest absolute difference $0$)", all(C[k]["repro_max_abs"] == 0 for k in K) and all(C[k]["state_identical"] for k in K[4:]) and all(C[k]["twin"] for k in K))
 L0s = [round(C[k]["L0"], 3) for k in ("gpt2-large@11", "pythia-1.4b@2", "pythia-410m@5", "llama-3.2-1b@12")]
 claim("L0 values in the caption", "$L_0=3.034$, $2.064$, $2.267$ and $2.378$", L0s == [3.034, 2.064, 2.267, 2.378])
-claim("compute 1.0 GPU-h", "(December 2026): 1.0 GPU-hours.", 0.9 <= F["wallclock_total_h"] <= 1.1)
+# the paper states R9's GPU time for items 1 and 3 together; item 1 is about 1.0 of the 1.2
+# (verify_paper_r9_34.py checks the sum)
+claim("compute: item 1 is about 1.0 of the 1.2 GPU-h stated for R9",
+      "of Appendices~\\ref{sec:order} and~\\ref{sec:allbatch}: 1.2 GPU-hours",
+      0.9 <= F["wallclock_total_h"] <= 1.1)
 
 # Appendix D.7: R5 contrasts (the same batches as R9 position 11)
 g11 = C["gpt2-large@11"]["vs_prod"]["hard"]
