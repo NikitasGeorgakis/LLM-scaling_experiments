@@ -19,9 +19,11 @@ margin of 1e-3 nats, and is confirmed once on a disjoint pool.
 - **No gate is retained.** Under `J` the selected gate is `gamma* = 0` in
   every screen: GPT-2 Large, TinyLlama-1.1B, Mistral-7B, Pythia 410m to 2.8b
   (also over nine training checkpoints) and Llama-3.2-1B; every insertion
-  position; five constructions and a random control; Pile training and
-  validation text, OpenWebText, WikiText-103 and post-cutoff web text;
-  downstream accuracy; also when the gate is screened up to `gamma = 1`.
+  position (for TinyLlama-1.1B and Mistral-7B, the two positions that the
+  two-stage screen ranks first); five constructions and a random control;
+  Pile training and validation text, OpenWebText, WikiText-103 and
+  post-cutoff web text; downstream accuracy; also when the gate is screened
+  up to `gamma = 1`.
 - **The effects behind the null are real but small.** Without the cost term,
   small loss reductions are detectable and replicate across pools. The
   largest, a copy of the last block of GPT-2 Large, is confirmed at a
@@ -69,21 +71,35 @@ margin of 1e-3 nats, and is confirmed once on a disjoint pool.
 - `pythia_code/` -- a third, separately written implementation for Pythia,
   used to cross-check the other two.
 
+### Names used in the paper
+
+- *Extended pipeline*: `ot_depth_runs/`, which runs every screen of the
+  paper's main experiments. *Reference pipeline*: `otbli/`, which runs the
+  initial experiments. *Third implementation*: `pythia_code/`.
+- *First screens*: E2, E3, E4, E5, E7 and T, the first execution of the
+  trajectory test; gates up to 0.1.
+- *Full-grid screens*: the 56 screens of R1-R4b, with gates up to 1. The
+  files of November 2026 call them re-runs.
+- *Initial experiments*: the two-stage screen of GPT-2 Large, TinyLlama-1.1B
+  and Mistral-7B, the constructions and loss-only candidates at (F12,F13),
+  and E6a and E6b, all run with the reference pipeline.
+- *Errors 1-3* in the paper are *Gaps 1-3* in `ot_depth_runs/ERRATA.md`.
+
 ## Where each result lives
 
 | In the paper | What | Where |
 |---|---|---|
-| Reference screen | GPT-2 Large, TinyLlama, Mistral-7B; matching diagnostic | `otbli/results/full_scale_*.json`, `otbli/results/*_allpos_corrected/`, `otbli/results/*_confirmation_*/` |
-| Constructions at (F12,F13) | six constructions, one disjoint-pool evaluation each | `otbli/results/gpt2_baseline_comparison/`, `otbli/results/gpt2_confirmation_f12_f13_g03/` |
+| Initial experiments: two-stage screen | GPT-2 Large, TinyLlama, Mistral-7B; matching diagnostic | `otbli/results/full_scale_*.json`, `otbli/results/*_allpos_corrected/`, `otbli/results/*_confirmation_*/` |
+| Initial experiments: constructions at (F12,F13) | six constructions, one disjoint-pool evaluation each (loss-only candidates) | `otbli/results/gpt2_baseline_comparison/`, `otbli/results/gpt2_confirmation_f12_f13_g03/` |
 | Cross-check | reference vs. extended pipeline | `otbli/results/crosscheck/`, `ot_depth_runs/runs/calibration_gpt2_*` |
 | E1 | four constructions at (F12,F13) | `ot_depth_runs/build_locked_gpt2.py`; output captured in R5 |
 | E2 | Pythia 410m-2.8b, every position | `ot_depth_runs/runs/e2_pythia-*/` |
 | E3 | `copy_next`, `hard_ot`, GPT-2 Large | `ot_depth_runs/runs/e3_copy_next/`, `ot_depth_runs/runs/e3_hard_ot/` |
 | E4 | Pythia-1.4b, nine checkpoints | `ot_depth_runs/runs/e4_step*/` |
 | E5 | GPT-2 Large on pools A, D, E; max-t | `ot_depth_runs/runs/e5_pool*/`, `ot_depth_runs/runs/e5_maxt/` |
-| E6a, E6b | downstream accuracy | `otbli/results/task_gate_pythia-*.json`, `otbli/results/results_standard_suite/` |
+| E6a, E6b (initial experiments) | downstream accuracy | `otbli/results/task_gate_pythia-*.json`, `otbli/results/results_standard_suite/` |
 | E7 | OpenWebText, WikiText-103 | `ot_depth_runs/runs/e7_openwebtext/`, `ot_depth_runs/runs/e7_wikitext/` |
-| Positive control | detection threshold of the selection code | `ot_depth_runs/positive_control.py`, `ot_depth_runs/positive_control_output.txt` |
+| Positive control | detection threshold of the selection code: with the values of the extended pipeline (in the paper) and, first, with those of the reference pipeline | `ot_depth_runs/positive_control_extended.py`, `ot_depth_runs/positive_control_extended_output.txt`; `ot_depth_runs/positive_control.py`, `ot_depth_runs/positive_control_output.txt` |
 | Trajectory test | plan, script, first execution | `ot_depth_runs/preregistration_trajectory.md`, `ot_depth_runs/preregistration_timestamp.txt`, `ot_depth_runs/prereg_trajectory_test.py`, `ot_depth_runs/runs/prereg410m_*` |
 | R1 | `copy_next` at position 34, full grid, pools A, D, E | `ot_depth_runs/review/r1/` |
 | R2 | three best positions of each of 27 screens; latency | `ot_depth_runs/review/r2/` (outputs in `r2_results.tgz`) |
@@ -92,8 +108,9 @@ margin of 1e-3 nats, and is confirmed once on a disjoint pool.
 | R6, R7 | job timeline; pool overlap | `ot_depth_runs/review/r6_r7/` |
 | R8 | Llama-3.2-1B and the OT-DUS alignment | `ot_depth_runs/review/r8/` (plan, results, analysis), `ot_depth_runs/runs/r8/`, `ot_depth_runs/r8_*.py`, `ot_depth_runs/run_screen_r8.py`, `ot_depth_runs/test_r8.py`, `ot_depth_runs/third_party/OpT-DeUS/` |
 | R9 | checks requested by an external review (exploratory); item 1: order dependence of the barycenter as run; item 3: KL and drift on every batch; item 4: composition of the evaluated tokens | `ot_depth_runs/review/r9/` (plan, run record, results, analysis), `ot_depth_runs/runs/r9/`, `ot_depth_runs/r9_*.py`, `ot_depth_runs/r9_*.sbatch`, `ot_depth_runs/r9_*.sh`, `ot_depth_runs/test_r9.py` |
+| Latency of one block | Pythia-1b, Pythia-2.8b and Llama-3.2-1B timed against the base model, for the latency term of `C_eff` (job specified on 18 December 2026; results to be added) | `ot_depth_runs/review/latency_extra/` (README, input hashes), `ot_depth_runs/latency_extra.sbatch`, `ot_depth_runs/prefetch_latency.py` |
 | Figures | gamma profiles, J decomposition, shortfall, position profiles, trajectory; price of compute; R8 | `ot_depth_runs/figures/`, `ot_depth_runs/review/stats/`, `ot_depth_runs/review/r8/analysis/` |
-| CPU-only checks | power simulation, price sensitivity, cross-pool transfer, paired contrasts | `ot_depth_runs/review/stats/` |
+| CPU-only checks | power simulation, price sensitivity, cross-pool transfer, paired contrasts; grid points above the price of the block; the terms of `J` in the two pipelines; sensitivity to the other constants of `J` | `ot_depth_runs/review/stats/` (`count_points.py`, `terms_of_J.py`, `constants_sensitivity.py`; outputs in `outputs/`) |
 
 ## Numbering in code comments
 
@@ -115,21 +132,21 @@ numbers to the paper.
 |---|---|---|---|
 | The method as a whole | Section 3 | - | Section 3 |
 | Gate; exact fallback; base weights untouched | eq. (3.24); Section 6.1, note (ii) | eq. 3.23 | Section 3.1, eq. (1) |
-| Barycenter, ground cost, solver | Sections 3.1-3.2; eqs. (3.12), (3.15)-(3.18); Section 6.1, note (i) | Sections 3.1-3.2; eqs. 3.14, 3.16-3.17 | Section 3.2, eq. (2); Appendix B ("Computation") |
-| Coupled unit descriptors; invariance to the order of the units | Propositions 3.1-3.2 | Prop. 3.1 | Appendix B ("Invariance to the order of the units"); Table 5 |
-| Design principle (orbits of the symmetry group); drift identity | Section 3.6; Section 6.1, note (iii) | Section 3.6 | Section 3.2; Appendix B, eq. (4) |
-| SwiGLU rescaling gauge | Section 3.6, remark (i) | - | Appendix B ("Gauge fixing for gated MLPs") |
-| Baseline constructions | Section 4 | - | Section 3.2; Appendix B ("Alternative constructions") |
-| Gate selection: grid, measurements, feasibility, objective, tie-break, refinement | Section 3.4; eqs. (3.29)-(3.44) | Section 3.4; eqs. 3.28-3.43 | Sections 3.1 and 3.3, eq. (3) |
-| Materiality, retention, confirmation; the single confirmation; the loss-only secondary rule | eqs. (3.47), (3.48); Section 6.3 | eqs. 3.45, 3.47, 3.48 | Section 3.3 ("Materiality and confirmation"); Appendix D.1 |
-| Constants; two-stage screening | Section 6.1 | Sections 5 and 6 | Appendix B ("Constants, screening variants and the accuracy form of the rule") |
-| Mechanism diagnostics: exact recovery, drift check, matching | Section 6.4; eq. (3.49); Corollary 3.1 | Section 3.6 (diagnostic) | Section 3.1; Appendix B, eq. (4); Section 5 and Appendix D.1 |
-| Generation with an active gate (not supported) | Section 6.1, note (ii) | - | Section 9 ("Text and metrics") |
-| Full-scale evaluation and its tables; trajectory follow-up | Sections 5-6; Tables 2 and 5-7; Section 6.5 | Section 6; Section 6.5 | Section 4 and Appendices D.1-D.2; Appendix D.10 |
+| Barycenter, ground cost, solver | Sections 3.1-3.2; eqs. (3.12), (3.15)-(3.18); Section 6.1, note (i) | Sections 3.1-3.2; eqs. 3.14, 3.16-3.17 | Section 3.2, eq. (2); Appendix B.1 ("Computation of the barycenter") |
+| Coupled unit descriptors; invariance to the order of the units | Propositions 3.1-3.2 | Prop. 3.1 | Appendix B.1 ("Invariance to the order of the units") |
+| Design principle (orbits of the symmetry group); drift identity | Section 3.6; Section 6.1, note (iii) | Section 3.6 | Section 3.2; Appendix B.3, eq. (4) |
+| SwiGLU rescaling gauge | Section 3.6, remark (i) | - | Appendix B.1 ("Gauge fixing for SwiGLU") |
+| Baseline constructions | Section 4 | - | Section 3.2 ("Baselines"); Appendix B.1 ("The other constructions") |
+| Gate selection: grid, measurements, feasibility, objective, tie-break, refinement | Section 3.4; eqs. (3.29)-(3.44) | Section 3.4; eqs. 3.28-3.43 | Sections 3.1 and 3.3, eq. (3); Appendices B.4 and C.1 |
+| Materiality, retention, confirmation; the single confirmation; the loss-only secondary rule | eqs. (3.47), (3.48); Section 6.3 | eqs. 3.45, 3.47, 3.48 | Section 3.3 ("Materiality and confirmation"); Appendix G.3 |
+| Constants; two-stage screening | Section 6.1 | Sections 5 and 6 | Appendix B.4 ("Constants fixed in advance"); Appendix G.1 ("Two-stage screening"); the accuracy form of the rule: Appendix G.4 |
+| Mechanism diagnostics: exact recovery, drift check, matching | Section 6.4; eq. (3.49); Corollary 3.1 | Section 3.6 (diagnostic) | Section 3.1; Appendix B.3, eq. (4); Appendix G.1 ("The cost in the reference pipeline") and G.2 ("Matching diagnostic") |
+| Generation with an active gate (not supported) | Section 6.1, note (ii) | - | Section 6 ("Text and metrics") |
+| Full-scale evaluation and its tables; trajectory follow-up | Sections 5-6; Tables 2 and 5-7; Section 6.5 | Section 6; Section 6.5 | Section 4.7 and Appendix G.2; Appendix E.10 |
 
-Section, appendix, table and equation numbers of the paper are those of the
-version that cites tag `v2.2`, which adds three appendix sections on R9
-(D.11-D.13) to the version that cited `v2.1` and keeps these numbers.
+Section, appendix and equation numbers of the paper are those of the
+version of 18 December 2026, which reorganised the appendices (A-J). The
+specification's full-scale evaluation is the paper's initial experiments.
 
 ## History
 
@@ -157,21 +174,28 @@ keep their hashes:
   exact one-sided Kendall p-value (see the errata), and
   `ot_depth_runs/review/review1214/` recomputes every new number of the
   corrected paper from the files of this repository.
+- After tag `v2.2` (18 December 2026, not tagged): the scripts and outputs
+  behind the paper's account of the terms of `J` and of the price of the
+  block (`ot_depth_runs/review/stats/count_points.py`, `terms_of_J.py`,
+  `constants_sensitivity.py`), the positive control with the values of the
+  extended pipeline, the price figure with the paper's name for the screens
+  (same data), and the latency job, committed before it was run. Its results
+  will follow in a tagged commit.
 
 All commit times are self-recorded; none of the plans was registered
 externally.
 
 ## Errata
 
-`ot_depth_runs/ERRATA.md` documents three implementation gaps found by
-cross-checking the implementations: the original selection rule of
-`ot_depth_runs` (fixed on 30 August 2026, before any reported result), a
-missing feasibility term (fixed on 2 September 2026) and the latency term of
-`C_eff` (kept as run; it makes every null of the extended pipeline
-conservative). It also documents two padding records shared by pools A and
-B, which were never evaluated, and the conversion of the one-sided p-value of
-the Kendall trend test (corrected on 15 December 2026). None of these changes
-a verdict.
+`ot_depth_runs/ERRATA.md` documents three implementation gaps (Errors 1-3 in
+the paper) found by cross-checking the implementations: the original
+selection rule of `ot_depth_runs` (fixed on 30 August 2026, before any
+reported result), a missing feasibility term (fixed on 2 September 2026) and
+the latency term of `C_eff` (kept as run; it makes every null of the extended
+pipeline conservative). It also documents two padding records shared by pools
+A and B, which were never evaluated, and the conversion of the one-sided
+p-value of the Kendall trend test (corrected on 15 December 2026). None of
+these changes a verdict.
 
 ## Data and provenance
 

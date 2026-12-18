@@ -68,7 +68,7 @@ ax.set_xlim(0.01, 2.0)
 ax.set_ylim(0, 15)
 ax.set_xlabel(r"multiplier $m$ of the efficiency weight $\lambda_{\mathrm{eff}}$")
 ax.set_ylabel("screens retaining a gate")
-ax.set_title("Retention under $J$ with a cheaper block (56 re-run screens)", loc="left")
+ax.set_title("Retention under $J$ with a cheaper block (56 full-grid screens)", loc="left")
 ax.grid(True, which="major", color="#dddddd", lw=0.5)
 ax.grid(True, which="minor", axis="x", color="#eeeeee", lw=0.3)
 for s in ("top", "right"):

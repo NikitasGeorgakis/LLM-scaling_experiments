@@ -1,0 +1,29 @@
+held constant: KL=4.260e-04  D_rep=1.274e-04  C_eff=0.0185939  L0=3.0336741  gamma=0.1
+constants: lam_KL=0.1 lam_rep=0.05 lam_eff=0.05 lam_gamma=0.01 eps_KL=0.05 eps_rep=0.05 eps_eff=0.1 delta=0.001
+
+PART 1: sweep
+  injected dL (nats)    % of L0   gamma*
+         -2.0000e-04     -0.01%        0
+         -5.0000e-04     -0.02%        0
+         -1.0000e-03     -0.03%        0
+         -2.0000e-03     -0.07%        0
+         -2.7073e-03     -0.09%        0  <- measured
+         -5.0000e-03     -0.16%        0
+         -1.0000e-02     -0.33%        0
+         -2.0000e-02     -0.66%        0
+         -3.0000e-02     -0.99%        0
+         -3.2000e-02     -1.05%      0.1
+         -3.5000e-02     -1.15%      0.1
+         -4.0000e-02     -1.32%      0.1
+         -5.0000e-02     -1.65%      0.1
+         -1.0000e-01     -3.30%      0.1
+
+PART 2: crossover by bisection
+crossover at dL = -0.03148 nats (-1.038% of L0)
+
+PART 3: closed form
+penalties at gamma=0.1: KL 0.000852  drift 0.000127  efficiency 0.009297  gamma^2 0.000100  sum 0.010376
+efficiency share of the sum: 89.6%
+KL + drift: 0.000979
+break-even dL = -sum * L0 = -0.03148 nats (-1.038% of L0)
+measured dL / break-even: 0.086  (shortfall 11.63x)

@@ -1,0 +1,52 @@
+1. EXTENDED PIPELINE: stored records against the definitions
+  screens with full records: 66; batches per selection pool: [25]; grid points (gamma > 0): 8416
+  max |L0 - mean of base per-batch losses|            = 0.0e+00
+  max |dL - (loss(gamma) - L0)|                       = 8.2e-16
+  max |dL - mean of paired per-batch differences|     = 0.0e+00  (66 screens with screen.npz, 8230 grid points)
+  max |D_rep(g)/g^2 / (D_rep(g_max)/g_max^2) - 1|     = 2.1e-07  (5124 grid points, gamma >= 0.01)
+  max spread of C_eff over gamma > 0 at one position  = 1.4e-04
+  records at gamma = 0 with KL or C_eff not zero      = 0
+
+2. REFERENCE PIPELINE: stored records against eq. (3)
+  loss form: 7 positions in ['crosscheck/full_scale_gpt2-large.json', 'full_scale_Mistral-7B-v0.1.json', 'full_scale_TinyLlama_v1.1.json', 'full_scale_gpt2-large.json']; grid points (gamma > 0): 70
+    max |L0 - mean of base per-batch losses|          = 0.0e+00
+    max |dL - mean of paired per-batch differences|   = 3.0e-16
+    max |dL - (loss(gamma) - L0)|                     = 0.0e+00
+    max |dL_norm - dL/(|L0| + eps_L)|                 = 0.0e+00
+    max relative |D_rep(g) - g^2 D_rep(1)|            = 0.0e+00
+    max |J stored - J from eq. (3)|                   = 6.9e-18; feasibility flags that differ: 0
+  accuracy form (E6): 8 positions in ['results_standard_suite/task_gate_pythia-1b.json', 'results_standard_suite/task_gate_pythia-410m.json', 'task_gate_pythia-1b.json', 'task_gate_pythia-410m.json']; grid points (gamma > 0): 80
+    max |dacc_norm - (-dacc/(|A0| + eps_L))|          = 0.0e+00
+    max |J stored - J recomputed|                     = 1.1e-16
+
+3. C_eff IN THE TWO PIPELINES
+  reference pipeline (relative to the base model; latency measured), min-max over runs:
+    gpt2-large       flops 0.0255-0.0255  params 0.0254-0.0254  memory 0.0254-0.0254  latency 0.0257-0.0265  C_eff 0.0255-0.0257  (3 evaluations)
+    mistral-7b-v0.1  flops 0.0307-0.0307  params 0.0301-0.0301  memory 0.0301-0.0301  latency 0.0307-0.0309  C_eff 0.0304-0.0304  (2 evaluations)
+    pythia-1b        flops 0.0554-0.0554  params 0.0498-0.0498  memory 0.0498-0.0498  latency 0.0551-0.0571  C_eff 0.0525-0.0530  (4 evaluations)
+    pythia-410m      flops 0.0356-0.0356  params 0.0311-0.0311  memory 0.0311-0.0311  latency 0.0354-0.0375  C_eff 0.0333-0.0338  (4 evaluations)
+    tinyllama_v1.1   flops 0.0426-0.0426  params 0.0400-0.0400  memory 0.0400-0.0400  latency 0.0434-0.0436  C_eff 0.0415-0.0416  (2 evaluations)
+  extended pipeline (0.75 x block share of the expanded model; latency measured as zero):
+    gpt2-large       C_eff 0.0186-0.0187
+    llama-3.2-1b     C_eff 0.0352-0.0408
+    pythia-1.4b      C_eff 0.0258-0.0258
+    pythia-1b        C_eff 0.0356-0.0356
+    pythia-2.8b      C_eff 0.0207-0.0208
+    pythia-410m      C_eff 0.0226-0.0228
+  models with both (relative differences; negative = the extended value is lower):
+    gpt2-large       C_eff -27.6% to -27.1%;  share of the expanded vs the base model -2.5% (from the base share: -2.5%);  parameter share vs matrix-multiplication (FLOPs) share -2.6%
+    pythia-1b        C_eff -32.9% to -32.3%;  share of the expanded vs the base model -4.7% (from the base share: -4.7%);  parameter share vs matrix-multiplication (FLOPs) share -14.4%
+    pythia-410m      C_eff -33.1% to -32.1%;  share of the expanded vs the base model -3.0% (from the base share: -3.0%);  parameter share vs matrix-multiplication (FLOPs) share -15.3%
+
+4. DRIFT IDENTITY OF THE FULL-SCALE RUNS (drift at gamma = 0.1 on two batches vs gamma^2 D_rep(1))
+  crosscheck/full_scale_gpt2-large.json      gamma 0.1: measured 2.1351e-04  predicted 2.1450e-04  relative difference 0.47%
+  full_scale_Mistral-7B-v0.1.json            gamma 0.1: measured 1.3164e-04  predicted 1.2960e-04  relative difference 1.57%
+  full_scale_TinyLlama_v1.1.json             gamma 0.1: measured 3.9770e-04  predicted 4.0081e-04  relative difference 0.78%
+  full_scale_gpt2-large.json                 gamma 0.1: measured 5.3309e-05  predicted 5.4497e-05  relative difference 2.18%
+
+5. PRICE OF THE BLOCK, REFERENCE PIPELINE (gain > 0.5 C_eff + 0.01 gamma^2 is needed for J < 0)
+  Stage B, cross-check included  grid points 70; above the price 0; largest gain / price 0.13 (crosscheck/full_scale_gpt2-large.json, position 11, gamma 0.2)
+  E6 (accuracy form)             grid points 80; above the price 0; largest gain / price 0.63 (task_gate_pythia-1b.json, position 1, gamma 0.2)
+
+6. KL CACHE (GPT-2 Large): base distribution over the vocabulary at every position, float32
+  one batch: 50257 x 8192 x 4 bytes = 1.65 GB; 25 batches: 41.2 GB

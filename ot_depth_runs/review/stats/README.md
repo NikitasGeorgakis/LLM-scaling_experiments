@@ -1,7 +1,8 @@
-# review/stats — CPU-only checks before submission (2026-12-09; section 4 added 2026-12-10)
+# review/stats — CPU-only checks before submission (2026-12-09; section 4 added 2026-12-10, sections 5-7 on 2026-12-18)
 
 No GPU and no new model evaluation: every number below is recomputed from
-result files already in this repository.
+result files already in this repository. The paper calls the 56 re-run
+screens the full-grid screens.
 
 ## 1. Pool A in the Pythia selection batches (packcheck)
 
@@ -98,7 +99,9 @@ python3 price_sensitivity.py <dir with r1_extract r2_extract r345_extract r4b_ex
 python3 make_price_figure.py price_sensitivity.json price_sensitivity.pdf
 ```
 
-`price_sensitivity.pdf` goes to `paper/figs/`.
+`price_sensitivity.pdf` goes to `paper/figs/`. On 2026-12-18 the figure title
+was changed to the paper's name for these screens ("56 full-grid screens");
+the data and the plot are unchanged.
 
 **Result:** the number of the 56 re-run screens that retain a gate when λ_eff is
 multiplied by m.
@@ -144,6 +147,59 @@ paired contrasts between the four constructions of R5 at (F12,F13).
 contrasts alone. Output as run on 2026-12-09: `outputs/cross_pool_transfer.txt`
 and `outputs/r5_paired_contrasts.txt`.
 
+## 5. Grid points and the price of the block (`count_points.py`, 2026-12-18)
+
+Since KL and D_rep are non-negative, a gate can be retained only where
+-dL/L0 exceeds 0.5 C_eff + 0.01 gamma^2, the price of the block. The script
+counts the grid points (position, gamma > 0) at which the extended pipeline
+applied the rule, and those above that price:
+
+| Screens | Grid points | Above the price |
+|---|---|---|
+| First screens (E2-E5, E7, T; 751 cells) | 5,257 | 0 (largest gain/price 0.43) |
+| Full-grid screens R1-R4b (56) | 6,916 | 5 |
+| R5 | 40 | 0 |
+| R8 (10 screens) | 1,590 | 0 |
+| Total | 13,803 | 5 |
+
+The five are `copy_next` at position 34 of GPT-2 Large: pool A at
+gamma = 0.5, 0.75 and 1, pool D at 0.4 and 0.5. There 2 KL + D_rep is 23.5
+to 314 times the remaining margin. Output: `outputs/count_points.txt`.
+
+## 6. Sensitivity to the other constants of J (`constants_sensitivity.py`, 2026-12-18)
+
+The verdicts of the 56 full-grid screens, recomputed from the stored records
+with the constants of J changed; KL and D_rep as run. No verdict changes when
+lambda_KL, lambda_rep or lambda_gamma is set to zero or multiplied by up to
+10, one at a time; when eps_KL or eps_rep, as a bound, as a normaliser or
+both, is multiplied by 0.05 to 10; or when delta is set anywhere from 0 to 10
+times its value. The three weights jointly can be divided by 8. Below 0.1125
+times their values `copy_next` at position 34 is retained on pool A, and
+with all three at zero also on pool D. With all four penalty weights halved
+and the three bounds doubled no screen retains a gate; at a factor of 4 the
+same two do. Output: `constants_sensitivity.json` and
+`outputs/constants_sensitivity.txt`.
+
+## 7. The terms of J in the two pipelines (`terms_of_J.py`, 2026-12-18)
+
+Checks of the paper's account of how each pipeline computes the terms of J,
+from the stored records:
+- the definitions of L0, dL, D_rep and C_eff hold in the records of both
+  pipelines; dL equals the mean of the paired per-batch differences in all
+  8,230 extended grid points that store both, and the stored J and
+  feasibility flags of the reference pipeline follow eq. (3);
+- the four cost terms of the reference pipeline per model, and the C_eff of
+  the extended pipeline, which is 27-33 % lower where both exist: dividing by
+  the expanded model lowers the block share by 2-5 %, using the parameter
+  share for the FLOPs by 3 % (GPT-2 Large) and 14-15 % (Pythia), and the
+  latency counts as zero;
+- the drift identity of the four full-scale runs (0.5-2.2 %);
+- the price of the block in the reference pipeline: none of the 70 grid
+  points of Stage B (cross-check included) or of the 80 of E6 is above it
+  (largest gain/price 0.13 and 0.63).
+
+Output: `outputs/terms_of_J.txt`.
+
 ## Reproducing from this repository
 
 The scripts read run outputs only. The re-run outputs are stored as
@@ -163,9 +219,18 @@ archives; unpack them into one working directory (bash, from
     python3 review/stats/cross_pool_transfer.py .. "$W/r4b_extract" "$W/r345_extract"
     python3 review/stats/r5_paired_contrasts.py "$W/r345_extract/runs/r5_locked_gpt2"
     python3 review/r2/analyze_r2.py "$W/r2_extract" "$W/r2_analysis.json"
+    python3 -I review/stats/count_points.py .. "$W"
+    python3 -I review/stats/terms_of_J.py .. "$W"
+    python3 -I review/stats/constants_sensitivity.py "$W" "$W/constants_sensitivity.json"
+    python3 positive_control_extended.py      # torch must be importable
 
 Checked on 2026-12-10 on a fresh clone of `reruns-2026-11` with this
 directory added: `price_sensitivity.json`, `power_sim_e6a.json` and both
 files in `outputs/` are reproduced exactly, and `analyze_r2.py` returns the
 81 (run, position) rows of `../r2/r2_summary.csv` with the same L0, minimum
 of J and shortfall factor.
+
+Checked on 2026-12-18 on a fresh clone with sections 5-7 added: the outputs
+of `count_points.py`, `terms_of_J.py` and `constants_sensitivity.py`
+(stdout and JSON) and `../../positive_control_extended_output.txt` are
+reproduced exactly; `price_sensitivity.json` too.
