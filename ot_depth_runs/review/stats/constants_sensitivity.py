@@ -3,12 +3,15 @@
 in earlier versions) to the constants of J. Recomputed from the stored summary.json files; no model
 evaluation. Per position: gamma_hat = argmin J over feasible gamma (ties to the smallest gamma); the gate
 is retained iff J(gamma_hat) < 0 = J(0) and dL(gamma_hat) < -delta. A screen 'retains' if any of its
-positions does. KL and D_rep are as run (first batch).
+positions does. KL and D_rep are as run (first batch); C_eff is that of results/ceff.csv.
 
 Usage: python3 -I constants_sensitivity.py EXTRACTS OUT.json
   EXTRACTS  directory with r1_extract/, r2_extract/, r345_extract/, r4b_extract/ (see README.md)"""
 import json, glob, os, sys
 import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "results"))
+from ceff import with_ceff  # noqa: E402
 
 ROOT = sys.argv[1]
 BASE = dict(lam_L=1.0, lam_KL=0.1, lam_rep=0.05, lam_eff=0.05, lam_g=0.01,
@@ -24,7 +27,7 @@ assert len(dirs) == 56, len(dirs)
 
 screens = []
 for d in dirs:
-    s = json.load(open(d + "/summary.json"))
+    s = with_ceff(json.load(open(d + "/summary.json")))
     pos = {}
     for p, gs in s["records"].items():
         for g, r in gs.items():
@@ -73,7 +76,7 @@ mism = sum(1 for sc in screens for cells in sc["pos"].values() for r in cells if
 ncell = sum(len(cells) for sc in screens for cells in sc["pos"].values())
 print(f"cells: {ncell}; feasibility mismatches at base constants: {mism}")
 print("base:", count()[0], "/56")
-print("\n-- efficiency weight x m (reference: paper Section 4.2)")
+print("\n-- efficiency weight x m (reference: price_sensitivity.py)")
 for m in [0, 0.1, 0.25, 0.5, 1, 2]:
     n, names = count(x_lam_eff=m); print(f"  m={m:<5} {n:>2}/56")
 

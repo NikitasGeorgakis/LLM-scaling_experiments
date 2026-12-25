@@ -8,17 +8,6 @@ for a in ARMS:
     d1 = "runs/r8/fwe_sel_otdus" if a.startswith("otdus") else "runs/r8/fwe_sel_ours"
     h1, h2 = S(d1, a)["cand_sha256"], S("runs/r8/pile_H", a)["cand_sha256"]
     print(f"   {a:15s} {sum(h1[k] == h2[k] for k in h1)}/{len(h1)} identical")
-print("== C_eff per (arm, position): latency term ==")
-base = 0.75 * 60821504 / (1235814400 + 60821504)
-for pool, dirs in (("fwe_sel", None), ("pile_H", "runs/r8/pile_H")):
-    n = 0; tot = 0; mx = 0
-    for a in ARMS:
-        d = dirs or ("runs/r8/fwe_sel_otdus" if a.startswith("otdus") else "runs/r8/fwe_sel_ours")
-        s = S(d, a)
-        for i in s["positions"]:
-            c = s["records"][str(i)]["1.0"]["Ceff"]; lat = (c - base) / 0.25
-            tot += 1; n += lat > 1e-4; mx = max(mx, lat)
-    print(f"   {pool}: cells {tot}, latency term > 0.01%: {n}, max measured latency fraction {100*mx:.2f}%  (param-only Ceff {base:.5f})")
 print("== copy_next gamma=1 without position 14 ==")
 for pool, d in (("fwe_sel", "runs/r8/fwe_sel_ours"), ("pile_H", "runs/r8/pile_H")):
     s = S(d, "copy_next"); L0 = s["L0_sel"]

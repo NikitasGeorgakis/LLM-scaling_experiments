@@ -1,6 +1,7 @@
 # R2: top-3 positions on the full grid, refinement, and the latency term of C_eff
 
-Prepared 2026-11-16; not yet run. Nothing here changes the selection rule.
+Prepared 2026-11-16; run in November 2026 (results at the end). Nothing here
+changes the selection rule.
 
 ## Why
 
@@ -10,9 +11,8 @@ not for the refinement. R2 re-evaluates, for every screen run, the three
 positions where the original run came closest to a loss reduction, on the
 **full** grid (gamma up to 1), with refinement at the best of the three, and
 now keeps the refinement's per-batch differences. Separately, it measures the
-latency term of C_eff for four representative candidates, because the
-as-coded latency measurement has no warm-up and times gamma=0 against gamma=1
-once each (see "Latency" below).
+latency of one inserted block, the latency term of C_eff, for four
+representative candidates (see "Latency" below).
 
 ## What runs
 
@@ -72,22 +72,26 @@ Notes:
 
 ## Latency (`measure_latency.py`)
 
-Builds the candidate as `run_screen.py` does and, inside `od.inserted()`,
-times one forward pass over 5 selection batches: 5 untimed warm-up rounds,
-then 10 timed rounds alternating gamma=0 (A) and gamma=1 (B); medians.
-JSON fields: `param_frac`, `lat_frac` (B vs A, clipped at 0 as in the code),
-`C_eff_as_coded` (`od._efficiency_cost` called unchanged), `C_eff_corrected`
-= 0.75*param_frac + 0.25*lat_frac.
+Builds the candidate as `run_screen.py` does and times one forward pass over 5
+selection batches: 5 untimed warm-up rounds, then 10 timed rounds, each with
+the model **without** the inserted block and with the block at gamma=0 (A) and
+gamma=1 (B); medians. The JSON fields that enter `C_eff`:
 
-Note: `od._efficiency_cost` already returns 0.75*param_frac + 0.25*lat_frac
-(omega = 1/4 each, with param_frac standing in for FLOPs and memory), so the
-"corrected" value differs from the coded one only through the latency
-measurement. Also, `GatedBlock.forward` runs the candidate block at every
-gamma, so A and B have the same compute and `lat_frac` is expected to be ~0.
-The script therefore also times the model **without** the inserted block in
-each round and reports `lat_frac_vs_base` and
-`C_eff_vs_base` = 0.75*param_frac + 0.25*lat_frac_vs_base, which measure
-the latency the extra block actually adds.
+- `param_frac`: parameters of the block over those of the expanded model; it
+  stands for FLOPs, memory and parameters (omega = 1/4 each);
+- `lat_frac_vs_base`: the latency that the block adds to the model without it;
+- `C_eff_vs_base` = 0.75*param_frac + 0.25*lat_frac_vs_base.
+
+| Model | Block timed | Latency of one block | C_eff |
+|---|---|---|---|
+| GPT-2 Large | copy_next at 34; barycenter at 11 | 2.68 %; 2.68 % | 0.0253 |
+| Pythia-410m | barycenter at 5 | 3.77 % | 0.0320 |
+| Pythia-1.4b | barycenter at 2 | 3.91 % | 0.0356 |
+
+`GatedBlock.forward` runs the block at every gamma, so A and B have the same
+compute; `lat_frac` (B against A), `C_eff_as_coded` and `C_eff_corrected`
+therefore leave out the latency of the block. `../latency_extra/` times the
+other three models, and `../../results/ceff.csv` holds the values of all six.
 
 ## Before submitting (on Kuma)
 
@@ -116,9 +120,9 @@ for R1 against the 296 s it took. The latency measurements are budgeted at
 `refine_diffs.npy`), `runs/r2_latency/*.json`, the job logs and
 `env_home_versions.txt`. Unpack with `tar xzf r2_results.tgz -C <dir>`.
 
-`analyze_r2.py <dir> <out.json>` recomputes, for every run and screened
-position, the terms of J, the minimum of J over gamma > 0, the loss-only
-optima with bootstrap intervals and the shortfall factor, and prints a
-summary table. `r2_summary.csv` is the per-(run, position) summary made from
-that analysis on 2026-11-17 (81 rows). `../stats/README.md` shows how to
-rerun it from this repository.
+`analyze_r2.py <dir> <out.json> [<summary.csv>]` recomputes, for every run and
+screened position, the terms of J (C_eff from `../../results/ceff.csv`), the
+minimum of J over gamma > 0, the loss-only optima with bootstrap intervals and
+the shortfall factor, and prints a summary table; with a third argument it
+writes `r2_summary.csv`, one row per run and position (81 rows).
+`../stats/README.md` shows how to rerun it from this repository.

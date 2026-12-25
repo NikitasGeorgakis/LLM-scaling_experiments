@@ -7,9 +7,12 @@ usage (from ot_depth_runs/):  python3 -I review/r9/analysis/perm_losses.py .
 Names of the blocks: prod (as run), perm1/perm2 (units of block i+1
 renumbered), init_x1 (started from the units of block i), init_hard (started
 from the exact barycenter), hard (exact barycenter, hard_ot), naive.
+J is that of the stored records with the C_eff of results/ceff.csv.
 """
 import json, sys, os
-import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "results"))
+from ceff import of  # noqa: E402
 
 root = sys.argv[1]
 ORDER = [("gpt2-large", "11"), ("gpt2-large", "16"), ("pythia-1.4b", "2"),
@@ -17,15 +20,23 @@ ORDER = [("gpt2-large", "11"), ("gpt2-large", "16"), ("pythia-1.4b", "2"),
 S = {m: json.load(open(os.path.join(root, "runs/r9/perm", m, "summary.json")))
      for m in sorted({m for m, _ in ORDER})}
 VAR = ("prod", "perm1", "perm2", "init_x1", "init_hard", "hard", "naive")
-KL_BOUND, REP_BOUND = None, None
+CEFF = {m: of(S[m]["model"]) for m in S}
+EFF = {m: 0.05 * CEFF[m] / 0.10 for m in S}
+
+
+def J_of(m, i, v, g):
+    J = dict(S[m]["positions"][i]["J"][v][g], eff=EFF[m])
+    J["J"] = J["loss"] + J["KL"] + J["rep"] + J["eff"] + J["gamma2"]
+    return J
+
 
 for m, i in ORDER:
     s = S[m]; P = s["positions"][i]; L0 = s["L0"]
-    print(f"\n================ {m} position {i}   L0 = {L0:.4f}   C_eff = {P['Ceff']:.5f}")
+    print(f"\n================ {m} position {i}   L0 = {L0:.4f}   C_eff = {CEFF[m]:.5f}")
     for g in ("0.1", "0.2", "0.5", "1.0"):
         print(f"  gamma = {g}")
         for v in VAR:
-            r = P["records"][v][g]; J = P["J"][v][g]
+            r = P["records"][v][g]; J = J_of(m, i, v, g)
             line = (f"    {v:10s} dL {r['dL_raw']:+.3e} ({100*r['dL_raw']/L0:+.3f}% L0)  KL {r['KL']:.3e}  rep {r['rep']:.3e}"
                     f"  J {J['J']:+.4f} [loss {J['loss']:+.4f} KL {J['KL']:+.4f} rep {J['rep']:+.4f} eff {J['eff']:+.4f}]")
             if v != "prod":
@@ -36,8 +47,8 @@ for m, i in ORDER:
 print("\n\n=== min J over all variants and gates, per cell")
 for m, i in ORDER:
     P = S[m]["positions"][i]
-    best = min(((P["J"][v][g]["J"], v, g) for v in VAR for g in P["J"][v]), key=lambda x: x[0])
-    print(f"  {m}@{i}: min J = {best[0]:+.4f} at {best[1]}, gamma {best[2]};  eff term alone = {P['J']['prod']['0.1']['eff']:+.4f}")
+    best = min(((J_of(m, i, v, g)["J"], v, g) for v in VAR for g in P["J"][v]), key=lambda x: x[0])
+    print(f"  {m}@{i}: min J = {best[0]:+.4f} at {best[1]}, gamma {best[2]};  eff term alone = {EFF[m]:+.4f}")
 
 print("\n=== spread of dL across the three labellings (prod, perm1, perm2)")
 for m, i in ORDER:

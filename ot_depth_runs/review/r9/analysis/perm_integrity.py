@@ -6,7 +6,8 @@ usage (from ot_depth_runs/):  python3 -I review/r9/analysis/perm_integrity.py .
 1. review/r9/INPUTS.sha256, written on the cluster by r9_inputs.sh before the
    jobs and verified by every job, lists the 30 inputs of
    review/r9/EXPECTED.sha256 with the same hashes, and the R9 plan and code
-   with the hashes of the committed files.
+   with the hashes of the files at tag v2.2, the code of the runs (read with
+   git, so the repository must be a clone with its tags).
 2. For each model under runs/r9/perm/: arguments, software versions and
    timestamps; the rebuilt production block reproduces the stored screen
    batch by batch at every common gate; its instrumented twin is identical;
@@ -18,6 +19,7 @@ Exit status 0 if every check holds.
 import hashlib
 import json
 import os
+import subprocess
 import sys
 
 import numpy as np
@@ -32,6 +34,11 @@ def sha(p):
         for c in iter(lambda: f.read(1 << 20), b""):
             h.update(c)
     return h.hexdigest()
+
+
+def sha_at_tag(p, tag="v2.2"):
+    r = subprocess.run(["git", "-C", root, "show", f"{tag}:ot_depth_runs/{p}"], capture_output=True)
+    return hashlib.sha256(r.stdout).hexdigest() if r.returncode == 0 else None
 
 
 def check(desc, cond):
@@ -66,7 +73,7 @@ for p in others:
         else:
             print(f"  outside the repository directory, recorded only: {p} {inp[p][:16]}")
     else:
-        check(f"{p} as committed", os.path.exists(q) and sha(q) == inp[p])
+        check(f"{p} as at tag v2.2", sha_at_tag(p) == inp[p])
 
 for m in sorted(os.listdir(os.path.join(root, "runs/r9/perm"))):
     d = os.path.join(root, "runs/r9/perm", m)

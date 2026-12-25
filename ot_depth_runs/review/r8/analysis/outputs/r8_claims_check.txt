@@ -1,5 +1,5 @@
-fwe_sel: cells gamma>0: 840; cells with gamma>=0.1: 360, of which dL<0: 0; (arm,pos) with latency term >0.1%: 0/75, max 0.04%
-pile_H: cells gamma>0: 750; cells with gamma>=0.1: 300, of which dL<0: 18; (arm,pos) with latency term >0.1%: 1/75, max 2.26%
+fwe_sel: cells gamma>0: 840; cells with gamma>=0.1: 360, of which dL<0: 0
+pile_H: cells gamma>0: 750; cells with gamma>=0.1: 300, of which dL<0: 18
 TinyLlama best small-gamma: -0.038930249731363 %; Mistral: -0.003969440187864245 %
 Kaplan parity Llama: alpha_N/L = 0.475 % ; ratio to 0.0075% = 63.333333333333336 ; to 0.011% = 43.18181818181818
 OOS L0 2.383135363459587 pool sha d1804e49f57c3cae692c22f1dd5aa6aeb95def4a8e5a5ede528bfb0bc1b4e525

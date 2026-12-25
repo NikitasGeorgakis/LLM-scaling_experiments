@@ -74,7 +74,7 @@ c16 = C["gpt2-large@16"]
 claim("position 16: 1.35% vs 0.65%", "by $1.35\\%$ of $L_0$, the block as run by\n$0.65\\%$", round(c16["dLpct"]["perm2"]["1.0"], 2) == 1.35 and round(c16["dLpct"]["prod"]["1.0"], 2) == 0.65)
 
 claim("168 evaluations, all J>0", "all 168\nevaluations", F["n_J"] == 168 and F["n_J_positive"] == 168)
-claim("min J +0.0092", "minimum of\n$+0.0092$", round(F["min_J"][0], 4) == 0.0092)
+claim("min J +0.0126", "minimum of\n$+0.0126$", round(F["min_J"][0], 4) == 0.0126)
 mind = min(min(C[k]["J"][v][g] for v in C[k]["J"] for g in C[k]["J"][v]) - C[k]["eff_term"] for k in K)
 claim("never more than 1e-4 below the efficiency term", "nowhere more than $10^{-4}$ below the efficiency term alone", -1e-4 < mind < 0)
 mf = F["max_feasible_reduction_pct"]
@@ -82,8 +82,8 @@ claim("largest feasible 0.41% (Pythia-1.4b, renumbered, 0.2)", "is $0.41\\%$ of 
       round(mf[0], 2) == 0.41 and mf[1:] == ["pythia-1.4b@2", "perm1", "0.2"])
 claim("as run 0.37% there", "(as run:\n$0.37\\%$)", round(-C["pythia-1.4b@2"]["dLpct"]["prod"]["0.2"], 2) == 0.37)
 ms = F["min_shortfall"]
-claim("smallest shortfall 6.1x (same run, 0.1)", "smallest shortfall is $6.1\\times$, for the same run at\n$\\gamma=0.1$", round(ms[0], 1) == 6.1 and ms[1:] == ["pythia-1.4b@2", "perm1", "0.1"])
-claim("as run 6.7x", "(as run: $6.7\\times$)", round(C["pythia-1.4b@2"]["shortfall"]["prod"]["0.1"], 1) == 6.7)
+claim("smallest shortfall 7.8x (same run, 0.1)", "smallest shortfall is $7.8\\times$, for the same run at\n$\\gamma=0.1$", round(ms[0], 1) == 7.8 and ms[1:] == ["pythia-1.4b@2", "perm1", "0.1"])
+claim("as run 8.6x", "(as run: $8.6\\times$)", round(C["pythia-1.4b@2"]["shortfall"]["prod"]["0.1"], 1) == 8.6)
 claim("Llama cells: every block, every gate positive", "every\nblock has a positive mean loss change at every one of the four gates",
       all(C[k]["dL"][v][g] > 0 for k in K[4:] for v in C[k]["dL"] for g in C[k]["dL"][v]))
 
@@ -92,7 +92,7 @@ worse = [k for k in K if hv[k]["ci"][0] > 0]; better = [k for k in K if hv[k]["c
 wv = [1e3 * hv[k]["mean"] for k in worse]
 claim("exact worse in four cells by 0.3-5.2e-3", "worse in four of\nthe six cells (by $0.3$--$5.2\\times10^{-3}$ nats", len(worse) == 4 and (round(min(wv), 1), round(max(wv), 1)) == (0.3, 5.2))
 claim("exact better in one (Pythia-410m, 0.5e-3)", "better in one (Pythia-410m, by $0.5\\times10^{-3}$ nats)", better == ["pythia-410m@5"] and round(-1e3 * hv["pythia-410m@5"]["mean"], 1) == 0.5)
-claim("main text: exact worse in four cells", "the exact one is worse than the entropic\nin four cells", len(worse) == 4)
+claim("main text: exact worse in four cells", "at $\\gamma=0.1$ the exact one is worse than the\nentropic one in four of the six cells", len(worse) == 4)
 h1 = {k: C[k]["vs_prod"]["hard"]["1.0"] for k in K}
 claim("gamma=1: exact less harmful in 4 GPT-2/Pythia cells, more in Llama", "less harmful in the four\nGPT-2 Large and Pythia cells and more harmful in the two Llama-3.2-1B cells",
       all(h1[k]["ci"][1] < 0 for k in K[:4]) and all(h1[k]["ci"][0] > 0 for k in K[4:]))
@@ -110,14 +110,12 @@ claim("naive worse in five cells, better in one (GPT-2@16)", "average is worse i
 n16 = [round(-1e3 * C["gpt2-large@16"]["vs_prod"]["naive"][g]["mean"], 1) for g in ("0.1", "0.2", "0.5")]
 claim("position 16: naive better by 0.8, 1.4, 2.2e-3", "(by $0.8\\times10^{-3}$ nats; $1.4$ and $2.2\\times10^{-3}$ at $\\gamma=0.2$\nand $0.5$)", n16 == [0.8, 1.4, 2.2])
 claim("main text: loses by 0.8-2.2e-3 five positions later", "and loses by $0.8$--$2.2\\times10^{-3}$\nfive positions later", n16[0] == 0.8 and n16[2] == 2.2 and all(C["gpt2-large@16"]["vs_prod"]["naive"][g]["ci"][1] < 0 for g in ("0.1", "0.2", "0.5")))
-n11 = [round(1e3 * C["gpt2-large@11"]["vs_prod"]["naive"][g]["mean"], 1) for g in ("0.1", "0.2", "0.5")]
-claim("main text: beats by 0.6-1.2e-3 at position 11", "beats the unaligned average by $0.6$--$1.2\\times10^{-3}$", n11[0] == 0.6 and n11[2] == 1.2)
 
 rm = [100 * C[k]["rematched"] for k in K]
 claim("at least 99.95% re-assigned", "at least $99.95\\%$ of the units", round(min(rm), 2) >= 99.95)
 red = [100 * (1 - C[k]["D2opt_over_D2idx"]) for k in K]
 claim("distance lowered by 8-16%", "by only $8$--$16\\%$ relative to pairing by index", (r0(min(red)), r0(max(red))) == (8, 16))
-claim("main text: 6-16% (with the reference diagnostic 6-11%)", "by only $6$--$16\\%$ relative to pairing by index", r0(max(red)) == 16 and r0(min(red)) >= 6)
+claim("main text: distance lowered by 8-16%", "by only $8$--$16\\%$ relative to pairing them by index", (r0(min(red)), r0(max(red))) == (8, 16))
 ds = [100 * C[k]["D2opt_over_sum_sq"] for k in K]
 claim("D2 is 82-92% of the sum of squared norms", "$D^2$ is $82$--$92\\%$ of the sum", (r0(min(ds)), r0(max(ds))) == (82, 92))
 di = [100 * C[k]["D2idx_over_sum_sq"] for k in K]
@@ -134,12 +132,6 @@ claim("row marginals: 0.4-1.5 in Pythia, < 0.02 elsewhere", "deviation of a row 
 claim("reproduction exact, hash identical", "(largest absolute difference $0$)", all(C[k]["repro_max_abs"] == 0 for k in K) and all(C[k]["state_identical"] for k in K[4:]) and all(C[k]["twin"] for k in K))
 L0s = [round(C[k]["L0"], 3) for k in ("gpt2-large@11", "pythia-1.4b@2", "pythia-410m@5", "llama-3.2-1b@12")]
 claim("L0 values in the caption", "$L_0=3.034$, $2.064$, $2.267$ and $2.378$", L0s == [3.034, 2.064, 2.267, 2.378])
-# the paper states R9's GPU time for items 1 and 3 together; item 1 is about 1.0 of the 1.2
-# (verify_paper_r9_34.py checks the sum)
-claim("compute: item 1 is about 1.0 of the 1.2 GPU-h stated for R9",
-      "of Appendices~\\ref{sec:order} and~\\ref{sec:allbatch}: 1.2 GPU-hours",
-      0.9 <= F["wallclock_total_h"] <= 1.1)
-
 # Appendix D.7: R5 contrasts (the same batches as R9 position 11)
 g11 = C["gpt2-large@11"]["vs_prod"]["hard"]
 claim("D.7: exact worse by 1.1 and 1.6e-3 at 0.1, 0.2; better by 18.0e-3 at 1; n.s. at 0.5",

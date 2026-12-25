@@ -57,7 +57,7 @@ ax.annotate("best barycenter\n(Pythia-1.4b, pool A)", (xb, yb), xytext=(0.0115, 
 # out-of-sample confirmation R1b (gamma fixed in advance)
 x1b = d["r1b_m_star"]
 ax.plot([x1b], [0.0], marker="*", ms=8, color=INK, zorder=5, clip_on=False)
-ax.text(x1b * 0.93, 0.5, "R1b, out of sample", fontsize=6.3, color=INK, ha="right", va="center")
+ax.text(x1b * 0.93, 0.5, "out of sample (pool C)", fontsize=6.3, color=INK, ha="right", va="center")
 
 # limit m -> 0
 ax.text(0.0105, 14.8, f"{n0} of 56 with no\nefficiency term", fontsize=6.3, color=INK,

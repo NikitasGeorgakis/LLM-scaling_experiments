@@ -2,9 +2,8 @@ import json, sys, os
 import numpy as np
 R = sys.argv[1]
 ARMS = ["otdus_released", "otdus_aligned", "barycenter", "naive", "copy_next"]
-base = 0.75 * 60821504 / (1235814400 + 60821504)
 for pool in ("fwe_sel", "pile_H"):
-    neg_hi = 0; tot_hi = 0; lat_gt = 0; lat_cells = 0; lat_max = 0; allcells = 0
+    neg_hi = 0; tot_hi = 0; allcells = 0
     for a in ARMS:
         d = "runs/r8/pile_H" if pool == "pile_H" else ("runs/r8/fwe_sel_otdus" if a.startswith("otdus") else "runs/r8/fwe_sel_ours")
         S = json.load(open(os.path.join(R, d, a, "summary.json")))
@@ -18,9 +17,7 @@ for pool in ("fwe_sel", "pile_H"):
                 if r["gamma"] > 0: allcells += 1
                 if r["gamma"] >= 0.1:
                     tot_hi += 1; neg_hi += r["dL_raw"] < 0
-            lat = (S["records"][str(i)]["1.0"]["Ceff"] - base) / 0.25
-            lat_cells += 1; lat_gt += lat > 1e-3; lat_max = max(lat_max, lat)
-    print(f"{pool}: cells gamma>0: {allcells}; cells with gamma>=0.1: {tot_hi}, of which dL<0: {neg_hi}; (arm,pos) with latency term >0.1%: {lat_gt}/{lat_cells}, max {100*lat_max:.2f}%")
+    print(f"{pool}: cells gamma>0: {allcells}; cells with gamma>=0.1: {tot_hi}, of which dL<0: {neg_hi}")
 # position of the worst gamma=1 harm per arm; TinyLlama/Mistral numbers
 print("TinyLlama best small-gamma:", -7.634973526000977e-4 / 1.9611930513381959 * 100, "%; Mistral:", -6.35671615600586e-05 / 1.6014137649536133 * 100, "%")
 print("Kaplan parity Llama: alpha_N/L =", 100 * 0.076 / 16, "% ; ratio to 0.0075% =", 0.475 / 0.0075, "; to 0.011% =", 0.475 / 0.011)

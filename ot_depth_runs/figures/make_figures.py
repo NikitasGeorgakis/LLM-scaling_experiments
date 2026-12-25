@@ -28,7 +28,7 @@ Conventions:
     (the dL <= 0 feasibility term), so their saved `feasible` flag is exactly
     this constraint check.
   * J = dL/|L0| + 0.1 KL/0.05 + 0.05 rep/0.05 + 0.05 C_eff/0.1 + 0.01 gamma^2,
-    from the per-gamma records in summary.json.
+    from the per-gamma records in summary.json and the C_eff of results/ceff.csv.
 """
 import argparse
 import csv
@@ -48,6 +48,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from scipy.stats import kendalltau, spearmanr  # noqa: E402
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results"))
+from ceff import CEFF, with_ceff  # noqa: E402
+
 N_BOOT = 10_000
 SEED = 0
 FULL_W = 6.5  # in
@@ -59,8 +62,7 @@ LAM_EFF, EPS_EFF = 0.05, 0.1
 LAM_G = 0.01
 # feasibility bounds of otdepth.eval_candidate (EPS_KL, EPS_REP, EPS_EFF)
 MAX_KL, MAX_REP, MAX_EFF = 0.05, 0.05, 0.10
-# C_eff of GPT-2 L copy_next@34 (R1 records); r1b_final/final.json has none
-R1B_CEFF = 0.018594
+R1B_CEFF = CEFF["gpt2-large"]
 
 POOL_COLOR = {"A": "#2a78d6", "D": "#eb6834", "E": "#1baf7a", "H": "#6250d6",
               "C": "#4d4d4d", "OWT": "#7a7a7a", "Wiki": "#a8a8a8"}
@@ -119,7 +121,7 @@ class Run:
         self.phase = phase
         self.path = path
         self.name = os.path.basename(path.rstrip("/\\"))
-        self.s = json.load(open(os.path.join(path, "summary.json")))
+        self.s = with_ceff(json.load(open(os.path.join(path, "summary.json"))))
         z = np.load(os.path.join(path, "screen.npz"), allow_pickle=True)
         self.diffs = z["diffs"]
         self.gammas = z["gammas"].astype(float)
@@ -262,7 +264,7 @@ def r5_J_check(tmp):
 def write_csv(path, rows, header):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(header)
         for r in rows:
             w.writerow([f"{v:.8g}" if isinstance(v, (float, np.floating)) else v for v in r])
@@ -310,7 +312,7 @@ def fig_gamma_profiles(runs, a, rep):
          [("A", R("R2", "r2_e5_poolA"), None),
           # R2 did not re-screen position 11 on D (its top 3 were 17, 16, 18);
           # the only D data at 11 are the original E5 screen (gamma <= 0.1).
-          ("D", R("orig", "e5_poolD"), "D (E5, γ ≤ 0.1)"),
+          ("D", R("orig", "e5_poolD"), "D (γ ≤ 0.1)"),
           ("E", R("R2", "r2_e5_poolE"), None),
           ("H", R("R4b", "r4b_gpt2_bary_H"), None)]),
         ("(c) Pythia-1.4b, barycenter @ 2", 2,
@@ -421,7 +423,7 @@ def fig_J_decomposition(runs, a, rep):
     ax.set_xlim(8e-5, 1.25)
     ax.set_xlabel("gate γ")
     ax.set_ylabel("contribution to J")
-    panel_title(ax, "GPT-2 L, copy_next @ 34, pool A (R1)")
+    panel_title(ax, "GPT-2 L, copy_next @ 34, pool A")
     h, l = ax.get_legend_handles_labels()
     if (~F).any():
         h.append(Line2D([], [], ls="none", marker="o", mfc="white", mec="black", label=VIOLATES))
@@ -475,8 +477,7 @@ def construction_group(r):
 
 
 def r1b_point(tmp):
-    """R1b: copy_next@34, gamma = 0.1 fixed in advance, evaluated once on C_final.
-    final.json has no C_eff; the R1 value for this block (R1B_CEFF) is used."""
+    """R1b: copy_next@34, gamma = 0.1 fixed in advance, evaluated once on C_final."""
     f = json.load(open(os.path.join(tmp, "r4b/runs/r1b_final/final.json")))
     (res,) = f["results"]
     g, L0 = res["gamma"], f["L0"]
@@ -517,7 +518,7 @@ def fig_shortfall(runs, a, rep, r1b):
             c = POOL_COLOR["C"]
             ax.plot(xi, r1b["ratio"], ls="none", marker="*", ms=7.5, color=c, mec=c)
             rows.append(["R1b:r1b_final", "R1b", *key, None, r1b["ratio"], r1b["pos"], r1b["gamma"],
-                         r1b["dL"], r1b["be"], f"final.json (C_eff = {R1B_CEFF} from R1)", r1b["L0"]])
+                         r1b["dL"], r1b["be"], f"final.json (C_eff = {R1B_CEFF:.4f})", r1b["L0"]])
             summary.append((key, r1b["ratio"], "R1b:r1b_final", 1, 1))
             continue
         rs = sorted(groups[key], key=lambda r: (r.step or 0, r.phase, r.name))
@@ -584,7 +585,7 @@ def fig_shortfall(runs, a, rep, r1b):
     label(gx[0], gx[-1], -0.315, "GPT-2 L", rule=True)
     pools_used = [p for p in POOL_ORDER if p != "C" and any(k[2] == p for k in keys)]
     h = [Line2D([], [], ls="none", marker=POOL_MARKER[p], color=POOL_COLOR[p], label=p) for p in pools_used]
-    h += [Line2D([], [], ls="none", marker="*", ms=7, color=POOL_COLOR["C"], label="C (R1b, γ fixed in advance)"),
+    h += [Line2D([], [], ls="none", marker="*", ms=7, color=POOL_COLOR["C"], label="C (γ fixed in advance)"),
           Line2D([], [], ls="none", marker="o", color=MUTED, ms=4.2, label="final checkpoint"),
           Line2D([], [], ls="none", marker="o", color=MUTED, ms=2.8, alpha=0.55, label="intermediate checkpoint")]
     ax.legend(handles=h, loc="lower left", ncol=5, bbox_to_anchor=(0, 1.0),
@@ -602,7 +603,7 @@ def fig_shortfall(runs, a, rep, r1b):
     rep.append("- copy_next is split into `@34` (R1 A/D/E; R4b H restricted to position 34, where its "
                "minimum lies) and the R2 run's positions. Not counted in the run totals: the R1b point "
                f"(pool C_final, {r1b['n_batches']} batches, γ = {r1b['gamma']:g} fixed in advance, "
-               f"ΔL = {r1b['dL']:+.6f}, L0 = {r1b['L0']:.6f}, C_eff = {R1B_CEFF} taken from R1): "
+               f"ΔL = {r1b['dL']:+.6f}, L0 = {r1b['L0']:.6f}, C_eff = {R1B_CEFF:.4f}): "
                f"break-even ΔL = {r1b['be']:+.6f}, ratio = {r1b['ratio']:.3f}×.")
     allv = [float(x[6]) for x in rows if x[6] != "" and x[1] != "R1b"]
     rep.append(f"- Overall minimum ratio: {min(allv):.3f}×; runs below 1× (would clear J): "
@@ -702,13 +703,14 @@ def best_feasible(run):
 
 
 def fig_trajectory(runs, a, rep):
-    sets = [("A", "R3", "r3_prereg410m_step"), ("H", "R4", "r4_prereg410m_step")]
+    # legend: what the run was (pool A as planned, pool H exploratory), not its name in the repository
+    sets = [("A", "R3", "r3_prereg410m_step", "as planned"), ("H", "R4", "r4_prereg410m_step", "exploratory")]
     fig, axes = plt.subplots(1, 2, figsize=(FULL_W, 2.4))
     rows = []
     rep.append("## Fig. 5 `trajectory` (Pythia-410m checkpoints)\n")
     txt = []
     h0, h1 = [], []
-    for pool, ph, prefix in sets:
+    for pool, ph, prefix, what in sets:
         rs = sorted([r for (p, n), r in runs.items() if p == ph and n.startswith(prefix)],
                     key=lambda r: r.step)
         steps = np.array([r.step for r in rs], dtype=float)
@@ -717,13 +719,13 @@ def fig_trajectory(runs, a, rep):
         gm = np.array([x[1] for x in G]); glo = np.array([x[2] for x in G]); ghi = np.array([x[3] for x in G])
         # Exact one-sided p for H1: tau > 0, from the permutation distribution of tau (nine checkpoints,
         # no ties). The former conversion of the two-sided p (1 - p/2 for tau < 0) left out the
-        # probability of the observed value (ERRATA.md, 2026-12-15).
+        # probability of the observed value.
         tau, p1 = kendalltau(steps, gm, alternative="greater", method="exact")
-        lab = f"{pool} ({ph})"
+        lab = f"{pool}, {what}"
         h0.append(plot_series(axes[0], steps, gm, glo, ghi, np.ones(len(rs), bool), pool, lab))
         bm = np.array([x[2] for x in B]); blo = np.array([x[3] for x in B]); bhi = np.array([x[4] for x in B])
         h1.append(plot_series(axes[1], steps, bm, blo, bhi, np.ones(len(rs), bool), pool, lab))
-        txt.append(f"{pool} ({ph}): τ = {tau:+.3f}, p = {p1:.3f}")
+        txt.append(f"{lab}: τ = {tau:+.3f}, p = {p1:.3f}")
         rep.append(f"- {pool} ({ph}), n = {len(rs)}: Kendall τ(step, ĝ) = {tau:+.4f}, one-sided p (H1: τ>0) = {p1:.4f}.")
         rep.append("  | step | top pos (γ=1) | ĝ [95 % CI] | ΔL@γ=1 | best feasible ΔL/L0 % [CI] (pos, γ) |")
         rep.append("  |---|---|---|---|---|")

@@ -1,7 +1,11 @@
 """Independent recomputation of the R8 numbers from the raw per-batch arrays
-and per-cell records (does not import the package's analysis code)."""
+and per-cell records (does not import the package's analysis code).
+C_eff: ../../../results/ceff.csv."""
 import json, sys, os, math
 import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "results"))
+from ceff import CEFF  # noqa: E402
+C_EFF = CEFF["Llama-3.2-1B"]
 R = sys.argv[1]
 ARMS = ["otdus_released", "otdus_aligned", "barycenter", "naive", "copy_next"]
 CFG = dict(lam_L=1.0, lam_KL=0.1, lam_rep=0.05, lam_eff=0.05, lam_g=0.01, eKL=0.05, erep=0.05, eeff=0.10, delta=1e-3, eL=1e-8)
@@ -13,7 +17,7 @@ def boot(d, n=10000, seed=0):
 
 def J(r, L0):
     return (CFG["lam_L"]*r["dL_raw"]/(abs(L0)+CFG["eL"]) + CFG["lam_KL"]*r["KL"]/CFG["eKL"]
-            + CFG["lam_rep"]*r["rep"]/CFG["erep"] + CFG["lam_eff"]*r["Ceff"]/CFG["eeff"] + CFG["lam_g"]*r["gamma"]**2)
+            + CFG["lam_rep"]*r["rep"]/CFG["erep"] + CFG["lam_eff"]*C_EFF/CFG["eeff"] + CFG["lam_g"]*r["gamma"]**2)
 
 def load(dirs):
     out = {}
@@ -44,31 +48,30 @@ for pk, runs in pools.items():
                 r = S["records"][str(i)][f"{g}"]
                 if g > 0:
                     mx = max(mx, abs(r["dL_raw"] - D[pi, gi].mean()))
-                    cells.append(dict(i=i, g=g, dL=r["dL_raw"], KL=r["KL"], rep=r["rep"], Ceff=r["Ceff"], J=J(r, L0),
+                    cells.append(dict(i=i, g=g, dL=r["dL_raw"], KL=r["KL"], rep=r["rep"], J=J(r, L0),
                                       feas=r["feasible"], d=D[pi, gi], src="screen"))
         for k, rf in (S.get("refine") or {}).items():
             for gi, g in enumerate(rf["rgrid"]):
                 if g in grid or g == 0: continue
                 r = rf["records"][f"{g}"]
-                cells.append(dict(i=int(k), g=g, dL=r["dL_raw"], KL=r["KL"], rep=r["rep"], Ceff=r["Ceff"], J=J(r, L0),
+                cells.append(dict(i=int(k), g=g, dL=r["dL_raw"], KL=r["KL"], rep=r["rep"], J=J(r, L0),
                                   feas=r["feasible"], d=S["rnpz"][f"diffs_i{k}"][gi], src="refine"))
-        cons = [c for c in cells if c["KL"] <= .05 and c["rep"] <= .05 and c["Ceff"] <= .10]
+        cons = [c for c in cells if c["KL"] <= .05 and c["rep"] <= .05 and C_EFF <= .10]
         neg = [c for c in cells if c["dL"] < 0]
         sig = [c for c in neg if boot(c["d"], 2000, 1)[1] < 0]
-        ceffs = sorted(set(round(c["Ceff"], 6) for c in cells))
         jmin = min(cons, key=lambda c: c["J"])
         jneg = [c for c in cells if c["feas"] and c["J"] < 0]
         allmin = min(cells, key=lambda c: c["dL"])
         best = min(cons, key=lambda c: (c["dL"], c["g"], c["i"]))
         ci = boot(best["d"])
         # shortfall: min over constrained cells with dL<0 of breakeven/dL
-        def be(c): return -(J(dict(dL_raw=0.0, KL=c["KL"], rep=c["rep"], Ceff=c["Ceff"], gamma=c["g"]), L0)) * (abs(L0)+CFG["eL"])
+        def be(c): return -(J(dict(dL_raw=0.0, KL=c["KL"], rep=c["rep"], gamma=c["g"]), L0)) * (abs(L0)+CFG["eL"])
         sf = min((be(c)/c["dL"] for c in cons if c["dL"] < 0), default=float("nan"))
         g1 = [c for c in cells if c["g"] == 1.0 and c["src"] == "screen"]
         top = [c for c in g1 if c["i"] >= 7]
         se_small = np.median([c["d"].std(ddof=1)/5 for c in cells if c["g"] in (0.01, 0.03)])
         print(f"{a:15s} L0={L0:.6f} cells={len(cells)} (refine {sum(c['src']=='refine' for c in cells)}) |rec-npz|max={mx:.1e}")
-        print(f"   Ceff range {min(ceffs):.5f}..{max(ceffs):.5f} -> cost term {0.05*min(ceffs)/0.1:.5f}..{0.05*max(ceffs)/0.1:.5f}")
+        print(f"   C_eff {C_EFF:.5f} -> cost term {0.05*C_EFF/0.1:.5f}")
         print(f"   feasible cells with J<0: {len(jneg)}; min J (constrained) {jmin['J']:+.5f} at (i={jmin['i']}, g={jmin['g']}); cells with dL<-delta: {sum(c['dL'] < -CFG['delta'] for c in cells)}")
         print(f"   cells dL<0: {len(neg)}/{len(cells)}; of which CI<0 (2k boot): {len(sig)}; most negative dL over ALL cells: {allmin['dL']:+.3e} at (i={allmin['i']}, g={allmin['g']}) KL={allmin['KL']:.1e}")
         print(f"   best constrained: (i={best['i']}, g={best['g']}, {best['src']}) dL={best['dL']:+.4e} ({100*best['dL']/L0:+.4f}%) CI10k=[{ci[0]:+.3e},{ci[1]:+.3e}] shortfall={sf:.0f}x")
@@ -107,5 +110,5 @@ for A, B in [("barycenter", "otdus_released"), ("copy_next", "otdus_released"), 
     d = Z[f"{A}__lossonly"] - Z[f"{B}__lossonly"]; ci = boot(d, 10000, 5)
     print(f"   {A} - {B}: {d.mean():+.3e} CI=[{ci[0]:+.3e},{ci[1]:+.3e}]")
 print("\n== yardstick ==")
-print("   cost term 0.05*Ceff/0.1 with Ceff = 0.75*60821504/(1235814400+60821504) =", 0.05*0.75*60821504/(1235814400+60821504)/0.1)
-print("   Kaplan alpha_N/L =", 0.076/16, " m =", (0.076/16)/(0.05*0.75*60821504/(1235814400+60821504)/0.1))
+print("   cost term 0.05*C_eff/0.1 =", 0.05*C_EFF/0.1)
+print("   Kaplan alpha_N/L =", 0.076/16, " m =", (0.076/16)/(0.05*C_EFF/0.1))

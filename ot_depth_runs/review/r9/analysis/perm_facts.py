@@ -10,9 +10,13 @@ C_eff <= 0.10. Shortfall: (KL + drift + efficiency + gamma^2 terms of J) /
 (- loss term of J), for feasible gates with dL < 0. Intervals: percentile
 bootstrap over the 25 batches, 10,000 resamples, seed 0 (the paired
 differences from the production block are those written by r9_perm.py).
+J is that of the stored records with the C_eff of results/ceff.csv.
 """
 import json, sys, os
 import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "results"))
+from ceff import of  # noqa: E402
 
 root, outp = sys.argv[1], sys.argv[2]
 ORDER = [("gpt2-large", "11"), ("gpt2-large", "16"), ("pythia-1.4b", "2"),
@@ -34,9 +38,10 @@ F = {"cells": {}}
 allJ, feas_red, short = [], [], []
 for m, i in ORDER:
     s = S[m]; P = s["positions"][i]; L0 = s["L0"]; key = f"{m}@{i}"
+    ceff = of(s["model"]); eff = 0.05 * ceff / EPS_EFF
     g = P["geometry"]
     refsq = g["prod"]["mean_sq_norm"] / g["prod"]["mean_sq_norm_ratio"]
-    c = {"L0": L0, "units": P["units"], "dim": P["dim"], "Ceff": P["Ceff"],
+    c = {"L0": L0, "units": P["units"], "dim": P["dim"], "Ceff": ceff,
          "rematched": P["hard_rematched_frac"],
          "D2opt_over_D2idx": P["D2"] / P["index_coupling_D2"],
          "D2opt_over_sum_sq": P["D2"] / (2 * refsq),
@@ -62,10 +67,11 @@ for m, i in ORDER:
     for v in VAR:
         c["dL"][v], c["dLpct"][v], c["ci"][v], c["J"][v], c["feasible"][v], c["shortfall"][v] = {}, {}, {}, {}, {}, {}
         for k, gm in enumerate(G):
-            r = P["records"][v][gm]; J = P["J"][v][gm]
+            r = P["records"][v][gm]; J = dict(P["J"][v][gm], eff=eff)
+            J["J"] = J["loss"] + J["KL"] + J["rep"] + J["eff"] + J["gamma2"]
             d = Z[m][f"diffs_p{i}_{v}"][k]
             assert abs(d.mean() - r["dL_raw"]) < 1e-15
-            feas = (r["dL_raw"] <= 0 and r["KL"] <= EPS_KL and r["rep"] <= EPS_REP and P["Ceff"] <= EPS_EFF)
+            feas = (r["dL_raw"] <= 0 and r["KL"] <= EPS_KL and r["rep"] <= EPS_REP and ceff <= EPS_EFF)
             c["dL"][v][gm] = r["dL_raw"]; c["dLpct"][v][gm] = 100 * r["dL_raw"] / L0
             c["ci"][v][gm] = boot_ci(d)
             c["J"][v][gm] = J["J"]; c["feasible"][v][gm] = bool(feas)
@@ -79,7 +85,7 @@ for m, i in ORDER:
         if v != "prod":
             c["vs_prod"][v] = {gm: {"mean": P["paired_vs_prod"][v][gm]["mean"],
                                      "ci": P["paired_vs_prod"][v][gm]["ci"]} for gm in G}
-    c["eff_term"] = P["J"]["prod"]["0.1"]["eff"]
+    c["eff_term"] = eff
     F["cells"][key] = c
 
 F["n_J"] = len(allJ)

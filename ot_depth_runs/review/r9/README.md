@@ -9,7 +9,7 @@ cluster: `RUNBOOK.md` (in Greek).
 | Item | Question | Status |
 |---|---|---|
 | 1 | Does the implemented barycenter depend on how the units are numbered? | run on 14 December 2026; results below |
-| 2 | R8 at position 6 with a log-domain Sinkhorn; a block made of half the next block | not run yet |
+| 2 | R8 at position 6 with a log-domain Sinkhorn; a block made of half the next block | not part of this repository yet |
 | 3 | KL and drift on every batch for the closest cell | run on 15 December 2026 (job 5334928); results below |
 | 4 | Composition of the evaluated tokens of each pool, per tokenizer | run on 15 December 2026 on a login node; results below |
 
@@ -80,13 +80,13 @@ of the first (`analysis/outputs/r1b_kl_facts.txt`).
   0.09-0.43 times on D (its first batch is atypical). Drift: 1.05, 1.16, 0.87,
   0.56 times.
 - **No verdict changes at the pre-specified price.** With all-batch KL and
-  drift, J > 0 at every gate on every pool (smallest +0.0062, pool D).
+  drift, J > 0 at every gate on every pool (smallest +0.0096, pool D).
   Feasibility changes only on pool D at gamma = 0.4, 0.5, 0.75 (infeasible to
-  feasible), where J >= +0.023.
-- **Break-even multipliers of lambda_eff move:** pool A 0.283 -> 0.254,
-  D 0.137 -> 0.330, E 0.103 -> 0.108, C (out of sample) 0.193 -> 0.135, with
+  feasible), where J >= +0.026.
+- **Break-even multipliers of lambda_eff move:** pool A 0.208 -> 0.187,
+  D 0.101 -> 0.243, E 0.076 -> 0.079, C (out of sample) 0.142 -> 0.099, with
   wide bootstrap intervals (all quantities resampled jointly). At the
-  scaling-law exchange rate for GPT-2 Large (m = 0.23) the copy would be
+  scaling-law exchange rate for GPT-2 Large (m = 0.17) the copy would be
   retained on A and D with all-batch values, on A only with the first batch;
   never on E or out of sample.
 
@@ -131,7 +131,8 @@ all blocks.
 
 ## Item 1: results
 
-Numbers: `review/r9/analysis/outputs/` (`perm_facts.txt` for the summary).
+Numbers: `review/r9/analysis/outputs/` (`perm_facts.txt` for the summary) and
+`results/R9/`.
 
 - **The stored screens are reproduced exactly** at all six cells and four
   gates; for Llama-3.2-1B the state hash of the block equals the one R8
@@ -156,9 +157,9 @@ Numbers: `review/r9/analysis/outputs/` (`perm_facts.txt` for the summary).
   itself in the GPT-2 Large and Pythia cells); at gamma = 1 by up to 2.1e-2
   nats.
 - **No verdict depends on it.** J > 0 in all 168 evaluations (minimum
-  +0.0092). The largest feasible reduction is 0.41 % of the base loss
+  +0.0126). The largest feasible reduction is 0.41 % of the base loss
   (a renumbered run, Pythia-1.4b, gamma = 0.2), and the smallest shortfall is
-  6.1x.
+  7.8x.
 - **The exact barycenter is no better.** At gamma = 0.1 it is worse than the
   block as run in four of the six cells, better in one and indistinguishable
   in one. At position 2 of Pythia-1.4b, the barycenter's best cell on pool A,

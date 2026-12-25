@@ -20,10 +20,10 @@ update perm~prod llama: 0.7405 .. 0.7879 | perm2~perm1: 0.73 .. 0.7824 | naive~p
 update init_x1_perm~init_x1 max: 1.677795344468544e-05  hard_perm~hard max: 0.0
 rematched: 0.9995 .. 1  D2opt/D2idx: 0.8364 .. 0.9226  D2opt/sum: 0.8217 .. 0.9216  D2idx/sum: 0.9824 .. 0.9989
 repro max abs: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  state identical: [None, None, None, None, True, True]
-J: n 168 positive 168 min (0.009219696300236153, 'gpt2-large@11', 'hard', '0.1')
+J: n 168 positive 168 min (0.012572501330472339, 'gpt2-large@11', 'hard', '0.1')
 max feasible reduction: (0.41149574191684085, 'pythia-1.4b@2', 'perm1', '0.2')
-min shortfall: (6.1261668310178905, 'pythia-1.4b@2', 'perm1', '0.1')
-5 smallest shortfalls: [(6.1261668310178905, 'pythia-1.4b@2', 'perm1', '0.1'), (6.505322099187986, 'pythia-1.4b@2', 'init_hard', '0.1'), (6.729980114625752, 'pythia-1.4b@2', 'prod', '0.1'), (6.923804467177025, 'pythia-1.4b@2', 'perm2', '0.1'), (7.43764592740602, 'pythia-1.4b@2', 'init_hard', '0.2'), (7.4588463796459035, 'pythia-1.4b@2', 'perm1', '0.2')]
+min shortfall: (7.828524368276693, 'pythia-1.4b@2', 'perm1', '0.1')
+5 smallest shortfalls: [(7.828524368276693, 'pythia-1.4b@2', 'perm1', '0.1'), (8.36338079289133, 'pythia-1.4b@2', 'init_hard', '0.1'), (8.60927932381636, 'pythia-1.4b@2', 'prod', '0.1'), (8.647585503506185, 'pythia-1.4b@2', 'perm1', '0.2'), (8.691651586420264, 'pythia-1.4b@2', 'init_hard', '0.2'), (8.8658521098015, 'pythia-1.4b@2', 'perm2', '0.1')]
 wallclock total h: 0.9419835096597672
 
 labelling spread at gamma=0.1 (prod, perm1, perm2):

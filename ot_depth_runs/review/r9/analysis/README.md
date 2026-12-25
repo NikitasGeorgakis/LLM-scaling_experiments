@@ -1,15 +1,15 @@
-# R9, items 1, 3 and 4: analysis (2026-12-15)
+# R9, items 1, 3 and 4: analysis
 
-Scripts and captured outputs behind the paper's appendix sections "The
-barycenter as run: order dependence and optimality (R9)" (item 1), "KL and
-D_rep on every batch (R9)" (item 3) and "The tokens that the screens
-evaluate (R9)" (item 4), and the statements that refer to them. All scripts
-only read (`make_r9_34_sections.py` writes the LaTeX it is given a path for).
-Run them from `ot_depth_runs/`:
+Scripts and captured outputs behind the paper's Appendices D.8 (item 1: the
+order dependence of the barycenter), D.9 (item 3: KL and D_rep on every batch)
+and G.2 (item 4: the tokens that the screens evaluate), and the statements that
+refer to them. All scripts only read (`make_r9_34_sections.py` writes the LaTeX
+it is given a path for); `C_eff` is that of `results/ceff.csv`. Run them from
+`ot_depth_runs/`:
 
 | Script | Reads | Gives |
 |---|---|---|
-| `perm_integrity.py .` | `review/r9/INPUTS.sha256`, `EXPECTED.sha256`, the R9 code, `runs/r9/perm/` | inputs and code unchanged; the rebuilt production blocks reproduce the stored screens; state hash of the Llama-3.2-1B block equal to R8's |
+| `perm_integrity.py .` | `review/r9/INPUTS.sha256`, `EXPECTED.sha256`, the files at tag `v2.2` (through git), `runs/r9/perm/` | the inputs, the plan and the code of the run are those of tag `v2.2`; the rebuilt production blocks reproduce the stored screens; state hash of the Llama-3.2-1B block equal to R8's |
 | `perm_crosscheck.py . <dir>` | `runs/r9/perm/`, `runs/r8/fwe_sel_ours/naive/`, and `<dir>/runs/r5_locked_gpt2/` (unpack `review/r345/r345_results.tgz` into `<dir>`) | the exact barycenter and the average of R9 give the per-batch losses of R5 and R8 |
 | `perm_geometry.py .` | `runs/r9/perm/*/summary.json` | layers, value of the barycenter objective, atoms, plans, differences of the update, per cell |
 | `perm_losses.py .` | the same | loss change, KL, drift and J of the seven blocks at the four gates; paired differences from the production block |
@@ -19,13 +19,14 @@ Run them from `ot_depth_runs/`:
 | `r1b_kl_facts.py runs/r9/r1b_kl <out.json>` | `runs/r9/r1b_kl/` | item 3: integrity checks; per gate KL and drift, first batch against all batches; J, feasibility and break-even multipliers with each |
 | `pool_tokens_facts.py runs/r9/pool_tokens/pool_tokens.json review/r9/pool_doc_subsets.json <out.json>` | the same | item 4: labels reproduced; tokens per pool and tokenizer by subset; concentration on documents; pool A against the paper's table |
 | `make_r9_34_sections.py <r1b_kl_facts.json> <pool_tokens_facts.json> <pool_tokens.json> <pool_doc_subsets.json> <dir>/review/r4b/components_pool_A.json <out.tex> [<numbers.json>]` | the outputs above, and `review/r4b_r1b/r4b_r1b_results.tgz` unpacked into `<dir>` | the paper's appendix subsections on items 3 and 4, every number from the files |
-| `verify_paper_r9_34.py <main.tex> <r1b_kl_facts.json> <pool_tokens_facts.json> <r9_34_numbers.json> <r9_34_sections.tex> <perm_facts.json>` | the paper source and the outputs above | each statement of the paper on items 3 and 4, and R9's GPU time |
+| `verify_paper_r9_34.py <main.tex> <r1b_kl_facts.json> <pool_tokens_facts.json> <r9_34_numbers.json> <r9_34_sections.tex>` | the paper source and the outputs above | each statement of the paper on items 3 and 4 |
 
-`outputs/` holds the output of each script as run on 2026-12-15 on this
-directory tree. Intervals are percentile bootstrap intervals over the 25
-batches with 10,000 resamples and fixed seeds: the paired differences from
-the production block are those written by `r9_perm.py` (seed 1000 + position);
-the intervals of single loss changes are computed in `perm_facts.py` (seed 0).
+`outputs/` holds the output of each script on this directory tree; the
+`verify_*` outputs are those for the current version of the paper. Intervals
+are percentile bootstrap intervals over the 25 batches with 10,000 resamples
+and fixed seeds: the paired differences from the production block are those
+written by `r9_perm.py` (seed 1000 + position); the intervals of single loss
+changes are computed in `perm_facts.py` (seed 0).
 
 Names of the blocks in the files: `prod` (the barycenter as run), `perm1`,
 `perm2` (units of block i+1 renumbered), `init_x1` (started from the units of

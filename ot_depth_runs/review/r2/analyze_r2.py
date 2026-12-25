@@ -1,4 +1,6 @@
-import json, sys, os, glob, numpy as np
+import csv, json, sys, os, glob, numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "results"))
+from ceff import with_ceff  # noqa: E402
 root = sys.argv[1]
 lamL, lamKL, lamrep, lameff, lamg = 1.0, 0.1, 0.05, 0.05, 0.01
 eKL, erep, eeff, delta = 0.05, 0.05, 0.10, 1e-3
@@ -13,7 +15,7 @@ out = []
 for d in sorted(glob.glob(os.path.join(root, "runs/r2_*"))):
     name = os.path.basename(d)
     if name == "r2_latency": continue
-    s = json.load(open(f"{d}/summary.json")); z = np.load(f"{d}/screen.npz", allow_pickle=False)
+    s = with_ceff(json.load(open(f"{d}/summary.json"))); z = np.load(f"{d}/screen.npz", allow_pickle=False)
     meta = json.loads(str(z["meta"]))
     L0 = s["L0_sel"]; gam = list(z["gammas"]); pos = list(z["positions"]); D = z["diffs"]
     rdiffs = np.load(f"{d}/refine_diffs.npy", allow_pickle=False) if os.path.exists(f"{d}/refine_diffs.npy") else None
@@ -63,3 +65,19 @@ for o in out:
     sg = o["small"]; ba = o["best_all"]; bf = o["best_feas"]; sf = o["sf"]
     print(f"{o['run']:28s} {o['pos']:>3} {o['L0']:6.3f} | {(o['minJ'] if o['minJ'] is not None else float('nan')):+8.4f} {(o['gJ'] if o['gJ'] is not None else float('nan')):6.3f} | {sg[2]*100:+6.2f}% @{sg[0]:<6g}[{sg[3]:+.4f},{sg[4]:+.4f}] | {ba[2]*100:+6.2f}% @{ba[0]:<5g}{'F' if ba[5] else 'X'} [{ba[3]:+.4f},{ba[4]:+.4f}] | "
           + (f"{bf[2]*100:+6.2f}% @{bf[0]:<5g}[{bf[3]:+.4f},{bf[4]:+.4f}]" if bf else " "*28) + " | " + (f"{sf[0]:5.1f}x @{sf[1]:<5g}" if sf else "   n/a"))
+
+# summary table (r2_summary.csv): analyze_r2.py <dir> <out.json> <summary.csv>
+if len(sys.argv) > 3:
+    r = lambda x, n: "" if x is None else round(float(x), n)
+    with open(sys.argv[3], "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["run", "model", "revision", "construction", "pool", "position", "refined", "L0", "Ceff",
+                    "minJ_gamma_pos", "gamma_at_minJ", "small_grid_best_rel", "small_grid_best_gamma",
+                    "full_best_feasible_rel", "full_best_feasible_gamma", "full_best_feasible_ci_lo",
+                    "full_best_feasible_ci_hi", "shortfall_factor", "shortfall_gamma", "n_infeasible_gammas"])
+        for o in out:
+            sg, bf, sf = o["small"], o["best_feas"], o["sf"]
+            w.writerow([o["run"], o["model"], o["rev"], o["cons"], o["pool"], o["pos"], bool(o["refined"]),
+                        r(o["L0"], 6), r(o["Ceff"], 6), r(o["minJ"], 5), o["gJ"], r(sg[2], 6), sg[0]]
+                       + ([r(bf[2], 6), bf[0], r(bf[3], 6), r(bf[4], 6)] if bf else [""] * 4)
+                       + ([r(sf[0], 2), sf[1]] if sf else ["", ""]) + [o["ninfeas"]])

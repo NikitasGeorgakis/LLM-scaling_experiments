@@ -4,7 +4,6 @@
   max |dL - (loss(gamma) - L0)|                       = 8.2e-16
   max |dL - mean of paired per-batch differences|     = 0.0e+00  (66 screens with screen.npz, 8230 grid points)
   max |D_rep(g)/g^2 / (D_rep(g_max)/g_max^2) - 1|     = 2.1e-07  (5124 grid points, gamma >= 0.01)
-  max spread of C_eff over gamma > 0 at one position  = 1.4e-04
   records at gamma = 0 with KL or C_eff not zero      = 0
 
 2. REFERENCE PIPELINE: stored records against eq. (3)
@@ -26,17 +25,17 @@
     pythia-1b        flops 0.0554-0.0554  params 0.0498-0.0498  memory 0.0498-0.0498  latency 0.0551-0.0571  C_eff 0.0525-0.0530  (4 evaluations)
     pythia-410m      flops 0.0356-0.0356  params 0.0311-0.0311  memory 0.0311-0.0311  latency 0.0354-0.0375  C_eff 0.0333-0.0338  (4 evaluations)
     tinyllama_v1.1   flops 0.0426-0.0426  params 0.0400-0.0400  memory 0.0400-0.0400  latency 0.0434-0.0436  C_eff 0.0415-0.0416  (2 evaluations)
-  extended pipeline (0.75 x block share of the expanded model; latency measured as zero):
-    gpt2-large       C_eff 0.0186-0.0187
-    llama-3.2-1b     C_eff 0.0352-0.0408
-    pythia-1.4b      C_eff 0.0258-0.0258
-    pythia-1b        C_eff 0.0356-0.0356
-    pythia-2.8b      C_eff 0.0207-0.0208
-    pythia-410m      C_eff 0.0226-0.0228
+  extended pipeline (0.75 x block share of the expanded model + 0.25 x latency relative to the base model):
+    gpt2-large       share 0.0248  latency 0.0268  C_eff 0.0253
+    llama-3.2-1b     share 0.0469  latency 0.0525  C_eff 0.0483
+    pythia-1.4b      share 0.0344  latency 0.0391  C_eff 0.0356
+    pythia-1b        share 0.0474  latency 0.0567  C_eff 0.0497
+    pythia-2.8b      share 0.0276  latency 0.0302  C_eff 0.0282
+    pythia-410m      share 0.0301  latency 0.0377  C_eff 0.0320
   models with both (relative differences; negative = the extended value is lower):
-    gpt2-large       C_eff -27.6% to -27.1%;  share of the expanded vs the base model -2.5% (from the base share: -2.5%);  parameter share vs matrix-multiplication (FLOPs) share -2.6%
-    pythia-1b        C_eff -32.9% to -32.3%;  share of the expanded vs the base model -4.7% (from the base share: -4.7%);  parameter share vs matrix-multiplication (FLOPs) share -14.4%
-    pythia-410m      C_eff -33.1% to -32.1%;  share of the expanded vs the base model -3.0% (from the base share: -3.0%);  parameter share vs matrix-multiplication (FLOPs) share -15.3%
+    gpt2-large       C_eff -1.5% to -0.8%;  share of the expanded vs the base model -2.5% (from the base share: -2.5%);  parameter share vs matrix-multiplication (FLOPs) share -2.6%
+    pythia-1b        C_eff -6.2% to -5.3%;  share of the expanded vs the base model -4.7% (from the base share: -4.7%);  parameter share vs matrix-multiplication (FLOPs) share -14.4%
+    pythia-410m      C_eff -5.3% to -3.8%;  share of the expanded vs the base model -3.0% (from the base share: -3.0%);  parameter share vs matrix-multiplication (FLOPs) share -15.3%
 
 4. DRIFT IDENTITY OF THE FULL-SCALE RUNS (drift at gamma = 0.1 on two batches vs gamma^2 D_rep(1))
   crosscheck/full_scale_gpt2-large.json      gamma 0.1: measured 2.1351e-04  predicted 2.1450e-04  relative difference 0.47%

@@ -4,11 +4,10 @@
 Same procedure and the same production function, otdepth.select_gamma(); only the values held
 constant differ. positive_control.py holds KL, D_rep and C_eff at the values of the reference
 pipeline (C_eff = 0.0255). Here they are those of the extended pipeline for the same candidate:
-the barycenter at GPT-2 Large (F12,F13), position 11, gamma = 0.1, pool A, as stored by R5
-(runs/r5_locked_gpt2/records_barycenter.json inside review/r345/r345_results.tgz).
-
-The values held constant are copied from that file (rounded to the digits below); its gamma = 0.0
-record gives L0.
+the barycenter at GPT-2 Large (F12,F13), position 11, gamma = 0.1, pool A. KL, D_rep and L0 are those
+stored by R5 (runs/r5_locked_gpt2/records_barycenter.json inside review/r345/r345_results.tgz; copied
+from that file, rounded to the digits below, L0 from its gamma = 0.0 record); C_eff is that of
+results/ceff.csv.
 
 No GPU and no model: select_gamma() is pure decision logic. Run from ot_depth_runs/ with the venv
 active (torch must be importable because otdepth imports it), or pass the two package directories:
@@ -28,14 +27,16 @@ else:
     otbli = os.path.expanduser("~/otbli")
 sys.path.insert(0, otbli)
 sys.path.insert(0, otd)
+sys.path.insert(0, os.path.join(here, "results"))
 
 import otdepth as od  # noqa: E402
+from ceff import CEFF as TABLE  # noqa: E402
 
 cfg = od._paper_gate_config()
 
 # R5, records_barycenter.json, gamma = 0.1 (GPT-2 Large, position 11, pool A)
 L0 = 3.0336741
-KL, REP, CEFF = 4.260e-04, 1.274e-04, 0.0185939
+KL, REP, CEFF = 4.260e-04, 1.274e-04, TABLE["gpt2-large"]
 GAMMA = 0.1
 MEASURED_DL = -0.0027073
 
@@ -56,8 +57,8 @@ print("constants: lam_KL=%g lam_rep=%g lam_eff=%g lam_gamma=%g eps_KL=%g eps_rep
 print()
 print("PART 1: sweep")
 print("%20s %10s %8s" % ("injected dL (nats)", "% of L0", "gamma*"))
-for dl in [-2e-4, -5e-4, -1e-3, -2e-3, MEASURED_DL, -5e-3, -1e-2, -2e-2, -3e-2, -3.2e-2,
-           -3.5e-2, -4e-2, -5e-2, -1e-1]:
+for dl in [-2e-4, -5e-4, -1e-3, -2e-3, MEASURED_DL, -5e-3, -1e-2, -2e-2, -3e-2, -3.5e-2,
+           -4e-2, -4.2e-2, -4.5e-2, -5e-2, -1e-1]:
     tag = "  <- measured" if dl == MEASURED_DL else ""
     print("%20.4e %9.2f%% %8g%s" % (dl, 100 * dl / L0, verdict(dl), tag))
 

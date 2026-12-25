@@ -1,8 +1,9 @@
-# review/stats — CPU-only checks before submission (2026-12-09; section 4 added 2026-12-10, sections 5-7 on 2026-12-18)
+# review/stats — CPU-only checks (December 2026)
 
 No GPU and no new model evaluation: every number below is recomputed from
-result files already in this repository. The paper calls the 56 re-run
-screens the full-grid screens.
+result files already in this repository. `C_eff` is that of
+`../../results/ceff.csv`. The *full-grid screens* are the 56 screens of R1,
+R2, R3, R4 and R4b.
 
 ## 1. Pool A in the Pythia selection batches (packcheck)
 
@@ -85,10 +86,7 @@ the Stage-A selection-half CI₉₅ upper bounds are:
 
 Every one is below the derived gain of +2.2–2.4 points.
 
-**Paper vs code.** The paper text described the accuracy-domain
-confirmation as a one-sided McNemar test, but the code uses mean > δ and
-bootstrap CI lower bound > 0, and reports McNemar alongside. The paper now
-describes the code's rule.
+The code reports McNemar's one-sided test alongside; it is not part of the rule.
 
 ## 3. Retention vs efficiency weight (`price_sensitivity.py`, `make_price_figure.py`)
 
@@ -99,45 +97,39 @@ python3 price_sensitivity.py <dir with r1_extract r2_extract r345_extract r4b_ex
 python3 make_price_figure.py price_sensitivity.json price_sensitivity.pdf
 ```
 
-`price_sensitivity.pdf` goes to `paper/figs/`. On 2026-12-18 the figure title
-was changed to the paper's name for these screens ("56 full-grid screens");
-the data and the plot are unchanged.
+`price_sensitivity.pdf` is the paper's figure of the price of compute.
 
-**Result:** the number of the 56 re-run screens that retain a gate when λ_eff is
-multiplied by m.
+**Result:** the number of the 56 full-grid screens that retain a gate when λ_eff
+is multiplied by m.
 
 | m | Screens retaining a gate |
 |---|---|
 | 1 | 0 |
 | 1/2 | 0 |
-| 1/4 | 1 (copy_next@34, pool A; break-even m* = 0.283) |
-| 1/10 | 3 (same cell on A, D, E) |
-| 1/20 | 4 |
+| 1/4 | 0 |
+| 1/5 | 1 (copy_next@34, pool A; break-even m* = 0.208) |
+| 1/10 | 2 (the same cell also on D; m* = 0.101) |
+| 1/20 | 3 (and on E; m* = 0.076) |
 | m → 0 | 13 |
 
 **Other break-even multipliers:**
-- Best barycenter screen (Pythia-1.4b, pool A): m* = 0.044.
-- R1b out of sample: m* = 0.193.
+- Best barycenter screen (Pythia-1.4b, pool A): m* = 0.032.
+- R1b out of sample: m* = 0.142.
 
 **Scaling-law exchange rate** (Kaplan α_N = 0.076, one block = 1/L of the
 non-embedding parameters), expressed as m:
 
 | Model | m |
 |---|---|
-| GPT-2 L | 0.227 |
-| Pythia-410m | 0.280 |
-| Pythia-1b | 0.267 |
-| Pythia-1.4b | 0.245 |
-| Pythia-2.8b | 0.229 |
+| GPT-2 L | 0.167 |
+| Pythia-410m | 0.198 |
+| Pythia-1b | 0.191 |
+| Pythia-1.4b | 0.178 |
+| Pythia-2.8b | 0.168 |
 
 At that rate only copy_next@34 on pool A is retained.
 
-**Side finding (Gap 3 wording).** The as-run latency term is not exactly
-zero in every cell. It is positive (timing noise) in 14–22 % of the cells and at most
-0.08 %, against 2.7–3.9 % measured against the base model. The paper and the
-errata now say "zero in most cells and below 0.1 % in the rest".
-
-## 4. Cross-pool transfer and paired contrasts (added 2026-12-10)
+## 4. Cross-pool transfer and paired contrasts
 
 `cross_pool_transfer.py <repo root> <r4b dir> <r345 dir>`: the best
 barycenter cell of GPT-2 Large (position and gamma <= 0.1) chosen on three
@@ -147,40 +139,44 @@ paired contrasts between the four constructions of R5 at (F12,F13).
 contrasts alone. Output as run on 2026-12-09: `outputs/cross_pool_transfer.txt`
 and `outputs/r5_paired_contrasts.txt`.
 
-## 5. Grid points and the price of the block (`count_points.py`, 2026-12-18)
+## 5. Grid points and the price of the block (`count_points.py`)
 
 Since KL and D_rep are non-negative, a gate can be retained only where
 -dL/L0 exceeds 0.5 C_eff + 0.01 gamma^2, the price of the block. The script
 counts the grid points (position, gamma > 0) at which the extended pipeline
 applied the rule, and those above that price:
 
-| Screens | Grid points | Above the price |
-|---|---|---|
-| First screens (E2-E5, E7, T; 751 cells) | 5,257 | 0 (largest gain/price 0.43) |
-| Full-grid screens R1-R4b (56) | 6,916 | 5 |
-| R5 | 40 | 0 |
-| R8 (10 screens) | 1,590 | 0 |
-| Total | 13,803 | 5 |
+| Screens | Grid points | Above the price | Largest gain/price |
+|---|---|---|---|
+| First screens (E2-E5, E7, T; 751 cells) | 5,257 | 0 | 0.32 |
+| Full-grid screens R1-R4b (56) | 6,916 | 0 | 0.98 |
+| R5 | 40 | 0 | |
+| R8 (10 screens) | 1,590 | 0 | 0.00 |
+| R10 (10 screens) | 1,439 | 0 | 0.07 |
+| R11 (6 screens) | 507 | 0 | 0.19 |
+| R12 (7 screens) | 804 | 0 | 0.28 |
+| R13 (8 screens) | 624 | 0 | 0.04 |
+| Total | 17,177 | 0 | 0.98 |
 
-The five are `copy_next` at position 34 of GPT-2 Large: pool A at
-gamma = 0.5, 0.75 and 1, pool D at 0.4 and 0.5. There 2 KL + D_rep is 23.5
-to 314 times the remaining margin. Output: `outputs/count_points.txt`.
+The closest is `copy_next` at position 34 of GPT-2 Large on pool A at
+gamma = 0.75: a gain of 1.80 % of L0 against a price of 1.83 %, before KL and
+D_rep are counted. Output: `outputs/count_points.txt`.
 
-## 6. Sensitivity to the other constants of J (`constants_sensitivity.py`, 2026-12-18)
+## 6. Sensitivity to the other constants of J (`constants_sensitivity.py`)
 
 The verdicts of the 56 full-grid screens, recomputed from the stored records
 with the constants of J changed; KL and D_rep as run. No verdict changes when
 lambda_KL, lambda_rep or lambda_gamma is set to zero or multiplied by up to
 10, one at a time; when eps_KL or eps_rep, as a bound, as a normaliser or
 both, is multiplied by 0.05 to 10; or when delta is set anywhere from 0 to 10
-times its value. The three weights jointly can be divided by 8. Below 0.1125
-times their values `copy_next` at position 34 is retained on pool A, and
-with all three at zero also on pool D. With all four penalty weights halved
-and the three bounds doubled no screen retains a gate; at a factor of 4 the
-same two do. Output: `constants_sensitivity.json` and
+times its value. The three weights jointly can be divided by 14. Below 0.069
+times their values, and with all three at zero, `copy_next` at position 34 is
+retained on pool A and nothing else is. With all four penalty weights halved
+and the three bounds doubled no screen retains a gate; at a factor of 4 that
+cell is retained on pools A and D. Output: `constants_sensitivity.json` and
 `outputs/constants_sensitivity.txt`.
 
-## 7. The terms of J in the two pipelines (`terms_of_J.py`, 2026-12-18)
+## 7. The terms of J in the two pipelines (`terms_of_J.py`)
 
 Checks of the paper's account of how each pipeline computes the terms of J,
 from the stored records:
@@ -189,10 +185,10 @@ from the stored records:
   8,230 extended grid points that store both, and the stored J and
   feasibility flags of the reference pipeline follow eq. (3);
 - the four cost terms of the reference pipeline per model, and the C_eff of
-  the extended pipeline, which is 27-33 % lower where both exist: dividing by
-  the expanded model lowers the block share by 2-5 %, using the parameter
-  share for the FLOPs by 3 % (GPT-2 Large) and 14-15 % (Pythia), and the
-  latency counts as zero;
+  the extended pipeline, which is 1-6 % lower where both exist: dividing by
+  the expanded model lowers the block share by 2-5 %, and using the parameter
+  share for the FLOPs lowers that term by 3 % (GPT-2 Large) and 14-15 %
+  (Pythia);
 - the drift identity of the four full-scale runs (0.5-2.2 %);
 - the price of the block in the reference pipeline: none of the 70 grid
   points of Stage B (cross-check included) or of the 80 of E6 is above it
@@ -207,30 +203,32 @@ archives; unpack them into one working directory (bash, from
 `ot_depth_runs/`):
 
     W=$(mktemp -d)
-    mkdir -p "$W/r2_extract" "$W/r345_extract" "$W/r4b_extract"
+    mkdir -p "$W"/{r2,r345,r4b,r10,r11,r12,r13,r14}_extract
     ln -s "$PWD/review/r1" "$W/r1_extract"
-    tar xzf review/r2/r2_results.tgz -C "$W/r2_extract"
-    tar xzf review/r345/r345_results.tgz -C "$W/r345_extract"
     tar xzf review/r4b_r1b/r4b_r1b_results.tgz -C "$W/r4b_extract"
+    for r in r2 r345 r10 r11 r12 r13 r14; do
+        tar xzf "review/$r/${r}_results.tgz" -C "$W/${r}_extract"
+    done
 
     python3 review/stats/power_sim_e6a.py ../otbli/results "$W/power_sim_e6a.json"
     python3 review/stats/price_sensitivity.py "$W" "$W/price_sensitivity.json"
     python3 review/stats/make_price_figure.py "$W/price_sensitivity.json" "$W/price_sensitivity.pdf"
     python3 review/stats/cross_pool_transfer.py .. "$W/r4b_extract" "$W/r345_extract"
     python3 review/stats/r5_paired_contrasts.py "$W/r345_extract/runs/r5_locked_gpt2"
-    python3 review/r2/analyze_r2.py "$W/r2_extract" "$W/r2_analysis.json"
+    python3 review/r2/analyze_r2.py "$W/r2_extract" "$W/r2_analysis.json" "$W/r2_summary.csv"
     python3 -I review/stats/count_points.py .. "$W"
     python3 -I review/stats/terms_of_J.py .. "$W"
     python3 -I review/stats/constants_sensitivity.py "$W" "$W/constants_sensitivity.json"
     python3 positive_control_extended.py      # torch must be importable
 
-Checked on 2026-12-10 on a fresh clone of `reruns-2026-11` with this
-directory added: `price_sensitivity.json`, `power_sim_e6a.json` and both
-files in `outputs/` are reproduced exactly, and `analyze_r2.py` returns the
-81 (run, position) rows of `../r2/r2_summary.csv` with the same L0, minimum
-of J and shortfall factor.
-
-Checked on 2026-12-18 on a fresh clone with sections 5-7 added: the outputs
-of `count_points.py`, `terms_of_J.py` and `constants_sensitivity.py`
-(stdout and JSON) and `../../positive_control_extended_output.txt` are
-reproduced exactly; `price_sensitivity.json` too.
+Checked on 2026-12-25 on a fresh clone: these commands reproduce the stored
+files of this directory exactly (`price_sensitivity.json`,
+`power_sim_e6a.json`, `constants_sensitivity.json` and the texts in
+`outputs/`), and `../r2/r2_summary.csv` and
+`../../positive_control_extended_output.txt` as well. The same holds for
+`../../results/make_results.py`, for `../../figures/make_figures.py` (the files
+in `../../figures/data/`), for `../r8/analyze_r8.py` apart from its time
+stamp, and for the text outputs of `../r8/analysis/`, `../r9/analysis/` and
+`../review1214/`; the scripts that read the paper source were given the version
+of 25 December 2026. Only `../r8/analysis/verify_r8_table.py`, which reads an
+earlier manuscript, was not run again.

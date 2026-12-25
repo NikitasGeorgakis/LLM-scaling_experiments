@@ -1,38 +1,38 @@
 
 ================ fwe_sel ================
 otdus_released  L0=2.378382 cells=168 (refine 18) |rec-npz|max=0.0e+00
-   Ceff range 0.03518..0.03527 -> cost term 0.01759..0.01764
-   feasible cells with J<0: 0; min J (constrained) +0.01759 at (i=6, g=0.003); cells with dL<-delta: 0
+   C_eff 0.04830 -> cost term 0.02415
+   feasible cells with J<0: 0; min J (constrained) +0.02415 at (i=6, g=0.003); cells with dL<-delta: 0
    cells dL<0: 46/168; of which CI<0 (2k boot): 2; most negative dL over ALL cells: -8.998e-06 at (i=6, g=0.03) KL=8.4e-06
-   best constrained: (i=6, g=0.03, screen) dL=-8.9979e-06 (-0.0004%) CI10k=[-3.802e-05,+1.921e-05] shortfall=4656x
+   best constrained: (i=6, g=0.03, screen) dL=-8.9979e-06 (-0.0004%) CI10k=[-3.802e-05,+1.921e-05] shortfall=6390x
    gamma=1: mean +0.94% top-half +0.53% min +0.25% (i=5) max +3.97% (i=1) medKL 0.0103 n_constrained 14 n_CIabove0 15
    median SE of batch-mean dL at gamma in (0.01,0.03): 9.69e-06 nats
 otdus_aligned   L0=2.378382 cells=168 (refine 18) |rec-npz|max=0.0e+00
-   Ceff range 0.03518..0.03523 -> cost term 0.01759..0.01761
-   feasible cells with J<0: 0; min J (constrained) +0.01759 at (i=6, g=0.003); cells with dL<-delta: 0
+   C_eff 0.04830 -> cost term 0.02415
+   feasible cells with J<0: 0; min J (constrained) +0.02415 at (i=12, g=0.003); cells with dL<-delta: 0
    cells dL<0: 65/168; of which CI<0 (2k boot): 10; most negative dL over ALL cells: -2.392e-05 at (i=12, g=0.05) KL=3.1e-05
-   best constrained: (i=12, g=0.05, refine) dL=-2.3923e-05 (-0.0010%) CI10k=[-5.515e-05,+8.021e-06] shortfall=1758x
+   best constrained: (i=12, g=0.05, refine) dL=-2.3923e-05 (-0.0010%) CI10k=[-5.515e-05,+8.021e-06] shortfall=2410x
    gamma=1: mean +1.25% top-half +1.29% min +0.27% (i=11) max +6.96% (i=14) medKL 0.0123 n_constrained 12 n_CIabove0 15
    median SE of batch-mean dL at gamma in (0.01,0.03): 1.11e-05 nats
 barycenter      L0=2.378382 cells=168 (refine 18) |rec-npz|max=0.0e+00
-   Ceff range 0.03518..0.03520 -> cost term 0.01759..0.01760
-   feasible cells with J<0: 0; min J (constrained) +0.01759 at (i=11, g=0.001); cells with dL<-delta: 0
+   C_eff 0.04830 -> cost term 0.02415
+   feasible cells with J<0: 0; min J (constrained) +0.02415 at (i=12, g=0.003); cells with dL<-delta: 0
    cells dL<0: 35/168; of which CI<0 (2k boot): 1; most negative dL over ALL cells: -8.006e-06 at (i=12, g=0.01) KL=4.4e-06
-   best constrained: (i=12, g=0.01, screen) dL=-8.0061e-06 (-0.0003%) CI10k=[-1.981e-05,+4.516e-06] shortfall=5232x
+   best constrained: (i=12, g=0.01, screen) dL=-8.0061e-06 (-0.0003%) CI10k=[-1.981e-05,+4.516e-06] shortfall=7177x
    gamma=1: mean +3.03% top-half +2.14% min +1.42% (i=11) max +7.12% (i=2) medKL 0.0551 n_constrained 6 n_CIabove0 15
    median SE of batch-mean dL at gamma in (0.01,0.03): 1.89e-05 nats
 naive           L0=2.378382 cells=168 (refine 18) |rec-npz|max=0.0e+00
-   Ceff range 0.03518..0.03518 -> cost term 0.01759..0.01759
-   feasible cells with J<0: 0; min J (constrained) +0.01759 at (i=14, g=0.001); cells with dL<-delta: 0
+   C_eff 0.04830 -> cost term 0.02415
+   feasible cells with J<0: 0; min J (constrained) +0.02415 at (i=14, g=0.001); cells with dL<-delta: 0
    cells dL<0: 37/168; of which CI<0 (2k boot): 6; most negative dL over ALL cells: -1.175e-05 at (i=14, g=0.01) KL=1.2e-05
-   best constrained: (i=14, g=0.01, screen) dL=-1.1749e-05 (-0.0005%) CI10k=[-3.238e-05,+6.657e-06] shortfall=3567x
+   best constrained: (i=14, g=0.01, screen) dL=-1.1749e-05 (-0.0005%) CI10k=[-3.238e-05,+6.657e-06] shortfall=4895x
    gamma=1: mean +5.66% top-half +2.72% min +1.79% (i=11) max +32.95% (i=0) medKL 0.0720 n_constrained 2 n_CIabove0 15
    median SE of batch-mean dL at gamma in (0.01,0.03): 2.30e-05 nats
 copy_next       L0=2.378382 cells=168 (refine 18) |rec-npz|max=0.0e+00
-   Ceff range 0.03518..0.03518 -> cost term 0.01759..0.01759
-   feasible cells with J<0: 0; min J (constrained) +0.01758 at (i=7, g=0.003); cells with dL<-delta: 0
+   C_eff 0.04830 -> cost term 0.02415
+   feasible cells with J<0: 0; min J (constrained) +0.02414 at (i=7, g=0.003); cells with dL<-delta: 0
    cells dL<0: 68/168; of which CI<0 (2k boot): 44; most negative dL over ALL cells: -1.452e-04 at (i=7, g=0.03) KL=2.2e-04
-   best constrained: (i=7, g=0.03, screen) dL=-1.4523e-04 (-0.0061%) CI10k=[-2.519e-04,-2.883e-05] shortfall=296x
+   best constrained: (i=7, g=0.03, screen) dL=-1.4523e-04 (-0.0061%) CI10k=[-2.519e-04,-2.883e-05] shortfall=403x
    gamma=1: mean +15.45% top-half +25.18% min +2.72% (i=6) max +163.89% (i=14) medKL 0.1091 n_constrained 0 n_CIabove0 15
    median SE of batch-mean dL at gamma in (0.01,0.03): 5.43e-05 nats
   fraction of positions with dL<0 by gamma (screen grid):
@@ -44,38 +44,38 @@ copy_next       L0=2.378382 cells=168 (refine 18) |rec-npz|max=0.0e+00
 
 ================ pile_H ================
 otdus_released  L0=2.524430 cells=150 (refine 0) |rec-npz|max=0.0e+00
-   Ceff range 0.03518..0.03524 -> cost term 0.01759..0.01762
-   feasible cells with J<0: 0; min J (constrained) +0.01759 at (i=11, g=0.01); cells with dL<-delta: 0
+   C_eff 0.04830 -> cost term 0.02415
+   feasible cells with J<0: 0; min J (constrained) +0.02414 at (i=11, g=0.01); cells with dL<-delta: 0
    cells dL<0: 71/150; of which CI<0 (2k boot): 43; most negative dL over ALL cells: -1.014e-04 at (i=11, g=0.1) KL=5.9e-05
-   best constrained: (i=11, g=0.1, screen) dL=-1.0137e-04 (-0.0040%) CI10k=[-2.265e-04,+2.150e-05] shortfall=444x
+   best constrained: (i=11, g=0.1, screen) dL=-1.0137e-04 (-0.0040%) CI10k=[-2.265e-04,+2.150e-05] shortfall=607x
    gamma=1: mean +0.79% top-half +0.53% min +0.19% (i=5) max +3.21% (i=1) medKL 0.0120 n_constrained 13 n_CIabove0 15
    median SE of batch-mean dL at gamma in (0.01,0.03): 1.24e-05 nats
 otdus_aligned   L0=2.524430 cells=150 (refine 0) |rec-npz|max=0.0e+00
-   Ceff range 0.03518..0.03525 -> cost term 0.01759..0.01762
-   feasible cells with J<0: 0; min J (constrained) +0.01758 at (i=2, g=0.01); cells with dL<-delta: 0
+   C_eff 0.04830 -> cost term 0.02415
+   feasible cells with J<0: 0; min J (constrained) +0.02414 at (i=6, g=0.01); cells with dL<-delta: 0
    cells dL<0: 73/150; of which CI<0 (2k boot): 51; most negative dL over ALL cells: -1.393e-04 at (i=6, g=0.1) KL=1.1e-04
-   best constrained: (i=6, g=0.1, screen) dL=-1.3927e-04 (-0.0055%) CI10k=[-2.617e-04,-1.729e-05] shortfall=325x
+   best constrained: (i=6, g=0.1, screen) dL=-1.3927e-04 (-0.0055%) CI10k=[-2.617e-04,-1.729e-05] shortfall=444x
    gamma=1: mean +1.13% top-half +1.16% min +0.24% (i=5) max +5.61% (i=14) medKL 0.0132 n_constrained 12 n_CIabove0 15
    median SE of batch-mean dL at gamma in (0.01,0.03): 1.54e-05 nats
 barycenter      L0=2.524430 cells=150 (refine 0) |rec-npz|max=0.0e+00
-   Ceff range 0.03518..0.04084 -> cost term 0.01759..0.02042
-   feasible cells with J<0: 0; min J (constrained) +0.01758 at (i=8, g=0.01); cells with dL<-delta: 0
+   C_eff 0.04830 -> cost term 0.02415
+   feasible cells with J<0: 0; min J (constrained) +0.02414 at (i=8, g=0.01); cells with dL<-delta: 0
    cells dL<0: 61/150; of which CI<0 (2k boot): 30; most negative dL over ALL cells: -8.742e-05 at (i=8, g=0.03) KL=3.9e-05
-   best constrained: (i=8, g=0.03, screen) dL=-8.7423e-05 (-0.0035%) CI10k=[-1.512e-04,-2.423e-05] shortfall=511x
+   best constrained: (i=8, g=0.03, screen) dL=-8.7423e-05 (-0.0035%) CI10k=[-1.512e-04,-2.423e-05] shortfall=700x
    gamma=1: mean +2.95% top-half +2.23% min +1.55% (i=12) max +7.00% (i=2) medKL 0.0583 n_constrained 5 n_CIabove0 15
    median SE of batch-mean dL at gamma in (0.01,0.03): 2.20e-05 nats
 naive           L0=2.524430 cells=150 (refine 0) |rec-npz|max=0.0e+00
-   Ceff range 0.03518..0.03518 -> cost term 0.01759..0.01759
-   feasible cells with J<0: 0; min J (constrained) +0.01759 at (i=8, g=0.003); cells with dL<-delta: 0
+   C_eff 0.04830 -> cost term 0.02415
+   feasible cells with J<0: 0; min J (constrained) +0.02415 at (i=8, g=0.003); cells with dL<-delta: 0
    cells dL<0: 71/150; of which CI<0 (2k boot): 31; most negative dL over ALL cells: -8.794e-05 at (i=8, g=0.03) KL=5.5e-05
-   best constrained: (i=8, g=0.03, screen) dL=-8.7943e-05 (-0.0035%) CI10k=[-1.668e-04,-9.103e-06] shortfall=509x
+   best constrained: (i=8, g=0.03, screen) dL=-8.7943e-05 (-0.0035%) CI10k=[-1.668e-04,-9.103e-06] shortfall=697x
    gamma=1: mean +5.14% top-half +2.82% min +2.07% (i=11) max +25.75% (i=0) medKL 0.0671 n_constrained 3 n_CIabove0 15
    median SE of batch-mean dL at gamma in (0.01,0.03): 2.47e-05 nats
 copy_next       L0=2.524430 cells=150 (refine 0) |rec-npz|max=0.0e+00
-   Ceff range 0.03518..0.03518 -> cost term 0.01759..0.01759
-   feasible cells with J<0: 0; min J (constrained) +0.01757 at (i=5, g=0.003); cells with dL<-delta: 0
+   C_eff 0.04830 -> cost term 0.02415
+   feasible cells with J<0: 0; min J (constrained) +0.02413 at (i=5, g=0.003); cells with dL<-delta: 0
    cells dL<0: 77/150; of which CI<0 (2k boot): 58; most negative dL over ALL cells: -2.764e-04 at (i=5, g=0.03) KL=2.0e-04
-   best constrained: (i=5, g=0.03, screen) dL=-2.7644e-04 (-0.0110%) CI10k=[-4.453e-04,-1.219e-04] shortfall=165x
+   best constrained: (i=5, g=0.03, screen) dL=-2.7644e-04 (-0.0110%) CI10k=[-4.453e-04,-1.219e-04] shortfall=224x
    gamma=1: mean +15.93% top-half +25.30% min +3.27% (i=7) max +159.80% (i=14) medKL 0.1288 n_constrained 0 n_CIabove0 15
    median SE of batch-mean dL at gamma in (0.01,0.03): 6.71e-05 nats
   fraction of positions with dL<0 by gamma (screen grid):
@@ -118,5 +118,5 @@ L0_conf 2.383135363459587 n 40 pool sha d1804e49f57c3cae base mean 2.38313536345
    otdus_aligned - otdus_released: -5.066e-07 CI=[-3.204e-05,+3.208e-05]
 
 == yardstick ==
-   cost term 0.05*Ceff/0.1 with Ceff = 0.75*60821504/(1235814400+60821504) = 0.01759018389791557
-   Kaplan alpha_N/L = 0.00475  m = 0.2700369721866792
+   cost term 0.05*C_eff/0.1 = 0.0241497212537627
+   Kaplan alpha_N/L = 0.00475  m = 0.19668964084874957

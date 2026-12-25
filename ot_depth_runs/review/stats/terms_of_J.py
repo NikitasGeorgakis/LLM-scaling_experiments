@@ -10,11 +10,11 @@ Usage (from ot_depth_runs/, with $W prepared as in README.md):
 
 1. Extended pipeline: the stored records follow the definitions. L0 is the mean of the base per-batch
    losses; dL equals loss(gamma) - L0 and the mean of the paired per-batch differences; D_rep scales
-   as gamma^2; C_eff is the same at every gamma > 0 of a position; KL = C_eff = 0 at gamma = 0.
+   as gamma^2; KL = C_eff = 0 at gamma = 0.
 2. Reference pipeline. Loss form (Stage B, 25 paired batches): the same, and J and the feasibility
    flags recomputed from eq. (3). Accuracy form (E6): J recomputed with -dacc / (|A0| + eps_L).
-3. C_eff in the two pipelines: the four terms of the reference pipeline per model, the value of the
-   extended pipeline, and how much each difference lowers it.
+3. C_eff in the two pipelines: the four terms of the reference pipeline per model, the terms and the
+   value of the extended pipeline (results/ceff.csv), and how much each difference lowers it.
 4. Drift identity of the four full-scale runs: drift measured at gamma = 0.1 on two batches against
    gamma^2 * D_rep(1).
 5. Price of the block in the reference pipeline: the grid points of Stage B (cross-check included)
@@ -28,6 +28,9 @@ import os
 import sys
 
 import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "results"))
+from ceff import ROWS  # noqa: E402
 
 REPO, EXT = sys.argv[1], sys.argv[2]
 RES = os.path.join(REPO, "otbli", "results")
@@ -58,8 +61,7 @@ dirs = sorted(set(os.path.dirname(p) for p in glob.glob(REPO + "/ot_depth_runs/r
                                                        recursive=True))
               | set(os.path.dirname(p) for p in glob.glob(EXT + "/*_extract/runs/*/summary.json")))
 st = dict(n=0, cells=0, L0=0.0, dL_loss=0.0, n_npz=0, npz_cells=0, dL_npz=0.0, rep=0.0, n_rep=0,
-          ceff=0.0, zero_bad=0, nb=set())
-ext_ceff = {}
+          zero_bad=0, nb=set())
 for d in dirs:
     s = load(d + "/summary.json")
     if not s or "records" not in s or "base_sel_losses" not in s:
@@ -83,11 +85,8 @@ for d in dirs:
             continue
         st["cells"] += 1
         st["dL_loss"] = max(st["dL_loss"], abs(r["dL_raw"] - (r["loss"] - L0)))
-        ext_ceff.setdefault(short(s["model"]), set()).add(round(r["Ceff"], 7))
         bypos.setdefault(p, []).append(r)
     for rs in bypos.values():
-        ce = [r["Ceff"] for r in rs]
-        st["ceff"] = max(st["ceff"], max(ce) - min(ce))
         big = [r for r in rs if r["gamma"] >= 0.01 and r["rep"] > 0]
         if len(big) >= 2:
             ref = max(big, key=lambda r: r["gamma"])
@@ -114,7 +113,6 @@ print(f"  max |dL - (loss(gamma) - L0)|                       = {st['dL_loss']:.
 print(f"  max |dL - mean of paired per-batch differences|     = {st['dL_npz']:.1e}"
       f"  ({st['n_npz']} screens with screen.npz, {st['npz_cells']} grid points)")
 print(f"  max |D_rep(g)/g^2 / (D_rep(g_max)/g_max^2) - 1|     = {st['rep']:.1e}  ({st['n_rep']} grid points, gamma >= 0.01)")
-print(f"  max spread of C_eff over gamma > 0 at one position  = {st['ceff']:.1e}")
 print(f"  records at gamma = 0 with KL or C_eff not zero      = {st['zero_bad']}")
 
 # ----------------------------------------------------------------------------------------------
@@ -215,14 +213,14 @@ print("  reference pipeline (relative to the base model; latency measured), min-
 for m, es in sorted(ref_eff.items()):
     rng = {k: (min(e[k] for e in es), max(e[k] for e in es)) for k in ("flops", "params", "memory", "latency", "C_eff")}
     print(f"    {m:<16} " + "  ".join(f"{k} {a:.4f}-{b:.4f}" for k, (a, b) in rng.items()) + f"  ({len(es)} evaluations)")
-print("  extended pipeline (0.75 x block share of the expanded model; latency measured as zero):")
-for m, v in sorted(ext_ceff.items()):
-    print(f"    {m:<16} C_eff {min(v):.4f}-{max(v):.4f}")
+print("  extended pipeline (0.75 x block share of the expanded model + 0.25 x latency relative to the base model):")
+ext_ceff = {m.lower(): r for m, r in ROWS.items()}
+for m, r in sorted(ext_ceff.items()):
+    print(f"    {m:<16} share {r['param_share']:.4f}  latency {r['latency']:.4f}  C_eff {r['C_eff']:.4f}")
 print("  models with both (relative differences; negative = the extended value is lower):")
 for m in sorted(set(ref_eff) & set(ext_ceff)):
     es = ref_eff[m]
-    ce_x = min(ext_ceff[m])
-    share_x = ce_x / 0.75                                   # block share of the expanded model
+    ce_x, share_x = ext_ceff[m]["C_eff"], ext_ceff[m]["param_share"]
     ce_r = [e["C_eff"] for e in es]
     par_r = [e["params"] for e in es]
     flo_r = [e["flops"] for e in es]

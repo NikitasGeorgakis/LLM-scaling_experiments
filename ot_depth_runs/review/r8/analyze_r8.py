@@ -8,6 +8,7 @@
 
 Writes r8_report.md, r8_results.json, r8_cells.csv and, if matplotlib is
 available, r8_positions_<pool>.pdf/.png. Verdicts follow PLAN.md Section 7.
+C_eff is the value of results/ceff.csv.
 """
 import argparse
 import csv
@@ -22,6 +23,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))       # ot_depth_runs
 sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "results"))
+from ceff import with_ceff  # noqa: E402
 
 ARMS = ("otdus_released", "otdus_aligned", "barycenter", "naive", "copy_next")
 LABEL = {"otdus_released": "OT-DUS, released code",
@@ -68,6 +71,12 @@ def J_terms(r, L0, cfg):
     return cfg["lam_L"] * r["dL_raw"] / eL + rest, rest, eL
 
 
+def retains(r, L0, cfg):
+    """Whether the selection rule keeps the gate of record r against gamma = 0."""
+    return bool(r["feasible"] and J_terms(r, L0, cfg)[0] < 0
+                and r["dL_raw"] < -cfg["delta"])
+
+
 def constrained(r, cfg):
     return (r["KL"] <= cfg["eps_KL"] and r["rep"] <= cfg["eps_rep"]
             and r["Ceff"] <= cfg["eps_eff"])
@@ -81,7 +90,7 @@ def load_pool_runs(dirs):
             if os.path.exists(p):
                 if arm in out:
                     sys.exit(f"{arm} found twice ({out[arm]['_dir']}, {d})")
-                S = json.load(open(p))
+                S = with_ceff(json.load(open(p)))
                 S["_dir"] = d
                 S["_npz"] = dict(np.load(os.path.join(d, arm, "screen.npz")))
                 rp = os.path.join(d, arm, "refine.npz")
@@ -259,12 +268,19 @@ def main():
     oos = (json.load(open(os.path.join(a.oos_dir, "oos.json")))
            if a.oos_dir and os.path.exists(os.path.join(a.oos_dir, "oos.json"))
            else None)
+    if oos:
+        with_ceff(oos, next(iter(pools["primary"].values()))["model"])
+        for e in oos["arms"].values():
+            for c in (e.get("lossonly"), e.get("J")):
+                if c and c["gamma"] > 0:
+                    c["J_retains_on_conf"] = retains(
+                        c["records"][f"{c['gamma']}"], oos["L0_conf"], cfg)
     pre = (json.load(open(a.preflight))
            if a.preflight and os.path.exists(a.preflight) else None)
 
     # ---- cells CSV -----------------------------------------------------------
     with open(os.path.join(a.out, "r8_cells.csv"), "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["pool", "pool_tag", "arm", "i", "gamma", "source", "loss",
                     "dL", "rel", "KL", "rep", "Ceff", "feasible", "constrained",
                     "J", "dL_breakeven"])

@@ -4,9 +4,6 @@
    barycenter      15/15 identical
    naive           15/15 identical
    copy_next       15/15 identical
-== C_eff per (arm, position): latency term ==
-   fwe_sel: cells 75, latency term > 0.01%: 12, max measured latency fraction 0.04%  (param-only Ceff 0.03518)
-   pile_H: cells 75, latency term > 0.01%: 6, max measured latency fraction 2.26%  (param-only Ceff 0.03518)
 == copy_next gamma=1 without position 14 ==
    fwe_sel: mean all 15.45%  mean i<14 4.85%  top-half i=7..13 5.36%  max i<14 6.93%  i=14 163.9%  KL(i=14) 3.950
    pile_H: mean all 15.93%  mean i<14 5.65%  top-half i=7..13 6.09%  max i<14 9.20%  i=14 159.8%  KL(i=14) 4.743

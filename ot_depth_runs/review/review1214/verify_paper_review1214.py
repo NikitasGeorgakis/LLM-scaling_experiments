@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Corrections of 15 Dec 2026 to the paper (external review of 14 Dec 2026): every new number
-that the corrections put in the paper, recomputed from the files of this repository, and, if the
-paper source is given, each statement checked against the recomputed value.
+"""Numbers of the paper on the price of compute, on Llama-3.2-1B, on Pythia and the held-out pools,
+on power and on the pools, recomputed from the files of this repository, and, if the paper source is
+given, each statement checked against the recomputed value.
 
 usage: python3 -I verify_paper_review1214.py <repository root> [<main.tex>] [--out <facts.json>]
 
@@ -10,6 +10,9 @@ about a minute. The paper source is not part of the repository.
 """
 import csv, itertools, json, math, os, re, sys, tarfile, tempfile
 import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "results"))
+from ceff import CEFF  # noqa: E402
 
 ROOT = sys.argv[1]
 TEX = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else None
@@ -34,13 +37,12 @@ with tempfile.TemporaryDirectory() as tmp:
     R345 = unpack("review/r345/r345_results.tgz", tmp)
     R4B = unpack("review/r4b_r1b/r4b_r1b_results.tgz", tmp)
 
-    # ---------------------------------------------------------------- 1. prices of compute (corr. 5)
+    # ---------------------------------------------------------------- 1. prices of compute
     d = 1280; blk = 12 * d * d + 13 * d; nonemb = 36 * blk + 2 * d; total = nonemb + 50257 * d + 1024 * d
-    ceff = json.load(open(os.path.join(OTD, "runs/r9/r1b_kl/C_r1b.json")))["Ceff"]       # 0.018594, as run
-    c_run = 0.5 * ceff
+    c = 0.5 * CEFF["gpt2-large"]               # the efficiency term of J, results/ceff.csv
     lat = json.load(open(os.path.join(R2, "runs/r2_latency/gpt2-large_copy_next_p34.json")))
     lat_vs_base = float(np.median(lat["times_gamma1_s"]) / np.median(lat["times_base_s"]) - 1)
-    ceff_vs_base_full = 0.75 * blk / total + 0.25 * lat_vs_base
+    ceff = 0.75 * blk / (total + blk) + 0.25 * lat_vs_base
     L0 = {"C": json.load(open(os.path.join(OTD, "runs/r9/r1b_kl/C_r1b.json")))["L0"]}
     for p in "ADE":
         L0[p] = json.load(open(os.path.join(OTD, f"review/r1/runs/r1_copy_next_p34_{p}/summary.json")))["L0_sel"]
@@ -48,35 +50,33 @@ with tempfile.TemporaryDirectory() as tmp:
     hoff = {}
     for name, N, frac in (("nonemb", nonemb, blk / nonemb), ("total", total, blk / total)):
         dL = al * A * N ** (-al) * frac
-        hoff[name] = {"dL": dL, **{p: {"pct": 100 * dL / L0[p], "m": dL / L0[p] / c_run} for p in L0}}
+        hoff[name] = {"dL": dL, **{p: {"pct": 100 * dL / L0[p], "m": dL / L0[p] / c} for p in L0}}
     pcts = [hoff[n][p]["pct"] for n in hoff for p in L0]; ms = [hoff[n][p]["m"] for n in hoff for p in L0]
     F["prices_hoff_by_pool"] = {n: {p: hoff[n][p]["m"] for p in L0} for n in hoff}
     kap = 0.076 / 36
-    c_lat = 0.5 * 0.0255                       # C_eff of the reference pipeline (with latency), Section 3.1
-    F["prices"] = {"block_params": blk, "nonemb": nonemb, "total": total, "L0": L0, "Ceff_as_run": ceff,
+    F["prices"] = {"block_params": blk, "nonemb": nonemb, "total": total, "L0": L0, "Ceff": CEFF["gpt2-large"],
                    "hoffmann_dL_nats": [hoff["total"]["dL"], hoff["nonemb"]["dL"]],
                    "hoffmann_pct_range": [min(pcts), max(pcts)], "hoffmann_m_range": [min(ms), max(ms)],
-                   "kaplan_rel": kap, "kaplan_m": kap / c_run,
-                   "steeper_kaplan": [c_run / kap, c_lat / kap],
-                   "steeper_hoffmann": [c_run / (max(pcts) / 100), c_lat / (min(pcts) / 100)],
-                   "latency_vs_base": lat_vs_base, "Ceff_fully_vs_base": ceff_vs_base_full}
+                   "kaplan_rel": kap, "kaplan_m": kap / c, "steeper_kaplan": c / kap,
+                   "steeper_hoffmann": [c / (max(pcts) / 100), c / (min(pcts) / 100)],
+                   "latency_vs_base": lat_vs_base, "Ceff_recomputed": ceff}
 
-    # ---------------------------------------------------------------- 2. break-even multiplier of R1b, first batch (corr. 5)
+    # ---------------------------------------------------------------- 2. break-even multiplier of R1b, first batch
     z = np.load(os.path.join(OTD, "runs/r9/r1b_kl/C_r1b_per_batch.npz"))
     base = z["base"].astype(np.float64); dd = z["loss"][0].astype(np.float64) - base
     kl1, rep1, g = float(z["kl"][0][0]), float(z["rep"][0][0]), float(z["gammas"][0])
     P1 = 2 * kl1 + rep1 + 0.01 * g * g
-    mstar = lambda dm, l0: (-dm / (abs(l0) + 1e-8) - P1) / c_run
+    mstar = lambda dm, l0: (-dm / (abs(l0) + 1e-8) - P1) / c
     rng = np.random.default_rng(0); idx = rng.integers(0, dd.size, size=(10000, dd.size))
     mb = np.array([mstar(dd[i].mean(), base[i].mean()) for i in idx])
     F["r1b_mstar_first"] = {"m": mstar(dd.mean(), base.mean()), "ci": [float(np.percentile(mb, 2.5)), float(np.percentile(mb, 97.5))],
-                            "p_below_kaplan": float((mb < kap / c_run).mean())}
+                            "p_below_kaplan": float((mb < kap / c).mean())}
     kf = json.load(open(os.path.join(OTD, "review/r9/analysis/outputs/r1b_kl_facts.json")))["facts"]
     F["r1b_mstar_all"] = {"m": kf["C_r1b"]["screen"]["break_even_all"], "ci": kf["C_r1b"]["rows"]["0.1"]["m_star_all_ci"]}
     F["mstar_by_pool"] = {p: {"first": kf[k]["screen"]["break_even_first"], "all": kf[k]["screen"]["break_even_all"]}
                           for p, k in (("A", "A_r1"), ("D", "D_r1"), ("E", "E_r1"), ("C", "C_r1b"))}
 
-    # ---------------------------------------------------------------- 3. R8: simultaneous bounds (corr. 7), counts (corr. 1), copy (corr. 6)
+    # ---------------------------------------------------------------- 3. R8: simultaneous bounds, counts, copy
     def r8cells(sub):
         out = []
         for a in sub:
@@ -118,7 +118,7 @@ with tempfile.TemporaryDirectory() as tmp:
     F["r8_copy_oos"] = {"d": cn["dL_conf"], "share_of_delta": abs(cn["dL_conf"]) / 1e-3,
                         "ci_pct": [100 * x / oos["L0_conf"] for x in cn["ci"]]}
 
-    # ---------------------------------------------------------------- 4. R8 alignment diagnostics (corr. 16; R8 files only)
+    # ---------------------------------------------------------------- 4. R8 alignment diagnostics (R8 files only)
     dg = json.load(open(os.path.join(OTD, "runs/r8/fwe_sel_otdus/otdus_diagnostics.json")))
     P7 = ["self_attn.q_proj.weight", "self_attn.k_proj.weight", "self_attn.v_proj.weight", "self_attn.o_proj.weight",
           "mlp.gate_proj.weight", "mlp.up_proj.weight", "mlp.down_proj.weight"]
@@ -141,7 +141,7 @@ with tempfile.TemporaryDirectory() as tmp:
     F["r8_diag"] = {"max_dev_half": dev, "max_dev_all": max(dev.values()), "stops": stops, "stops_at_iteration_0": at_it0,
                     "aligned_ratio_at_stops": [min(stop_ratio), max(stop_ratio)]}
 
-    # ---------------------------------------------------------------- 5. Kendall, exact one-sided p (corr. 2)
+    # ---------------------------------------------------------------- 5. Kendall, exact one-sided p
     def p_exact_ge(tau, n=9):
         M = n * (n - 1) // 2; S0 = round(tau * M); cnt = 0; tot = 0
         for perm in itertools.permutations(range(n)):
@@ -159,7 +159,7 @@ with tempfile.TemporaryDirectory() as tmp:
     kend["first_execution"] = {"tau": -24 / 36, "p": p_exact_ge(-24 / 36)}
     F["kendall"] = kend
 
-    # ---------------------------------------------------------------- 6. Pythia on D (corr. 9), 529 cells (corr. 18)
+    # ---------------------------------------------------------------- 6. Pythia on D, 529 cells
     dpool = {}
     for mname in ("410m", "1.4b"):
         zz = np.load(os.path.join(R4B, f"runs/r4b_e2_pythia-{mname}_D/screen.npz"), allow_pickle=False)
@@ -184,7 +184,7 @@ with tempfile.TemporaryDirectory() as tmp:
                              "distinct": n552 - (dup.shape[0] if np.array_equal(dup, dup2) else 0),
                              "all_increase_at_gamma1": all(b for v in cnt.values() for _, b in v)}
 
-    # ---------------------------------------------------------------- 7. GPT-2 Large barycenter on H: max-t (corr. 22)
+    # ---------------------------------------------------------------- 7. GPT-2 Large barycenter on H: max-t
     zz = np.load(os.path.join(R4B, "runs/r4b_gpt2_bary_H/screen.npz"), allow_pickle=False)
     gam = [float(x) for x in zz["gammas"]]; gi = gam.index(0.1); D = zz["diffs"][:, gi, :].astype(np.float64)
     rng = np.random.default_rng(0); n = D.shape[1]; pt = 0
@@ -206,7 +206,7 @@ with tempfile.TemporaryDirectory() as tmp:
     mx = json.load(open(os.path.join(OTD, "runs/e5_maxt/maxt_report.json")))
     F["e5_mc_error"] = math.sqrt(0.0465 * (1 - 0.0465) / 10000)
 
-    # ---------------------------------------------------------------- 8. E6 power and accuracy facts (corr. 4, 21)
+    # ---------------------------------------------------------------- 8. E6 power and accuracy facts
     pw = json.load(open(os.path.join(OTD, "review/stats/power_sim_e6a.json")))
     e6 = {}
     for mname, key in (("410m", "D=0.088"), ("1b", "D=0.124")):
@@ -231,19 +231,19 @@ with tempfile.TemporaryDirectory() as tmp:
     e6["E6b"] = {"questions": nq, "mmlu": nm, "mmlu_share": nm["1b"] / nq["1b"], "mmlu_base_acc": accm}
     F["e6"] = e6
 
-    # ---------------------------------------------------------------- 9. pools: documents evaluated, boundaries (corr. 10, 11)
+    # ---------------------------------------------------------------- 9. pools: documents evaluated, boundaries
     pt_ = json.load(open(os.path.join(OTD, "review/r9/analysis/outputs/pool_tokens_facts.json")))
     F["docs_evaluated_gpt2"] = {x["pool"]: x["documents"] for x in pt_["rows"] if x["tokenizer"] == "gpt2"}
     man = json.load(open(os.path.join(OTD, "pools/manifest.json")))["latest"]
     F["pool_bounds"] = {x["name"]: [x["source_index_start"], x["source_index_end"]] for x in man["pools"]}
     F["pool_min_chars"] = man["min_chars"]
 
-    # ---------------------------------------------------------------- 10. Table 8, random seeds (corr. 15)
+    # ---------------------------------------------------------------- 10. random seeds
     rows = {x["method"]: x for x in csv.DictReader(open(os.path.join(ROOT, "otbli/results/gpt2_baseline_comparison/gpt2_fixed_position_baseline_comparison.csv")))}
     F["random_seeds"] = {k: {"gamma": float(v["selected_gamma"]), "sel": float(v["selection_dL"]), "conf": float(v["confirmation_dL"])}
                          for k, v in rows.items() if k.startswith("random_native_s")}
 
-    # ---------------------------------------------------------------- 11. revisions (TODO-DATA)
+    # ---------------------------------------------------------------- 11. revisions
     F["revisions"] = {"fineweb_edu": json.load(open(os.path.join(OTD, "pools_r8/manifest.json")))["revision"],
                       "r9_readme": re.findall(r"`([0-9a-f]{40})`", open(os.path.join(OTD, "review/r9/README.md")).read())}
 
@@ -267,21 +267,20 @@ def check(name, ok_value, *snippets):
 P = F["prices"]; M1 = F["r1b_mstar_first"]; M2 = F["r1b_mstar_all"]
 check("Hoffmann: 0.11--0.16% of L0", r(P["hoffmann_pct_range"][0], 2) == "0.11" and r(P["hoffmann_pct_range"][1], 2) == "0.16",
       "$0.11$--$0.16\\%$ at fixed data")
-check("Hoffmann: m = 0.12--0.17", r(P["hoffmann_m_range"][0], 2) == "0.12" and r(P["hoffmann_m_range"][1], 2) == "0.17",
-      "by $0.12$--$0.17$ for GPT-2 Large, depending on the pool", "and $m=0.12$--$0.17$")
+check("Hoffmann: m = 0.09--0.13", r(P["hoffmann_m_range"][0], 2) == "0.09" and r(P["hoffmann_m_range"][1], 2) == "0.13",
+      "by $0.09$--$0.13$ for GPT-2 Large, depending on the pool", "and $m=0.09$--$0.13$")
 check("Hoffmann: 3.3--3.8e-3 nats", r(P["hoffmann_dL_nats"][0] * 1e3, 1) == "3.3" and r(P["hoffmann_dL_nats"][1] * 1e3, 1) == "3.8",
       "$3.3$--$3.8\\times10^{-3}$ nats for one block of GPT-2 Large")
-check("J four to six times steeper than Kaplan", round(P["steeper_kaplan"][0]) == 4 and round(P["steeper_kaplan"][1]) == 6,
-      "four to six times more steeply than the rate of \\citet{kaplan}")
-check("J six to twelve times steeper than Hoffmann", round(P["steeper_hoffmann"][0]) == 6 and round(P["steeper_hoffmann"][1]) == 12,
-      "six to twelve times more steeply than that of \\citet{chinchilla}")
-check("abstract: at least four times", P["steeper_kaplan"][0] >= 4 and P["steeper_hoffmann"][0] >= 4, "least four times more steeply")
-check("R1b m* first batch 0.19 [0.08, 0.34], P(below Kaplan) 0.72",
-      r(M1["m"], 2) == "0.19" and r(M1["ci"][0], 2) == "0.08" and r(M1["ci"][1], 2) == "0.34" and r(M1["p_below_kaplan"], 2) == "0.72",
-      "multiplier is $0.19$ (CI$_{95}$ $[0.08,0.34]$)", "CI$_{95}$ $[0.08,0.34]$ for the out-of-sample cell (R1b, $m^{*}=0.193$)",
+check("J six times steeper than Kaplan, 8--11.5 times steeper than Hoffmann", round(P["steeper_kaplan"]) == 6
+      and round(P["steeper_hoffmann"][0]) == 8 and r(P["steeper_hoffmann"][1], 1) == "11.5",
+      "$J$ prices compute six times more steeply than the rate of \\citet{kaplan} and $8$--$11.5$ times more steeply "
+      "than that of \\citet{chinchilla}")
+check("R1b m* first batch 0.14 [0.06, 0.25], P(below Kaplan) 0.72",
+      r(M1["m"], 3) == "0.142" and r(M1["ci"][0], 2) == "0.06" and r(M1["ci"][1], 2) == "0.25" and r(M1["p_below_kaplan"], 2) == "0.72",
+      "multiplier is $0.14$ (CI$_{95}$ $[0.06,0.25]$)", "CI$_{95}$ $[0.06,0.25]$ for the cell evaluated out of sample at $\\gamma=0.1$ ($m^{*}=0.142$)",
       "with bootstrap probability $0.72$")
-check("R1b m* all batches 0.13 [0.03, 0.26]", r(M2["m"], 2) == "0.13" and r(M2["ci"][0], 2) == "0.03" and r(M2["ci"][1], 2) == "0.26",
-      "it is $0.13$ ($[0.03,0.26]$)")
+check("R1b m* all batches 0.10 [0.02, 0.19]", r(M2["m"], 2) == "0.10" and r(M2["ci"][0], 2) == "0.02" and r(M2["ci"][1], 2) == "0.19",
+      "it is $0.10$ ($[0.02,0.19]$)")
 mp = F["mstar_by_pool"]; kapm = P["kaplan_m"]
 hmp = {p: [F["prices_hoff_by_pool"][n][p] for n in ("nonemb", "total")] for p in "ACDE"}
 ps = json.load(open(os.path.join(OTD, "review/stats/price_sensitivity.json")))
@@ -293,8 +292,9 @@ check("at either rate only A retained (first batch); between the two rates out o
       and mp["D"]["all"] > max(kapm, max(hmp["D"])),
       "At either, only \\texttt{copy\\_next} at position~34 on pool~A would be retained", "between the two rates",
       "and pool~D would be retained as well")
-check("Table 6: C_eff fully vs base 0.0258", r(P["Ceff_fully_vs_base"], 4) == "0.0258" and r(P["latency_vs_base"] * 100, 2) == "2.68",
-      "$\\Ceff=0.75\\times0.0254+0.25\\times0.0268=0.0258$")
+check("C_eff of GPT-2 Large: 0.0253, latency 2.68%", r(P["Ceff_recomputed"], 4) == "0.0253" and r(P["latency_vs_base"] * 100, 2) == "2.68"
+      and abs(P["Ceff_recomputed"] - CEFF["gpt2-large"]) < 5e-6,
+      "GPT-2 L, \\texttt{copy\\_next} at 34 & 0.0248 & $+2.68\\%$ & 0.0253")
 R8p, R8h = F["r8_primary"], F["r8_pile"]
 check("R8 simultaneous lower bounds -5.2e-4 (-0.022%), Pile -0.027%",
       r(R8p["min_lower_nats"] * 1e4, 1) == "-5.2" and r(R8p["min_lower_pct"], 3) == "-0.022" and r(R8h["min_lower_pct"], 3) == "-0.027"
@@ -304,7 +304,7 @@ C8 = F["r8_counts"]
 check("R8 840 = 750 + 15 x 6; six new gates 0.05--0.75",
       C8["primary_gt0"] == 840 and C8["screen"] == 750 and C8["refine"] == 90 and C8["refined_cells"] == 15
       and C8["new_gammas"] == [0.05, 0.075, 0.15, 0.3, 0.4, 0.75],
-      "so R8 has $750+15\\times6=840$ cells", "six fixed gates\n($0.05$--$0.75$)")
+      "$750+15\\times6=840$ grid points")
 check("R8 copy: 18% of delta, not material", r(F["r8_copy_oos"]["share_of_delta"] * 100, 0) == "18",
       "and $18\\%$ of\n$\\delta$", "detectable but not\nmaterial")
 DG = F["r8_diag"]
@@ -320,7 +320,7 @@ check("Kendall exact one-sided p: 0.978, 0.997, 0.090 (and the figure data)",
       "exact one-sided $p=0.978$", "exact one-sided $p=0.997$", "$\\tau=-0.667$, $p=0.997$")
 DP = F["pythia_D"]
 check("Pythia on D: at most 0.0014% (58 and 50 cells)", max(r(v["pct"], 4) for v in DP.values()) == "0.0014"
-      and DP["410m"]["cells_neg"] == 58 and DP["1.4b"]["cells_neg"] == 50, "$\\le0.0014^{\\dagger}$", "at most $0.0014\\%$")
+      and DP["410m"]["cells_neg"] == 58 and DP["1.4b"]["cells_neg"] == 50, "at most $0.0014\\%$")
 PF = F["pythia_full_grid"]
 check("529 distinct Pythia cells, all raise the loss at gamma = 1",
       PF["cells_listed"] == 552 and PF["duplicate_410m_final_on_H"] and PF["distinct"] == 529 and PF["all_increase_at_gamma1"],
@@ -328,14 +328,14 @@ check("529 distinct Pythia cells, all raise the loss at gamma = 1",
 H = F["gpt2_H_maxt"]
 check("GPT-2 L on H: 16 pointwise, 13 with max-t, 106 of 350 (p_global 0.0004)",
       H["pointwise"] == 16 and H["maxt_35"] == 13 and H["cells"] == 350 and H["maxt_all"] == 106 and r(H["p_global_all"], 4) == "0.0004",
-      "(13 after a max-$t$ correction)", "13 remain, and over all 350 cells 106", "($p_{\\mathrm{global}}=0.0004$)")
+      "16 of 35 positions (two of them marginally)", "13 remain, and over all 350 grid points 106 ($p_{\\mathrm{global}}=0.0004$)")
 check("E5: Monte Carlo error of p_global 0.002", r(F["e5_mc_error"], 3) == "0.002", "$p_{\\mathrm{global}}=0.047$: $0.002$")
 E = F["e6"]
 check("E6 power: 0.998 and 0.989 (S2); S1 split 0.947 x 0.808, 0.887 x 0.729",
       r(E["410m"]["S2_power"], 3) == "0.998" and r(E["1b"]["S2_power"], 3) == "0.989"
       and r(E["410m"]["S1_sel"], 3) == "0.947" and r(E["1b"]["S1_sel"], 3) == "0.887"
       and r(E["410m"]["S1_conf_given_sel"], 3) == "0.808" and r(E["1b"]["S1_conf_given_sel"], 3) == "0.729",
-      "$0.989$--$0.998$ otherwise", "probability $0.998$ (410m) and\n$0.989$ (1b)", "(retention $0.947$ and $0.887$, then confirmation $0.808$ and\n$0.729$)")
+      "(retention $0.947$ and $0.887$, then confirmation $0.808$ and $0.729$), and $0.998$ and $0.989$ under S2")
 check("E6 threshold 1.26 (1b), delta (410m); gamma^2 term 0.43--0.48 points",
       r(E["1b"]["thr_points"], 2) == "1.26" and E["410m"]["eff_threshold_points"] < 1.0 and r(E["410m"]["gamma2_points_at_1"], 2) == "0.43"
       and r(E["1b"]["gamma2_points_at_1"], 2) == "0.48" and r(E["1b"]["A0"] * 100, 2) == "47.65" and r(E["1b"]["Ceff"], 4) == "0.0530",
@@ -351,14 +351,15 @@ check("E6b: 9183 of 9783 questions from MMLU (94%), base accuracy 0.23",
       "9183 of the 9783 questions ($94\\%$) are from MMLU", "(accuracy $0.23$)")
 DE = F["docs_evaluated_gpt2"]
 check("documents behind the evaluated tokens: 176, 88, 177",
-      DE["pool_A"] == 176 and DE["D_sel"] == 88 and DE["E_sel"] == 177, "come from 176, 88\nand 177 documents",
+      DE["pool_A"] == 176 and DE["D_sel"] == 88 and DE["E_sel"] == 177, "evaluated tokens from 176, 88 and 177 documents",
       "A & 176 & 3.034", "D & 88 & 2.368", "E & 177 & 2.447")
 B = F["pool_bounds"]
 check("pool boundaries in the unshuffled stream; 200-character minimum",
       B == {"C_final": [900, 3955], "D_sel": [3955, 5478], "E_sel": [5478, 7007], "G_pile": [7007, 10068]} and F["pool_min_chars"] == 200,
-      "$[900,3955)$, $[3955,5478)$, $[5478,7007)$ and\n$[7007,10068)$")
+      "unshuffled stream $[900,3955)$", "$[3955,5478)$", "$[5478,7007)$", "unshuffled stream $[7007,10068)$",
+      "documents shorter than 200 characters are skipped")
 RS = F["random_seeds"]
-check("Table 8: seed 2 the only one with d < 0; seeds 1, 3, 4 select 0; seed 0 (gamma 0.5) d = +9e-5",
+check("random seeds: seed 2 the only one with d < 0; seeds 1, 3, 4 select 0; seed 0 (gamma 0.5) d = +9e-5",
       RS["random_native_s2"]["conf"] < 0 and all(RS[f"random_native_s{s}"]["gamma"] == 0.0 for s in (1, 3, 4))
       and RS["random_native_s0"]["gamma"] == 0.5 and r(RS["random_native_s0"]["conf"] * 1e5, 0) == "9"
       and RS["random_native_s0"]["sel"] < RS["random_native_s2"]["sel"],
@@ -366,7 +367,7 @@ check("Table 8: seed 2 the only one with d < 0; seeds 1, 3, 4 select 0; seed 0 (
 RV = F["revisions"]
 check("revisions: FineWeb-Edu 87f0914; R9 downloads 32b71b1, fedc38a, 9879c9b",
       RV["fineweb_edu"].startswith("87f0914") and [x[:7] for x in RV["r9_readme"]][:3] == ["32b71b1", "fedc38a", "9879c9b"],
-      "FineWeb-Edu \\texttt{87f0914}", "(\\texttt{32b71b1},\n\\texttt{9879c9b}, \\texttt{fedc38a})")
+      "\\texttt{87f0914}", "(\\texttt{32b71b1})", "410m \\texttt{9879c9b}", "1.4b \\texttt{fedc38a}")
 
 for name, v, found in checks:
     status = "ok" if v and found is not False else "FAIL"

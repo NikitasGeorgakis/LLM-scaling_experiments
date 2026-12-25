@@ -6,13 +6,15 @@ usage: python3 -I r1b_kl_facts.py <runs/r9/r1b_kl> [<out.json>]
 For every file written by r9_r1b_kl.py:
   1. integrity: the per-batch losses reproduce the stored R1b / R1 runs, and the
      first-batch KL and D_rep equal the stored single-batch values;
-  2. the script's arithmetic: J, P, r, m* recomputed from <tag>_per_batch.npz;
+  2. the script's arithmetic: P, r and the bootstrap interval of P recomputed from
+     <tag>_per_batch.npz;
   3. per gate: KL and D_rep, first batch against the mean of all batches;
      feasibility and J with each; break-even multiplier m* = (r - P) / c;
   4. per screen: break-even multiplier of the screen, the largest m* over
      the feasible gates with a loss reduction (first batch / all batches).
 Constants are those of GateConfig (lambda_KL/eps_KL = 2, lambda_rep/eps_rep = 1,
-lambda_eff/eps_eff = 0.5, lambda_gamma = 0.01; bounds 0.05, 0.05, 0.10).
+lambda_eff/eps_eff = 0.5, lambda_gamma = 0.01; bounds 0.05, 0.05, 0.10). C_eff is
+that of results/ceff.csv; J, m* and the shortfall, and their intervals, use it.
 """
 import glob
 import json
@@ -21,12 +23,17 @@ import sys
 
 import numpy as np
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "results"))
+from ceff import CEFF, of  # noqa: E402
+
 LAM_KL, LAM_REP, LAM_EFF, LAM_G = 2.0, 1.0, 0.5, 0.01
 EPS_L = 1e-8
 B_KL, B_REP, B_EFF = 0.05, 0.05, 0.10
-# exchange rates of the paper (Section 4.2, Figure 3): GPT-2 Large 0.227 (Kaplan),
-# the band over the five models 0.23-0.28; Figure 3 steps at 1/4 and 1/10.
-M_GPT2L, M_BAND = 0.227, (0.23, 0.28)
+# exchange rate of the scaling law of Kaplan et al. (alpha_N = 0.076; one block is 1/L of the
+# non-embedding parameters) as a multiplier of lambda_eff: GPT-2 Large, and the band over five models
+RATE = {m: (0.076 / n) / (LAM_EFF * CEFF[m]) for m, n in {
+    "gpt2-large": 36, "pythia-410m": 24, "pythia-1b": 16, "pythia-1.4b": 24, "pythia-2.8b": 32}.items()}
+M_GPT2L, M_BAND = RATE["gpt2-large"], (min(RATE.values()), max(RATE.values()))
 
 
 def terms(dm, L0, kl, rep, g, ceff):
@@ -34,6 +41,20 @@ def terms(dm, L0, kl, rep, g, ceff):
     P = LAM_KL * kl + LAM_REP * rep + LAM_G * g * g
     c = LAM_EFF * ceff
     return r, P, c
+
+
+def intervals(d, base, kl, rep, g, ceff, seed, n):
+    """Percentile bootstrap over batches, all four quantities resampled together (as r9_r1b_kl.py)."""
+    idx = np.random.default_rng(seed).integers(0, base.size, size=(n, base.size))
+    r, P, c = terms(d[idx].mean(1), base[idx].mean(1), kl[idx].mean(1), rep[idx].mean(1), g, ceff)
+    J = P + c - r
+    with np.errstate(divide="ignore", invalid="ignore"):
+        short = np.where(r > 0, (P + c) / r, np.inf)
+
+    def q(x):
+        return [float(np.percentile(x, 2.5)), float(np.percentile(x, 97.5))]
+    return {"P": q(P), "J": q(J), "shortfall": q(short), "m_star": q((r - P) / c),
+            "P_J_positive": float((J > 0).mean())}
 
 
 def feasible(dm, kl, rep, ceff):
@@ -55,9 +76,9 @@ def main():
         gam = [float(g) for g in Z["gammas"]]
         base, loss, kl, rep = Z["base"], Z["loss"], Z["kl"], Z["rep"]
         d = loss - base[None, :]
-        L0, ceff, nb = float(base.mean()), float(S["Ceff"]), base.size
+        L0, ceff, nb = float(base.mean()), of(S["model"]), base.size
         print(f"\n=== {tag}: {S['model']} {S['construction']}@{S['position']}, "
-              f"{nb} batches, L0={L0:.6f}, C_eff={ceff:.6g} ({S['Ceff_source']})")
+              f"{nb} batches, L0={L0:.6f}, C_eff={ceff:.4f}")
 
         # ---- 1. integrity ---------------------------------------------------
         ck, integ = S["checks"], {}
@@ -99,9 +120,9 @@ def main():
             r_, P1, c = terms(dm, L0, k1, r1, g, ceff)
             _, Pa, _ = terms(dm, L0, ka, ra, g, ceff)
             R = S["rows"][f"{g}"]
-            arith = max(arith, abs(R["J_all_batches"] - (Pa + c - r_)),
-                        abs(R["J_first_batch"] - (P1 + c - r_)),
-                        abs(R["m_star"] - (r_ - Pa) / c))
+            ci = intervals(d[k], base, kl[k], rep[k], g, ceff, 1000 + k, S["args"]["boot"])
+            arith = max([arith, abs(R["r"] - r_), abs(R["P_all_batches"] - Pa), abs(R["P_first_batch"] - P1)]
+                        + [abs(x - y) for x, y in zip(R["P_ci"], ci["P"])])
             rows[f"{g}"] = {
                 "gamma": g, "dL": dm, "dL_rel_pct": 100 * dm / L0,
                 "KL_first": k1, "KL_mean": ka, "KL_sd": float(kl[k].std(ddof=1)),
@@ -110,13 +131,13 @@ def main():
                 "rep_first": r1, "rep_mean": ra, "rep_ratio_mean_first": ra / r1 if r1 > 0 else None,
                 "feasible_first": feasible(dm, k1, r1, ceff),
                 "feasible_all": feasible(dm, ka, ra, ceff),
-                "J_first": P1 + c - r_, "J_all": Pa + c - r_, "J_all_ci": R["J_ci"],
-                "P_J_positive": R["P_J_positive"],
+                "J_first": P1 + c - r_, "J_all": Pa + c - r_, "J_all_ci": ci["J"],
+                "P_J_positive": ci["P_J_positive"],
                 "KL_share_of_penalties_all": (LAM_KL * ka) / (Pa + c),
                 "m_star_first": (r_ - P1) / c, "m_star_all": (r_ - Pa) / c,
-                "m_star_all_ci": R["m_star_ci"],
+                "m_star_all_ci": ci["m_star"],
                 "shortfall_all": (Pa + c) / r_ if r_ > 0 else None,
-                "shortfall_all_ci": R["shortfall_ci"]}
+                "shortfall_all_ci": ci["shortfall"]}
         print(f"  arithmetic: max |stored - recomputed| = {arith:.2e}")
         ok_all &= arith < 1e-9
 

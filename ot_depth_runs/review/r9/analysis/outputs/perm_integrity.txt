@@ -1,15 +1,15 @@
 == review/r9/INPUTS.sha256
   40 files listed; 30 expected inputs
   [ok] the 30 expected inputs are listed with the expected hashes
-  [ok] review/r9/PLAN.md as committed
-  [ok] r9_common.py as committed
-  [ok] r9_perm.py as committed
-  [ok] r9_r8pos6.py as committed
-  [ok] r9_r1b_kl.py as committed
-  [ok] r9_pool_tokens.py as committed
-  [ok] r9_perm.sbatch as committed
-  [ok] r9_r8pos6.sbatch as committed
-  [ok] r9_r1b_kl.sbatch as committed
+  [ok] review/r9/PLAN.md as at tag v2.2
+  [ok] r9_common.py as at tag v2.2
+  [ok] r9_perm.py as at tag v2.2
+  [ok] r9_r8pos6.py as at tag v2.2
+  [ok] r9_r1b_kl.py as at tag v2.2
+  [ok] r9_pool_tokens.py as at tag v2.2
+  [ok] r9_perm.sbatch as at tag v2.2
+  [ok] r9_r8pos6.sbatch as at tag v2.2
+  [ok] r9_r1b_kl.sbatch as at tag v2.2
   [ok] otbli/otbli/config.py (recorded as /home/georgaki/otbli/otbli/config.py) as committed
 
 == gpt2-large

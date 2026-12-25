@@ -11,6 +11,7 @@ review/r4b_r1b/r4b_r1b_results.tgz): the earlier, independent count of pool
 A's tokens by Pile subset behind the paper's composition table.
 """
 import json
+import math
 import sys
 
 KF = json.load(open(sys.argv[1]))["facts"]
@@ -31,7 +32,7 @@ ABBR = {"Pile-CC": "CC", "PubMed Abstracts": "PubMed", "StackExchange": "SE",
 POOL = {"pool_A": "A", "C_final": "C", "D_sel": "D", "E_sel": "E", "H_sel": "$H$",
         "L_sel": "$L_{\\mathrm{sel}}$", "L_conf": "$L_{\\mathrm{conf}}$"}
 TOKN = {"gpt2": "GPT-2", "pythia": "Pythia", "llama": "Llama-3.2"}
-MRATE = 0.23          # exchange rate of Section 4.2 for GPT-2 Large (Kaplan et al.)
+MRATE = round(json.load(open(sys.argv[1]))["constants"]["m_gpt2l"], 2)     # exchange rate for GPT-2 Large (Kaplan et al.)
 
 
 def f(x, d):
@@ -69,11 +70,12 @@ klr_txt = {"A": f"{klr['A'][0]:.1f}--{klr['A'][1]:.1f}", "C": f"{klr['C'][0]:.1f
            "E": f"{klr['E'][0]:.1f}--{klr['E'][1]:.1f}",
            "D": f"{klr['D'][0]:.2f}--{klr['D'][1]:.2f}"}
 rep = {k: f(S[k]["rep_ratio_range"][0], 2) for k in S}
-m1 = {k: f(S[k]["break_even_first"], 2) for k in S}
-ma = {k: f(S[k]["break_even_all"], 2) for k in S}
+m1 = {k: f(S[k]["break_even_first"], 3 if k == "E" else 2) for k in S}
+ma = {k: f(S[k]["break_even_all"], 3 if k == "E" else 2) for k in S}
+kl_lo, kl_hi = min(v[0] for v in klr.values()), max(v[1] for v in klr.values())
 
 rows3 = []
-for k, F, lab in (("A", A, "A"), ("D", D, "D"), ("E", E, "E"), ("C", C, "C (R1b)")):
+for k, F, lab in (("A", A, "A"), ("D", D, "D"), ("E", E, "E"), ("C", C, "C")):
     s = S[k]
     R = F["rows"][f"{s['at_gamma_all']}"]
     lo, hi = R["m_star_all_ci"]
@@ -83,43 +85,46 @@ for k, F, lab in (("A", A, "A"), ("D", D, "D"), ("E", E, "E"), ("C", C, "C (R1b)
                  f"{f(R['KL_ratio_mean_first'], 2)} & ${sg(s['J_all_min'], 4)}$ \\\\")
 
 flip_txt = "$, $".join(f"{g:g}" for g in flips)
-sec3 = rf"""\subsection{{KL and $\Drep$ on every batch (R9)}}\label{{sec:allbatch}}
+sec3 = rf"""\subsection{{KL and $\Drep$ on every batch}}\label{{sec:allbatch}}
 
-\slot[1]{{optional connecting text: the one-batch estimate of KL matters only near break-even}}
+\qa{{The screens estimate KL and $\Drep$ on the first batch of a pool. Would
+the verdict of the cell nearest break-even change with estimates on every
+batch?}}{{No: $J$ stays positive at every gate on every pool. The estimate of
+KL on one batch is noisy (over every batch KL is ${kl_lo:.2f}$ to ${kl_hi:.0f}$ times as
+large), which moves the break-even price of that cell, not its verdict.}}
 
-\begin{{res}}
-\item \textbf{{Question and design.}} The selection code estimates KL and
-$\Drep$ on the first batch of a pool only. This exploratory check
-re-evaluates the closest cell, \texttt{{copy\_next}} at position~34 of GPT-2
-Large, on every batch: on pool~C at R1b's gate ($\gamma=0.1$, {nC}
-batches) and on pools A, D and E at the {nG} gates of R1 ({nA} batches).
-\src{{R9}}
-\item \textbf{{Reproduced exactly.}} The per-batch losses equal those of R1b
-and of the R1 screens (largest difference~0), the first-batch KL and
-$\Drep$ equal the stored values, and the rebuilt candidate is identical to
-the locked one.
-\item \textbf{{One batch is a noisy estimate.}} Averaged over all batches, KL
+\paragraph{{Design.}} This exploratory check re-evaluates the closest cell,
+\texttt{{copy\_next}} at position~34 of GPT-2 Large, with KL and $\Drep$ on
+every batch: on pool~C at the gate fixed in advance ($\gamma=0.1$, {nC}
+batches) and on pools A, D and E at the {nG} gates of its full-grid screens
+({nA} batches). The per-batch losses equal those of the evaluation on pool~C
+and of those screens (largest difference~0), the first-batch
+KL and $\Drep$ equal the stored values, and the rebuilt candidate is
+identical to the locked one.
+
+\paragraph{{One batch is a noisy estimate.}} Averaged over all batches, KL
 is {klr_txt['A']} times its first-batch value on pool~A, {klr_txt['C']} times on
 C, {klr_txt['E']} times on E and {klr_txt['D']} times on D, whose first batch
 is atypical; for $\Drep$ the factors are {rep['A']}, {rep['C']}, {rep['E']} and
 {rep['D']}.
-\item \textbf{{No verdict changes at the pre-specified price.}} With both
+
+\paragraph{{No verdict changes at the pre-specified price.}} With both
 measured on every batch, $J>0$ at every gate on every pool (smallest
 ${sg(Jmins[Jmin_pool], 4)}$, pool~{Jmin_pool}). Feasibility changes only on
 pool~D, at $\gamma={flip_txt}$, from infeasible to feasible, where
 $J\ge{sg(Jflip, 3)}$. At $\gamma\le0.1$ the KL term is at most
-{round(100 * share_small):d}\% of the penalty terms of $J$, at $\gamma\ge0.5$ at
-least {int(100 * share_large):d}\%.
-\item \textbf{{The break-even multipliers move}} (Table~\ref{{tab:allbatch}}):
+{math.ceil(100 * share_small):d}\% of the penalty terms of $J$, at $\gamma\ge0.5$ at
+least {math.floor(100 * share_large):d}\%.
+
+\paragraph{{The break-even multipliers move}} (Table~\ref{{tab:allbatch}}):
 from {m1['A']} to {ma['A']} on pool~A, from {m1['D']} to {ma['D']} on D, from
 {m1['E']} to {ma['E']} on E, and from {m1['C']} to {ma['C']} out of sample. At the
 exchange rate of Section~\ref{{sec:price}} for GPT-2 Large ($m={MRATE}$) the
 copy would be retained on pools A and D, not on E or out of sample; the
 intervals are wide, and only that of pool~E lies below ${MRATE}$.
-\end{{res}}
 
-\begin{{table}}[!htbp]\centering\footnotesize
-\caption{{KL and $\Drep$ on every batch (R9): \texttt{{copy\_next}} at
+\begin{{table}}[!htbp]
+\caption{{KL and $\Drep$ on every batch: \texttt{{copy\_next}} at
 position~34 of GPT-2 Large. $m^*$: break-even multiplier of
 $\lambda_{{\mathrm{{eff}}}}$, the largest $(r-P)/c$ over the feasible gates with
 $\dL<0$, where $J=P+c-r$ with $r$ the loss term, $c$ the efficiency term and
@@ -128,7 +133,8 @@ in the screens; all batches: averaged over every batch. CI$_{{95}}$:
 percentile bootstrap over batches, all quantities resampled together
 (10{{,}}000 resamples). KL ratio: all batches over first batch, at the gate of
 the all-batch $m^*$. Smallest $J$: over all gates, all batches. Pool~C:
-R1b's gate only.}}\label{{tab:allbatch}}
+the gate fixed in advance only.}}\label{{tab:allbatch}}
+\begin{{center}}\footnotesize
 \setlength{{\tabcolsep}}{{4pt}}
 \begin{{tabular}}{{@{{}}l r r l l l r r@{{}}}}
 \toprule
@@ -137,8 +143,8 @@ Pool & Batches & $L_0$ & $m^*$, first batch & $m^*$, all batches & CI$_{{95}}$ &
 {chr(10).join(rows3)}
 \bottomrule
 \end{{tabular}}
+\end{{center}}
 \end{{table}}
-\FloatBarrier
 """
 
 # ------------------------------------------------------------------ item 4
@@ -205,48 +211,43 @@ def th(n):
     return f"{n:,}".replace(",", "{,}")
 
 
-sec4 = rf"""\subsection{{The tokens that the screens evaluate (R9)}}\label{{sec:evaltokens}}
+sec4 = rf"""\subsection{{The tokens that the screens evaluate}}\label{{sec:evaltokens}}
 
-\slot[1]{{optional connecting text: what a pool's composition by documents does and does not say about the evaluated text}}
+\qa{{Table~\ref{{tab:composition}} describes each pool by its documents. Is
+that the text a screen evaluates?}}{{No. A screen reads only the first
+$2.0\times10^{{5}}$ tokens of a pool, and in every Pile pool a few long
+documents carry most of them. The Pythia comparison of
+Section~\ref{{sec:depend}} between pools A, D and $H$ is therefore one between
+three small samples of different text, not between pool~A and typical Pile
+text, and the absence of gains on D and $H$ holds for these samples.}}
 
-\begin{{res}}
-\item \textbf{{Question and design.}} Table~\ref{{tab:composition}} counts the
-documents of a whole pool, but a screen reads only its first
-$B\times8\times1024$ tokens. This exploratory check attributes every
-evaluated token to its source document and Pile subset, per tokenizer,
+\paragraph{{Design.}} This exploratory check attributes every token that a
+screen evaluates to its source document and Pile subset, per tokenizer,
 following \texttt{{pack\_pool}} line by line. Subsets are recovered by
 re-streaming each pool's source, reproduced exactly for pools C, D, E and
-$H$ ({th(nd['C_final'])}, {th(nd['D_sel'])}, {th(nd['E_sel'])} and {th(nd['H_sel'])} documents),
-and for pool~A by replaying its stream ({A_exact} of {LA['pool_A']['records']} records).
-Pool~A's GPT-2 shares agree with Table~\ref{{tab:composition}} to within
-{A_dev:.2f} percentage points. \src{{R9}}
-\item \textbf{{A few documents carry each Pile pool}}
-(Table~\ref{{tab:evaltokens}}). The evaluated tokens come from
-{docs_lo}--{docs_hi} documents, with an effective number (inverse sum of
-squared shares) of {round(eff_lo)}--{round(eff_hi)}; in {b_lo}--{b_hi} of 25 batches
-({rc['batches_one_doc_over_half']} of {rc['tokens'] // 8192} on pool~C) one document makes up more
-than half the batch. The FineWeb-Edu pools of R8 are far more diverse
-({L1['documents']} and {L2['documents']} documents, effective
-{round(L1['effective_documents'])} and {round(L2['effective_documents'])}).
-\item \textbf{{The evaluated text is not the pool's text by documents.}}
-Pool~D, whose documents match $H$ by source, is by GPT-2 tokens
-{nums4['D_pmc']}\% PubMed Central ({DOC_PCT[('D_sel', 'PubMed Central')]}\% of its documents) and
-{nums4['D_book']}\% one Gutenberg book; pool~$H$ is {nums4['H_book'][0]}\% one Gutenberg
-book ({nums4['H_book'][1]}\% with Pythia's tokenizer, {nums4['H_book'][2]}\% with Llama's);
-pool~E is {nums4['E_gh']}\% GitHub ({DOC_PCT[('E_sel', 'Github')]}\% of its documents) and
-pool~C {nums4['C_ax']}\% arXiv ({DOC_PCT[('C_final', 'ArXiv')]}\%).
-\item \textbf{{What this changes.}} The Pythia comparison of
-Section~\ref{{sec:depend}} is between three small samples of different text,
-code and legal text in A, biomedical articles and a book in D, a book that
-is about half of $H$, not between pool~A and typical Pile text; the absence of gains
-on D and $H$ holds for these samples. The Llama-3.2-1B pools are not
-concentrated in this way.
-\end{{res}}
+$H$ ({th(nd['C_final'])}, {th(nd['D_sel'])}, {th(nd['E_sel'])} and {th(nd['H_sel'])} documents), and for pool~A by
+replaying its stream ({A_exact} of {LA['pool_A']['records']} records). Pool~A's GPT-2 shares agree with
+Table~\ref{{tab:composition}} to within {A_dev:.2f} percentage points.
 
-\begin{{table}}[!htbp]\centering\footnotesize
-\caption{{The tokens that a screen evaluates on each pool (R9): the first
-$B\times8\times1024$ tokens of the pool file, as \texttt{{pack\_pool}} reads
-them, attributed to source documents and Pile subsets. Effective: inverse of
+\paragraph{{A few documents carry each Pile pool}}
+(Table~\ref{{tab:evaltokens}}). The evaluated tokens come from {docs_lo}--{docs_hi}
+documents, with an effective number of {round(eff_lo)}--{round(eff_hi)}, and a single document is the
+majority of {b_lo}--{b_hi} of the 25 batches ({rc['batches_one_doc_over_half']} of {rc['tokens'] // 8192} on pool~C). The FineWeb-Edu
+pools of Llama-3.2-1B are far more diverse ({L1['documents']} and {L2['documents']} documents, effective {round(L1['effective_documents'])} and
+{round(L2['effective_documents'])}).
+
+\paragraph{{The evaluated text is not the pool's text by documents.}}
+Pool~D, whose documents match $H$ by source, is by GPT-2 tokens {nums4['D_pmc']}\% PubMed
+Central ({DOC_PCT[('D_sel', 'PubMed Central')]}\% of its documents) and {nums4['D_book']}\% one Gutenberg book; pool~$H$ is
+{nums4['H_book'][0]}\% one Gutenberg book ({nums4['H_book'][1]}\% with Pythia's tokenizer, {nums4['H_book'][2]}\% with Llama's);
+pool~E is {nums4['E_gh']}\% GitHub ({DOC_PCT[('E_sel', 'Github')]}\% of its documents) and pool~C {nums4['C_ax']}\% arXiv
+({DOC_PCT[('C_final', 'ArXiv')]}\%). In pool~A, code and legal text are over-represented in the same way
+(Table~\ref{{tab:composition}}).
+
+\begin{{table}}[!htbp]
+\caption{{The tokens that a screen evaluates on each pool: the first
+$B\times8\times1024$ tokens of the pool file, by source document and Pile
+subset. Effective: inverse of
 the sum of squared document shares. Top~1, top~10: share of the largest
 document and of the ten largest, in percent. Batches $>50\%$: batches in which
 one document makes up more than half the tokens. Sources: the three largest
@@ -254,6 +255,7 @@ Pile subsets by tokens, in percent; PG-19: Gutenberg (PG-19); other
 abbreviations as in Table~\ref{{tab:composition}}. $^*$Pool~A's records are
 split between their source documents in proportion to GPT-2 tokens, which is
 approximate for another tokenizer.}}\label{{tab:evaltokens}}
+\begin{{center}}\footnotesize
 \setlength{{\tabcolsep}}{{3.5pt}}
 \begin{{tabular}}{{@{{}}l l r r r r r r l@{{}}}}
 \toprule
@@ -262,8 +264,8 @@ Pool & Tokenizer & Tokens & Documents & Effective & Top 1 & Top 10 & Batches $>5
 {chr(10).join(lines4)}
 \bottomrule
 \end{{tabular}}
+\end{{center}}
 \end{{table}}
-\FloatBarrier
 """
 
 open(OUT, "w").write(sec3 + "\n" + sec4)
