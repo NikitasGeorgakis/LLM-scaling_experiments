@@ -51,6 +51,9 @@ import torch
 import otdepth as od
 import r9_common as rc
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"))
+from ceff import of as ceff_of  # noqa: E402
+
 VARIANTS_EVAL = ("prod", "perm1", "perm2", "init_x1", "init_hard", "hard", "naive")
 
 
@@ -360,9 +363,10 @@ def main():
                 for k, g in enumerate(gammas)}
             for v in VARIANTS_EVAL if v != "prod"}
 
-        # ---- J with the run's C_eff ------------------------------------------
-        ceff = None
-        if ref_records and str(i) in ref_records:
+        # ---- J with the C_eff of results/ceff.csv, or that of the run ----------
+        ceff = ceff_of(a.model_key)
+        table = ceff is not None
+        if not table and ref_records and str(i) in ref_records:
             vals = [r["Ceff"] for g, r in ref_records[str(i)].items()
                     if float(g) > 0]
             ceff = float(vals[0]) if vals else None
@@ -373,7 +377,7 @@ def main():
                                                  a.device))
             P["ceff_source"] = "measured"
         else:
-            P["ceff_source"] = a.ref_summary
+            P["ceff_source"] = "results/ceff.csv" if table else a.ref_summary
         P["Ceff"] = ceff
         P["J"] = {v: {f"{g}": rc.J_terms(recs[v][f"{g}"]["dL_raw"], L0,
                                          recs[v][f"{g}"]["KL"],

@@ -25,6 +25,7 @@ usage (from ot_depth_runs/):
 import argparse
 import json
 import os
+import sys
 import time
 
 import numpy as np
@@ -33,6 +34,9 @@ import torch.nn.functional as F
 
 import otdepth as od
 import r9_common as rc
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"))
+from ceff import of as ceff_of  # noqa: E402
 
 
 def parse_args():
@@ -121,8 +125,9 @@ def main():
                   "state_identical": rc.state_hash(lc) == h}
         del lc
 
-    ceff = a.ceff
-    ceff_src = "argument" if ceff is not None else None
+    ceff, ceff_src = a.ceff, "argument"
+    if ceff is None:
+        ceff, ceff_src = ceff_of(a.model_key), "results/ceff.csv"
     if ceff is None and ref_s is not None:
         for g, r in ref_s["records"][str(a.position)].items():
             if float(g) > 0:

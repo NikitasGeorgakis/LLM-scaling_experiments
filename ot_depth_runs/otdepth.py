@@ -406,36 +406,48 @@ def kl_vs_base(logits, base_logp):
 
 
 @torch.no_grad()
-def _efficiency_cost(model, cand, gate, pool, device, n_batches=5, n_repeats=3):
-    """C_eff, eq. (per omega=(1/4,1/4,1/4,1/4)): FLOPs/mem/params fraction
-    added by the candidate block (proxied by its own parameter count over the
-    full model's), plus a REAL wall-clock latency comparison. Computed once --
-    the extra block runs in full whenever gamma > 0, regardless of its value."""
-    import time
-
-    import torch
-
+def _efficiency_cost(model, cand, gate, pool, device, n_batches=5, n_repeats=3,
+                     n_warmup=1):
+    """C_eff with omega = (1/4, 1/4, 1/4, 1/4): the relative increases in FLOPs,
+    latency, memory and parameters caused by the inserted block. FLOPs, memory
+    and parameters are the block's share of the parameters of the expanded
+    model. Latency is measured: the median time of a pass over n_batches with
+    the block against the model without it, in alternating rounds after a
+    warm-up. Call it with the block inserted; the block is taken out for the
+    baseline and put back. The block runs in full at every gamma > 0, so one
+    value serves the whole grid."""
     n_cand = sum(p.numel() for p in cand.parameters())
     n_model = sum(p.numel() for p in model.parameters())
     param_frac = n_cand / max(n_model, 1)
 
     batches = [pool[b] for b in range(min(n_batches, pool.shape[0]))]
-    def timed(gamma):
-        gate.gamma = float(gamma)
+    with_block = get_blocks(model)
+    without = nn.ModuleList([b for b in with_block if b is not gate])
+    assert len(without) == len(with_block) - 1
+
+    def timed(blocks):
+        set_blocks(model, blocks)
         if device.startswith("cuda"):
             torch.cuda.synchronize()
         t0 = time.perf_counter()
-        with torch.no_grad():
-            for _ in range(n_repeats):
-                for b in batches:
-                    model(input_ids=b.to(device), use_cache=False)
+        for b in batches:
+            model(input_ids=b.to(device), use_cache=False)
         if device.startswith("cuda"):
             torch.cuda.synchronize()
         return time.perf_counter() - t0
 
-    t0, t1 = timed(0.0), timed(1.0)
-    gate.gamma = 0.0
-    lat_frac = max(t1 - t0, 0.0) / max(t0, 1e-9)
+    t_base, t_block = [], []
+    gate.gamma = 1.0
+    try:
+        for k in range(n_warmup + n_repeats):
+            tb, tx = timed(without), timed(with_block)
+            if k >= n_warmup:
+                t_base.append(tb)
+                t_block.append(tx)
+    finally:
+        set_blocks(model, with_block)
+        gate.gamma = 0.0
+    lat_frac = max(float(np.median(t_block) / np.median(t_base)) - 1.0, 0.0)
     omega = (0.25, 0.25, 0.25, 0.25)   # (FLOPs, latency, memory, params)
     return omega[0] * param_frac + omega[1] * lat_frac + omega[2] * param_frac + omega[3] * param_frac
 
