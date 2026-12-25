@@ -1,0 +1,131 @@
+experiment,screen,model,revision,construction,pool,positions,points,L0,C_eff,gates_kept,min_J,min_J_is,at_position,at_gamma,min_shortfall,sf_position,sf_gamma,source
+E2,e2_pythia-1.4b,pythia-1.4b,main,barycenter,pool_A,23,161,2.06439,0.0355638,0,0.015279,lower bound,2,0.1,,,,runs/e2_pythia-1.4b/
+E2,e2_pythia-1b,pythia-1b,main,barycenter,pool_A,15,105,2.13998,0.0497228,0,0.0237478,lower bound,2,0.1,,,,runs/e2_pythia-1b/
+E2,e2_pythia-2.8b,pythia-2.8b,main,barycenter,pool_A,31,217,1.9721,0.0282194,0,0.0135259,lower bound,1,0.1,,,,runs/e2_pythia-2.8b/
+E2,e2_pythia-410m,pythia-410m,main,barycenter,pool_A,23,161,2.2672,0.0320321,0,0.0154157,lower bound,5,0.1,,,,runs/e2_pythia-410m/
+E3,e3_copy_next,gpt2-large,main,copy_next,pool_A,35,245,3.03367,0.0252995,0,0.00866334,lower bound,34,0.1,,,,runs/e3_copy_next/
+E3,e3_hard_ot,gpt2-large,main,hard_ot,pool_A,35,245,3.03367,0.0252995,0,0.0119624,lower bound,34,0.1,,,,runs/e3_hard_ot/
+E4,e4_step1000,pythia-1.4b,step1000,barycenter,pool_A,23,161,3.51215,0.0355638,0,0.0175728,lower bound,9,0.1,,,,runs/e4_step1000/
+E4,e4_step143000,pythia-1.4b,step143000,barycenter,pool_A,23,161,2.06439,0.0355638,0,0.015279,lower bound,2,0.1,,,,runs/e4_step143000/
+E4,e4_step16000,pythia-1.4b,step16000,barycenter,pool_A,23,161,2.28358,0.0355638,0,0.0175236,lower bound,9,0.1,,,,runs/e4_step16000/
+E4,e4_step2000,pythia-1.4b,step2000,barycenter,pool_A,23,161,2.90089,0.0355638,0,0.0174793,lower bound,9,0.1,,,,runs/e4_step2000/
+E4,e4_step32000,pythia-1.4b,step32000,barycenter,pool_A,23,161,2.20603,0.0355638,0,0.017243,lower bound,2,0.1,,,,runs/e4_step32000/
+E4,e4_step4000,pythia-1.4b,step4000,barycenter,pool_A,23,161,2.5816,0.0355638,0,0.0174572,lower bound,9,0.1,,,,runs/e4_step4000/
+E4,e4_step512,pythia-1.4b,step512,barycenter,pool_A,23,161,4.91777,0.0355638,0,,,,,,,,runs/e4_step512/
+E4,e4_step64000,pythia-1.4b,step64000,barycenter,pool_A,23,161,2.13376,0.0355638,0,0.0159962,lower bound,2,0.1,,,,runs/e4_step64000/
+E4,e4_step8000,pythia-1.4b,step8000,barycenter,pool_A,23,161,2.39491,0.0355638,0,0.0175506,lower bound,4,0.1,,,,runs/e4_step8000/
+E5,e5_poolA,gpt2-large,main,barycenter,pool_A,35,245,3.03367,0.0252995,0,0.0118573,lower bound,11,0.1,,,,runs/e5_poolA/
+E5,e5_poolD,gpt2-large,main,barycenter,D_sel,35,245,2.36788,0.0252995,0,0.0113628,lower bound,17,0.1,,,,runs/e5_poolD/
+E5,e5_poolE,gpt2-large,main,barycenter,E_sel,35,245,2.44713,0.0252995,0,0.0119288,lower bound,11,0.1,,,,runs/e5_poolE/
+E7,e7_openwebtext,gpt2-large,main,barycenter,F_openwebtext,35,245,2.65235,0.0252995,0,0.0126128,lower bound,20,0.03,,,,runs/e7_openwebtext/
+E7,e7_wikitext,gpt2-large,main,barycenter,G_wikitext,35,245,3.03532,0.0252995,0,0.0119216,lower bound,15,0.1,,,,runs/e7_wikitext/
+T,prereg410m_step1000,pythia-410m,step1000,barycenter,pool_A,23,161,3.74501,0.0320321,0,0.0160039,lower bound,10,0.03,,,,runs/prereg410m_step1000/
+T,prereg410m_step143000,pythia-410m,step143000,barycenter,pool_A,23,161,2.2672,0.0320321,0,0.0154157,lower bound,5,0.1,,,,runs/prereg410m_step143000/
+T,prereg410m_step16000,pythia-410m,step16000,barycenter,pool_A,23,161,2.45137,0.0320321,0,0.014734,lower bound,5,0.1,,,,runs/prereg410m_step16000/
+T,prereg410m_step2000,pythia-410m,step2000,barycenter,pool_A,23,161,3.03883,0.0320321,0,0.0157781,lower bound,7,0.1,,,,runs/prereg410m_step2000/
+T,prereg410m_step32000,pythia-410m,step32000,barycenter,pool_A,23,161,2.3786,0.0320321,0,0.0149541,lower bound,5,0.1,,,,runs/prereg410m_step32000/
+T,prereg410m_step4000,pythia-410m,step4000,barycenter,pool_A,23,161,2.72445,0.0320321,0,0.0156205,lower bound,7,0.1,,,,runs/prereg410m_step4000/
+T,prereg410m_step512,pythia-410m,step512,barycenter,pool_A,23,161,5.18813,0.0320321,0,0.0160138,lower bound,22,0.01,,,,runs/prereg410m_step512/
+T,prereg410m_step64000,pythia-410m,step64000,barycenter,pool_A,23,161,2.32273,0.0320321,0,0.0151128,lower bound,5,0.1,,,,runs/prereg410m_step64000/
+T,prereg410m_step8000,pythia-410m,step8000,barycenter,pool_A,23,161,2.55301,0.0320321,0,0.0153358,lower bound,5,0.1,,,,runs/prereg410m_step8000/
+R1,r1_copy_next_p34_A,gpt2-large,main,copy_next,pool_A,1,16,3.03367,0.0252995,0,0.0100221,exact,34,0.1,2.61776,34,0.2,review/r1/runs/r1_copy_next_p34_A/summary.json
+R1,r1_copy_next_p34_D,gpt2-large,main,copy_next,D_sel,1,16,2.36788,0.0252995,0,0.0113765,exact,34,0.05,3.53587,34,0.15,review/r1/runs/r1_copy_next_p34_D/summary.json
+R1,r1_copy_next_p34_E,gpt2-large,main,copy_next,E_sel,1,16,2.44713,0.0252995,0,0.0116904,exact,34,0.075,5.33344,34,0.15,review/r1/runs/r1_copy_next_p34_E/summary.json
+R2,r2_e2_pythia-1.4b,pythia-1.4b,main,barycenter,pool_A,3,36,2.06439,0.0355638,0,0.0172186,exact,2,0.03,8.48768,2,0.15,review/r2/r2_results.tgz:runs/r2_e2_pythia-1.4b/summary.json
+R2,r2_e2_pythia-1b,pythia-1b,main,barycenter,pool_A,3,36,2.13998,0.0497228,0,0.0248048,exact,2,0.01,25.7761,2,0.15,review/r2/r2_results.tgz:runs/r2_e2_pythia-1b/summary.json
+R2,r2_e2_pythia-2.8b,pythia-2.8b,main,barycenter,pool_A,3,36,1.9721,0.0282194,0,0.0140007,exact,1,0.03,15.9547,1,0.2,review/r2/r2_results.tgz:runs/r2_e2_pythia-2.8b/summary.json
+R2,r2_e2_pythia-410m,pythia-410m,main,barycenter,pool_A,3,36,2.2672,0.0320321,0,0.0159348,exact,5,0.01,28.9381,5,0.075,review/r2/r2_results.tgz:runs/r2_e2_pythia-410m/summary.json
+R2,r2_e3_copy_next,gpt2-large,main,copy_next,pool_A,3,36,3.03367,0.0252995,0,0.0123396,exact,11,0.05,7.87978,11,0.3,review/r2/r2_results.tgz:runs/r2_e3_copy_next/summary.json
+R2,r2_e3_hard_ot,gpt2-large,main,hard_ot,pool_A,3,36,3.03367,0.0252995,0,0.0123373,exact,34,0.075,7.26294,34,0.4,review/r2/r2_results.tgz:runs/r2_e3_hard_ot/summary.json
+R2,r2_e4_step1000,pythia-1.4b,step1000,barycenter,pool_A,3,36,3.51215,0.0355638,0,0.0177372,exact,9,0.03,35.0567,9,0.3,review/r2/r2_results.tgz:runs/r2_e4_step1000/summary.json
+R2,r2_e4_step16000,pythia-1.4b,step16000,barycenter,pool_A,3,36,2.28358,0.0355638,0,0.0177294,exact,4,0.03,40.8427,9,0.2,review/r2/r2_results.tgz:runs/r2_e4_step16000/summary.json
+R2,r2_e4_step2000,pythia-1.4b,step2000,barycenter,pool_A,3,36,2.90089,0.0355638,0,0.0177241,exact,9,0.03,32.5987,9,0.2,review/r2/r2_results.tgz:runs/r2_e4_step2000/summary.json
+R2,r2_e4_step32000,pythia-1.4b,step32000,barycenter,pool_A,3,36,2.20603,0.0355638,0,0.0176504,exact,2,0.03,20.3519,2,0.2,review/r2/r2_results.tgz:runs/r2_e4_step32000/summary.json
+R2,r2_e4_step4000,pythia-1.4b,step4000,barycenter,pool_A,3,36,2.5816,0.0355638,0,0.017725,exact,9,0.03,32.3034,9,0.2,review/r2/r2_results.tgz:runs/r2_e4_step4000/summary.json
+R2,r2_e4_step64000,pythia-1.4b,step64000,barycenter,pool_A,3,36,2.13376,0.0355638,0,0.0172297,exact,2,0.05,9.00011,2,0.2,review/r2/r2_results.tgz:runs/r2_e4_step64000/summary.json
+R2,r2_e4_step8000,pythia-1.4b,step8000,barycenter,pool_A,3,36,2.39491,0.0355638,0,0.0177391,exact,4,0.03,42.739,4,0.2,review/r2/r2_results.tgz:runs/r2_e4_step8000/summary.json
+R2,r2_e5_poolA,gpt2-large,main,barycenter,pool_A,3,36,3.03367,0.0252995,0,0.0124355,exact,11,0.05,11.4643,11,0.2,review/r2/r2_results.tgz:runs/r2_e5_poolA/summary.json
+R2,r2_e5_poolD,gpt2-large,main,barycenter,D_sel,3,36,2.36788,0.0252995,0,0.012365,exact,17,0.05,7.78519,17,0.2,review/r2/r2_results.tgz:runs/r2_e5_poolD/summary.json
+R2,r2_e5_poolE,gpt2-large,main,barycenter,E_sel,3,36,2.44713,0.0252995,0,0.0124079,exact,11,0.05,11.8515,11,0.2,review/r2/r2_results.tgz:runs/r2_e5_poolE/summary.json
+R2,r2_e7_openwebtext,gpt2-large,main,barycenter,F_openwebtext,3,36,2.65235,0.0252995,0,0.0126391,exact,20,0.01,125.951,21,0.2,review/r2/r2_results.tgz:runs/r2_e7_openwebtext/summary.json
+R2,r2_e7_wikitext,gpt2-large,main,barycenter,G_wikitext,3,36,3.03532,0.0252995,0,0.0124989,exact,15,0.03,14.5623,15,0.15,review/r2/r2_results.tgz:runs/r2_e7_wikitext/summary.json
+R2,r2_prereg410m_step1000,pythia-410m,step1000,barycenter,pool_A,3,36,3.74501,0.0320321,0,0.0160141,exact,10,0.003,598.563,10,0.05,review/r2/r2_results.tgz:runs/r2_prereg410m_step1000/summary.json
+R2,r2_prereg410m_step143000,pythia-410m,step143000,barycenter,pool_A,3,36,2.2672,0.0320321,0,0.0159348,exact,5,0.01,28.9381,5,0.075,review/r2/r2_results.tgz:runs/r2_prereg410m_step143000/summary.json
+R2,r2_prereg410m_step16000,pythia-410m,step16000,barycenter,pool_A,3,36,2.45137,0.0320321,0,0.0157326,exact,5,0.03,9.85703,5,0.2,review/r2/r2_results.tgz:runs/r2_prereg410m_step16000/summary.json
+R2,r2_prereg410m_step2000,pythia-410m,step2000,barycenter,pool_A,3,36,3.03883,0.0320321,0,0.0159821,exact,7,0.01,44.3712,7,0.15,review/r2/r2_results.tgz:runs/r2_prereg410m_step2000/summary.json
+R2,r2_prereg410m_step32000,pythia-410m,step32000,barycenter,pool_A,3,36,2.3786,0.0320321,0,0.0157955,exact,4,0.03,11.5811,4,0.2,review/r2/r2_results.tgz:runs/r2_prereg410m_step32000/summary.json
+R2,r2_prereg410m_step4000,pythia-410m,step4000,barycenter,pool_A,3,36,2.72445,0.0320321,0,0.0159455,exact,7,0.03,28.2941,7,0.2,review/r2/r2_results.tgz:runs/r2_prereg410m_step4000/summary.json
+R2,r2_prereg410m_step512,pythia-410m,step512,barycenter,pool_A,3,36,5.18813,0.0320321,0,0.0160147,exact,22,0.01,452.592,22,0.2,review/r2/r2_results.tgz:runs/r2_prereg410m_step512/summary.json
+R2,r2_prereg410m_step64000,pythia-410m,step64000,barycenter,pool_A,3,36,2.32273,0.0320321,0,0.015906,exact,5,0.03,17.4167,5,0.15,review/r2/r2_results.tgz:runs/r2_prereg410m_step64000/summary.json
+R2,r2_prereg410m_step8000,pythia-410m,step8000,barycenter,pool_A,3,36,2.55301,0.0320321,0,0.0158841,exact,5,0.03,16.4248,5,0.2,review/r2/r2_results.tgz:runs/r2_prereg410m_step8000/summary.json
+R3,r3_prereg410m_step1000,pythia-410m,step1000,barycenter,pool_A,23,230,3.74501,0.0320321,0,0.0160141,exact,10,0.003,760.896,10,0.03,review/r345/r345_results.tgz:runs/r3_prereg410m_step1000/summary.json
+R3,r3_prereg410m_step143000,pythia-410m,step143000,barycenter,pool_A,23,230,2.2672,0.0320321,0,0.0159348,exact,5,0.01,29.2245,5,0.1,review/r345/r345_results.tgz:runs/r3_prereg410m_step143000/summary.json
+R3,r3_prereg410m_step16000,pythia-410m,step16000,barycenter,pool_A,23,230,2.45137,0.0320321,0,0.0157326,exact,5,0.03,9.85703,5,0.2,review/r345/r345_results.tgz:runs/r3_prereg410m_step16000/summary.json
+R3,r3_prereg410m_step2000,pythia-410m,step2000,barycenter,pool_A,23,230,3.03883,0.0320321,0,0.0159821,exact,7,0.01,46.8456,7,0.2,review/r345/r345_results.tgz:runs/r3_prereg410m_step2000/summary.json
+R3,r3_prereg410m_step32000,pythia-410m,step32000,barycenter,pool_A,23,230,2.3786,0.0320321,0,0.0157955,exact,4,0.03,11.5811,4,0.2,review/r345/r345_results.tgz:runs/r3_prereg410m_step32000/summary.json
+R3,r3_prereg410m_step4000,pythia-410m,step4000,barycenter,pool_A,23,230,2.72445,0.0320321,0,0.0159455,exact,7,0.03,28.2941,7,0.2,review/r345/r345_results.tgz:runs/r3_prereg410m_step4000/summary.json
+R3,r3_prereg410m_step512,pythia-410m,step512,barycenter,pool_A,23,230,5.18813,0.0320321,0,0.0160147,exact,22,0.01,452.592,22,0.2,review/r345/r345_results.tgz:runs/r3_prereg410m_step512/summary.json
+R3,r3_prereg410m_step64000,pythia-410m,step64000,barycenter,pool_A,23,230,2.32273,0.0320321,0,0.015906,exact,5,0.03,18.7722,5,0.1,review/r345/r345_results.tgz:runs/r3_prereg410m_step64000/summary.json
+R3,r3_prereg410m_step8000,pythia-410m,step8000,barycenter,pool_A,23,230,2.55301,0.0320321,0,0.0158841,exact,5,0.03,16.4248,5,0.2,review/r345/r345_results.tgz:runs/r3_prereg410m_step8000/summary.json
+R4,r4_e2_pythia-1.4b,pythia-1.4b,main,barycenter,H_sel,23,230,2.32469,0.0355638,0,0.0177794,exact,1,0.003,737.654,1,0.03,review/r345/r345_results.tgz:runs/r4_e2_pythia-1.4b/summary.json
+R4,r4_e2_pythia-1b,pythia-1b,main,barycenter,H_sel,15,150,2.41969,0.0497228,0,0.0248594,exact,0,0.001,1411.09,0,0.01,review/r345/r345_results.tgz:runs/r4_e2_pythia-1b/summary.json
+R4,r4_e2_pythia-2.8b,pythia-2.8b,main,barycenter,H_sel,31,310,2.19467,0.0282194,0,0.0141077,exact,14,0.003,1001.72,14,0.03,review/r345/r345_results.tgz:runs/r4_e2_pythia-2.8b/summary.json
+R4,r4_e2_pythia-410m,pythia-410m,main,barycenter,H_sel,23,230,2.5771,0.0320321,0,0.0160134,exact,4,0.003,718.574,1,0.03,review/r345/r345_results.tgz:runs/r4_e2_pythia-410m/summary.json
+R4,r4_prereg410m_step1000,pythia-410m,step1000,barycenter,H_sel,23,230,4.11281,0.0320321,0,0.0159997,exact,22,0.01,72.1111,22,0.2,review/r345/r345_results.tgz:runs/r4_prereg410m_step1000/summary.json
+R4,r4_prereg410m_step143000,pythia-410m,step143000,barycenter,H_sel,23,230,2.5771,0.0320321,0,0.0160134,exact,4,0.003,718.574,1,0.03,review/r345/r345_results.tgz:runs/r4_prereg410m_step143000/summary.json
+R4,r4_prereg410m_step16000,pythia-410m,step16000,barycenter,H_sel,23,230,2.80695,0.0320321,0,0.0160128,exact,7,0.003,483.296,7,0.03,review/r345/r345_results.tgz:runs/r4_prereg410m_step16000/summary.json
+R4,r4_prereg410m_step2000,pythia-410m,step2000,barycenter,H_sel,23,230,3.44101,0.0320321,0,0.0160043,exact,22,0.01,130.662,22,0.1,review/r345/r345_results.tgz:runs/r4_prereg410m_step2000/summary.json
+R4,r4_prereg410m_step32000,pythia-410m,step32000,barycenter,H_sel,23,230,2.72367,0.0320321,0,0.0160109,exact,8,0.01,282.279,1,0.1,review/r345/r345_results.tgz:runs/r4_prereg410m_step32000/summary.json
+R4,r4_prereg410m_step4000,pythia-410m,step4000,barycenter,H_sel,23,230,3.11215,0.0320321,0,0.0160116,exact,22,0.01,353.579,22,0.1,review/r345/r345_results.tgz:runs/r4_prereg410m_step4000/summary.json
+R4,r4_prereg410m_step512,pythia-410m,step512,barycenter,H_sel,23,230,5.29534,0.0320321,0,0.0160115,exact,0,0.003,165.218,0,0.1,review/r345/r345_results.tgz:runs/r4_prereg410m_step512/summary.json
+R4,r4_prereg410m_step64000,pythia-410m,step64000,barycenter,H_sel,23,230,2.65592,0.0320321,0,0.0160148,exact,1,0.003,995.132,1,0.03,review/r345/r345_results.tgz:runs/r4_prereg410m_step64000/summary.json
+R4,r4_prereg410m_step8000,pythia-410m,step8000,barycenter,H_sel,23,230,2.93021,0.0320321,0,0.0160137,exact,7,0.003,502.884,21,0.1,review/r345/r345_results.tgz:runs/r4_prereg410m_step8000/summary.json
+R4b,r4b_e2_pythia-1.4b_D,pythia-1.4b,main,barycenter,D_sel,23,230,1.98416,0.0355638,0,0.0177804,exact,11,0.003,1323.31,11,0.03,review/r4b_r1b/r4b_r1b_results.tgz:runs/r4b_e2_pythia-1.4b_D/summary.json
+R4b,r4b_e2_pythia-410m_D,pythia-410m,main,barycenter,D_sel,23,230,2.18836,0.0320321,0,0.016014,exact,8,0.003,1124.47,8,0.03,review/r4b_r1b/r4b_r1b_results.tgz:runs/r4b_e2_pythia-410m_D/summary.json
+R4b,r4b_gpt2_bary_H,gpt2-large,main,barycenter,H_sel,35,350,2.86782,0.0252995,0,0.0124897,exact,16,0.03,13.1158,16,0.2,review/r4b_r1b/r4b_r1b_results.tgz:runs/r4b_gpt2_bary_H/summary.json
+R4b,r4b_gpt2_copy_H,gpt2-large,main,copy_next,H_sel,2,26,2.86782,0.0252995,0,0.0121804,exact,34,0.05,7.85742,34,0.15,review/r4b_r1b/r4b_r1b_results.tgz:runs/r4b_gpt2_copy_H/summary.json
+R8,fwe_sel_otdus_otdus_aligned,Llama-3.2-1B,4e20de362430cd3b72f300e6b0f18e50e7166e08,otdus_aligned,L_sel,15,168,2.37838,0.0482994,0,0.0241487,exact,12,0.003,2409.97,12,0.05,runs/r8/fwe_sel_otdus/otdus_aligned/summary.json
+R8,fwe_sel_otdus_otdus_released,Llama-3.2-1B,4e20de362430cd3b72f300e6b0f18e50e7166e08,otdus_released,L_sel,15,168,2.37838,0.0482994,0,0.0241492,exact,6,0.003,6390.31,6,0.03,runs/r8/fwe_sel_otdus/otdus_released/summary.json
+R8,fwe_sel_ours_barycenter,Llama-3.2-1B,4e20de362430cd3b72f300e6b0f18e50e7166e08,barycenter,L_sel,15,168,2.37838,0.0482994,0,0.0241493,exact,12,0.003,7177.37,12,0.01,runs/r8/fwe_sel_ours/barycenter/summary.json
+R8,fwe_sel_ours_copy_next,Llama-3.2-1B,4e20de362430cd3b72f300e6b0f18e50e7166e08,copy_next,L_sel,15,168,2.37838,0.0482994,0,0.0241401,exact,7,0.003,403.221,7,0.03,runs/r8/fwe_sel_ours/copy_next/summary.json
+R8,fwe_sel_ours_naive,Llama-3.2-1B,4e20de362430cd3b72f300e6b0f18e50e7166e08,naive,L_sel,15,168,2.37838,0.0482994,0,0.0241491,exact,14,0.001,4894.52,14,0.01,runs/r8/fwe_sel_ours/naive/summary.json
+R8,pile_H_barycenter,Llama-3.2-1B,4e20de362430cd3b72f300e6b0f18e50e7166e08,barycenter,H_sel,15,150,2.52443,0.0482994,0,0.024144,exact,8,0.01,700.006,8,0.03,runs/r8/pile_H/barycenter/summary.json
+R8,pile_H_copy_next,Llama-3.2-1B,4e20de362430cd3b72f300e6b0f18e50e7166e08,copy_next,H_sel,15,150,2.52443,0.0482994,0,0.0241344,exact,5,0.003,224.439,5,0.03,runs/r8/pile_H/copy_next/summary.json
+R8,pile_H_naive,Llama-3.2-1B,4e20de362430cd3b72f300e6b0f18e50e7166e08,naive,H_sel,15,150,2.52443,0.0482994,0,0.0241451,exact,8,0.003,696.815,8,0.03,runs/r8/pile_H/naive/summary.json
+R8,pile_H_otdus_aligned,Llama-3.2-1B,4e20de362430cd3b72f300e6b0f18e50e7166e08,otdus_aligned,H_sel,15,150,2.52443,0.0482994,0,0.0241425,exact,6,0.01,443.634,6,0.1,runs/r8/pile_H/otdus_aligned/summary.json
+R8,pile_H_otdus_released,Llama-3.2-1B,4e20de362430cd3b72f300e6b0f18e50e7166e08,otdus_released,H_sel,15,150,2.52443,0.0482994,0,0.0241446,exact,11,0.01,607.185,11,0.1,runs/r8/pile_H/otdus_released/summary.json
+R5,r5_barycenter,gpt2-large,main,barycenter,pool_A,1,10,3.03367,0.0252995,0,0.0124459,exact,11,0.03,11.4643,11,0.2,review/r345/r345_results.tgz:runs/r5_locked_gpt2/records_barycenter.json
+R5,r5_copy_next,gpt2-large,main,copy_next,pool_A,1,10,3.03367,0.0252995,0,0.0124022,exact,11,0.03,8.56315,11,0.2,review/r345/r345_results.tgz:runs/r5_locked_gpt2/records_copy_next.json
+R5,r5_hard_ot,gpt2-large,main,hard_ot,pool_A,1,10,3.03367,0.0252995,0,0.0125235,exact,11,0.03,14.7475,11,0.5,review/r345/r345_results.tgz:runs/r5_locked_gpt2/records_hard_ot.json
+R5,r5_naive,gpt2-large,main,naive,pool_A,1,10,3.03367,0.0252995,0,0.0124928,exact,11,0.03,14.2469,11,0.2,review/r345/r345_results.tgz:runs/r5_locked_gpt2/records_naive.json
+R10,gpt2-large_barycenter,gpt2-large,32b71b12589c2f8d625668d2335a01cac3249519,barycenter,pool_A,32,96,3.03367,0.0252995,0,0.0134693,exact,29,0.2,20.1532,10,0.2,review/r10/r10_results.tgz:runs/r10/gpt2-large_barycenter/barycenter/summary.json
+R10,gpt2-large_hard_ot,gpt2-large,32b71b12589c2f8d625668d2335a01cac3249519,hard_ot,pool_A,31,93,3.03367,0.0252995,0,0.0136905,exact,12,0.2,23.9608,17,0.2,review/r10/r10_results.tgz:runs/r10/gpt2-large_hard_ot/hard_ot/summary.json
+R10,llama-3.2-1b_hard_ot,Llama-3.2-1B,4e20de362430cd3b72f300e6b0f18e50e7166e08,hard_ot,L_sel,15,150,2.37838,0.0482994,0,0.0241465,exact,7,0.003,1020.44,7,0.03,review/r10/r10_results.tgz:runs/r10/llama-3.2-1b_hard_ot/hard_ot/summary.json
+R10,pythia-1.4b_barycenter,pythia-1.4b,fedc38a16eea3bd36a96b906d78d11d2ce18ed79,barycenter,pool_A,20,60,2.06439,0.0355638,0,,,,,,,,review/r10/r10_results.tgz:runs/r10/pythia-1.4b_barycenter/barycenter/summary.json
+R10,pythia-1.4b_hard_ot,pythia-1.4b,fedc38a16eea3bd36a96b906d78d11d2ce18ed79,hard_ot,pool_A,23,230,2.06439,0.0355638,0,0.0177529,exact,1,0.01,66.7194,1,0.1,review/r10/r10_results.tgz:runs/r10/pythia-1.4b_hard_ot/hard_ot/summary.json
+R10,pythia-1b_barycenter,pythia-1b,f73d7dcc545c8bd326d8559c8ef84ffe92fea6b2,barycenter,pool_A,12,36,2.13998,0.0497228,0,,,,,,,,review/r10/r10_results.tgz:runs/r10/pythia-1b_barycenter/barycenter/summary.json
+R10,pythia-1b_hard_ot,pythia-1b,f73d7dcc545c8bd326d8559c8ef84ffe92fea6b2,hard_ot,pool_A,15,150,2.13998,0.0497228,0,0.024817,exact,5,0.01,71.8213,5,0.1,review/r10/r10_results.tgz:runs/r10/pythia-1b_hard_ot/hard_ot/summary.json
+R10,pythia-2.8b_barycenter,pythia-2.8b,2a259cdd96a4beb1cdf467512e3904197345f6a9,barycenter,pool_A,28,84,1.9721,0.0282194,0,0.0210485,exact,4,0.2,64.8855,4,0.2,review/r10/r10_results.tgz:runs/r10/pythia-2.8b_barycenter/barycenter/summary.json
+R10,pythia-2.8b_hard_ot,pythia-2.8b,2a259cdd96a4beb1cdf467512e3904197345f6a9,hard_ot,pool_A,31,310,1.9721,0.0282194,0,0.0139707,exact,3,0.03,17.5001,2,0.2,review/r10/r10_results.tgz:runs/r10/pythia-2.8b_hard_ot/hard_ot/summary.json
+R10,pythia-410m_hard_ot,pythia-410m,9879c9b5f8bea9051dcb0e68dff21493d67e9d4f,hard_ot,pool_A,23,230,2.2672,0.0320321,0,0.0159156,exact,5,0.01,21.6369,5,0.1,review/r10/r10_results.tgz:runs/r10/pythia-410m_hard_ot/hard_ot/summary.json
+R11,gpt2-large_D_barycenter,gpt2-large,32b71b12589c2f8d625668d2335a01cac3249519,barycenter,D_sel,1,3,2.36788,0.0252995,0,0.0145154,exact,34,0.2,20.2364,34,0.5,review/r11/r11_results.tgz:runs/r11/gpt2-large_D_barycenter/barycenter/summary.json
+R11,gpt2-large_D_hard_ot,gpt2-large,32b71b12589c2f8d625668d2335a01cac3249519,hard_ot,D_sel,35,117,2.36788,0.0252995,0,0.012486,exact,17,0.03,11.4311,17,0.2,review/r11/r11_results.tgz:runs/r11/gpt2-large_D_hard_ot/hard_ot/summary.json; review/r11/r11_results.tgz:runs/r11/gpt2-large_D_hard_ot/stage2/hard_ot/summary.json
+R11,gpt2-large_E_barycenter,gpt2-large,32b71b12589c2f8d625668d2335a01cac3249519,barycenter,E_sel,1,3,2.44713,0.0252995,0,0.0139547,exact,34,0.2,18.9208,34,0.2,review/r11/r11_results.tgz:runs/r11/gpt2-large_E_barycenter/barycenter/summary.json
+R11,gpt2-large_E_hard_ot,gpt2-large,32b71b12589c2f8d625668d2335a01cac3249519,hard_ot,E_sel,35,117,2.44713,0.0252995,0,0.0125008,exact,18,0.03,13.3951,18,0.2,review/r11/r11_results.tgz:runs/r11/gpt2-large_E_hard_ot/hard_ot/summary.json; review/r11/r11_results.tgz:runs/r11/gpt2-large_E_hard_ot/stage2/hard_ot/summary.json
+R11,gpt2-large_H_hard_ot,gpt2-large,32b71b12589c2f8d625668d2335a01cac3249519,hard_ot,H_sel,35,117,2.86782,0.0252995,0,0.0125108,exact,18,0.03,14.068,18,0.2,review/r11/r11_results.tgz:runs/r11/gpt2-large_H_hard_ot/hard_ot/summary.json; review/r11/r11_results.tgz:runs/r11/gpt2-large_H_hard_ot/stage2/hard_ot/summary.json
+R11,llama-3.2-1b_H_hard_ot,Llama-3.2-1B,4e20de362430cd3b72f300e6b0f18e50e7166e08,hard_ot,H_sel,15,150,2.52443,0.0482994,0,0.0241451,exact,6,0.003,692.107,6,0.03,review/r11/r11_results.tgz:runs/r11/llama-3.2-1b_H_hard_ot/hard_ot/summary.json
+R12,gpt2-large_A_naive,gpt2-large,32b71b12589c2f8d625668d2335a01cac3249519,naive,pool_A,34,120,3.03367,0.0252995,0,0.0124324,exact,16,0.03,10.6814,16,0.2,review/r12/r12_results.tgz:runs/r12/gpt2-large_A_naive/naive/summary.json; review/r12/r12_results.tgz:runs/r12/gpt2-large_A_naive/stage2/naive/summary.json
+R12,gpt2-large_D_copy_next,gpt2-large,32b71b12589c2f8d625668d2335a01cac3249519,copy_next,D_sel,34,111,2.36788,0.0252995,0,0.0125096,exact,11,0.03,11.2148,11,0.2,review/r12/r12_results.tgz:runs/r12/gpt2-large_D_copy_next/copy_next/summary.json; review/r12/r12_results.tgz:runs/r12/gpt2-large_D_copy_next/stage2/copy_next/summary.json
+R12,gpt2-large_D_naive,gpt2-large,32b71b12589c2f8d625668d2335a01cac3249519,naive,D_sel,35,117,2.36788,0.0252995,0,0.0123627,exact,16,0.03,7.64662,16,0.2,review/r12/r12_results.tgz:runs/r12/gpt2-large_D_naive/naive/summary.json; review/r12/r12_results.tgz:runs/r12/gpt2-large_D_naive/stage2/naive/summary.json
+R12,gpt2-large_E_copy_next,gpt2-large,32b71b12589c2f8d625668d2335a01cac3249519,copy_next,E_sel,34,111,2.44713,0.0252995,0,0.0124683,exact,11,0.03,11.5027,11,0.2,review/r12/r12_results.tgz:runs/r12/gpt2-large_E_copy_next/copy_next/summary.json; review/r12/r12_results.tgz:runs/r12/gpt2-large_E_copy_next/stage2/copy_next/summary.json
+R12,gpt2-large_E_naive,gpt2-large,32b71b12589c2f8d625668d2335a01cac3249519,naive,E_sel,35,117,2.44713,0.0252995,0,0.0124899,exact,11,0.03,14.0282,17,0.2,review/r12/r12_results.tgz:runs/r12/gpt2-large_E_naive/naive/summary.json; review/r12/r12_results.tgz:runs/r12/gpt2-large_E_naive/stage2/naive/summary.json
+R12,gpt2-large_H_copy_next,gpt2-large,32b71b12589c2f8d625668d2335a01cac3249519,copy_next,H_sel,33,108,2.86782,0.0252995,0,0.0125906,exact,27,0.03,24.6418,27,0.2,review/r12/r12_results.tgz:runs/r12/gpt2-large_H_copy_next/copy_next/summary.json; review/r12/r12_results.tgz:runs/r12/gpt2-large_H_copy_next/stage2/copy_next/summary.json
+R12,gpt2-large_H_naive,gpt2-large,32b71b12589c2f8d625668d2335a01cac3249519,naive,H_sel,35,120,2.86782,0.0252995,0,0.0124603,exact,16,0.03,11.3652,16,0.2,review/r12/r12_results.tgz:runs/r12/gpt2-large_H_naive/naive/summary.json; review/r12/r12_results.tgz:runs/r12/gpt2-large_H_naive/stage2/naive/summary.json
+R13,pythia-1.4b_A_copy_next,pythia-1.4b,fedc38a16eea3bd36a96b906d78d11d2ce18ed79,copy_next,pool_A,23,78,2.06439,0.0355638,0,0.0177339,exact,3,0.01,52.583,3,0.1,review/r13/r13_results.tgz:runs/r13/pythia-1.4b_A_copy_next/copy_next/summary.json; review/r13/r13_results.tgz:runs/r13/pythia-1.4b_A_copy_next/stage2/copy_next/summary.json
+R13,pythia-1.4b_A_naive,pythia-1.4b,fedc38a16eea3bd36a96b906d78d11d2ce18ed79,naive,pool_A,23,78,2.06439,0.0355638,0,0.0177617,exact,4,0.01,115.606,4,0.1,review/r13/r13_results.tgz:runs/r13/pythia-1.4b_A_naive/naive/summary.json; review/r13/r13_results.tgz:runs/r13/pythia-1.4b_A_naive/stage2/naive/summary.json
+R13,pythia-1b_A_copy_next,pythia-1b,f73d7dcc545c8bd326d8559c8ef84ffe92fea6b2,copy_next,pool_A,15,54,2.13998,0.0497228,0,0.0248226,exact,5,0.01,104.722,5,0.1,review/r13/r13_results.tgz:runs/r13/pythia-1b_A_copy_next/copy_next/summary.json; review/r13/r13_results.tgz:runs/r13/pythia-1b_A_copy_next/stage2/copy_next/summary.json
+R13,pythia-1b_A_naive,pythia-1b,f73d7dcc545c8bd326d8559c8ef84ffe92fea6b2,naive,pool_A,15,54,2.13998,0.0497228,0,0.0248337,exact,5,0.01,192.354,5,0.1,review/r13/r13_results.tgz:runs/r13/pythia-1b_A_naive/naive/summary.json; review/r13/r13_results.tgz:runs/r13/pythia-1b_A_naive/stage2/naive/summary.json
+R13,pythia-2.8b_A_copy_next,pythia-2.8b,2a259cdd96a4beb1cdf467512e3904197345f6a9,copy_next,pool_A,31,102,1.9721,0.0282194,0,0.0140591,exact,2,0.01,35.204,2,0.1,review/r13/r13_results.tgz:runs/r13/pythia-2.8b_A_copy_next/copy_next/summary.json; review/r13/r13_results.tgz:runs/r13/pythia-2.8b_A_copy_next/stage2/copy_next/summary.json
+R13,pythia-2.8b_A_naive,pythia-2.8b,2a259cdd96a4beb1cdf467512e3904197345f6a9,naive,pool_A,31,102,1.9721,0.0282194,0,0.0140612,exact,4,0.03,34.7114,4,0.2,review/r13/r13_results.tgz:runs/r13/pythia-2.8b_A_naive/naive/summary.json; review/r13/r13_results.tgz:runs/r13/pythia-2.8b_A_naive/stage2/naive/summary.json
+R13,pythia-410m_A_copy_next,pythia-410m,9879c9b5f8bea9051dcb0e68dff21493d67e9d4f,copy_next,pool_A,23,78,2.2672,0.0320321,0,0.0159996,exact,8,0.01,71.4099,5,0.03,review/r13/r13_results.tgz:runs/r13/pythia-410m_A_copy_next/copy_next/summary.json; review/r13/r13_results.tgz:runs/r13/pythia-410m_A_copy_next/stage2/copy_next/summary.json
+R13,pythia-410m_A_naive,pythia-410m,9879c9b5f8bea9051dcb0e68dff21493d67e9d4f,naive,pool_A,23,78,2.2672,0.0320321,0,0.0159699,exact,5,0.01,43.2162,5,0.1,review/r13/r13_results.tgz:runs/r13/pythia-410m_A_naive/naive/summary.json; review/r13/r13_results.tgz:runs/r13/pythia-410m_A_naive/stage2/naive/summary.json
