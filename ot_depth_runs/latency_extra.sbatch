@@ -12,7 +12,7 @@
 
 # Latency of one inserted block, timed against the base model, for the three
 # models of the extended pipeline that R2 did not time: Pythia-1b, Pythia-2.8b,
-# Llama-3.2-1B (Gap 3; review/latency_extra/README.md). Same script and settings
+# Llama-3.2-1B (review/latency_extra/README.md). Same script and settings
 # as R2 (measure_latency.py: 5 batches of 8x1024 tokens, 5 warm-up and 10 timed
 # rounds, float32, medians). The latency depends on the size of the block, not
 # on its weights, so copy_next is used (no optimal-transport computation).
