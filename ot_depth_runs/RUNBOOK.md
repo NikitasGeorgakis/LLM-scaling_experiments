@@ -105,10 +105,10 @@ python3 run_screen.py --model-key gpt2-large --construction barycenter \
     --device cuda --out runs/calibration_gpt2
 ```
 
-Check: περιμένεις κοντά σε `gamma*=0.1` με `dL≈-3.04e-3` στη θέση 11
-(F12,F13), και μετά refined `gamma**≈0.3` με `dL≈-6.17e-3`. Αν αποκλίνει
-σημαντικά, δες το README (`## Step 1 -- calibration`) για troubleshooting
-πριν προχωρήσεις.
+Check: περιμένεις `gamma*=0`, με `dL≈-2.7e-3` στο gamma=0.1 στη θέση 11
+(F12,F13)· το reference pipeline μετρά εκεί `-3.0e-3`. Το αποθηκευμένο run
+είναι το `runs/calibration_gpt2_v2/`. Αν αποκλίνει σημαντικά, δες το README
+(`## Step 1 -- calibration`) για troubleshooting πριν προχωρήσεις.
 
 Αν έχεις ήδη σωσμένα τα αρχικά barycenter weights του (F12,F13), προτίμησε
 να τα εισάγεις στο Βήμα 7 (`--import`) αντί να βασιστείς σε αυτό το

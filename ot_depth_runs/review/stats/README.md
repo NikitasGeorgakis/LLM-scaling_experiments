@@ -230,5 +230,4 @@ files of this directory exactly (`price_sensitivity.json`,
 in `../../figures/data/`), for `../r8/analyze_r8.py` apart from its time
 stamp, and for the text outputs of `../r8/analysis/`, `../r9/analysis/` and
 `../review1214/`; the scripts that read the paper source were given the version
-of 25 December 2026. Only `../r8/analysis/verify_r8_table.py`, which reads an
-earlier manuscript, was not run again.
+of 25 December 2026.

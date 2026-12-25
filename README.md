@@ -117,7 +117,7 @@ the code.
 | All screens | `C_eff`, `J`, feasibility and verdict of every grid point; the ten-screen comparison (the paper's Tables 1, 2 and 9); the cells evaluated on confirmation pools | `ot_depth_runs/results/` (README, `make_results.py`, `ceff.csv`, `summary.csv`, `ten_screens.md`) |
 | Initial experiments: two-stage screen | GPT-2 Large, TinyLlama, Mistral-7B; matching diagnostic | `otbli/results/full_scale_*.json`, `otbli/results/*_allpos_corrected/`, `otbli/results/*_confirmation_*/` |
 | Initial experiments: constructions at (F12,F13) | six constructions, one disjoint-pool evaluation each (loss-only candidates) | `otbli/results/gpt2_baseline_comparison/`, `otbli/results/gpt2_confirmation_f12_f13_g03/` |
-| Cross-check | reference vs. extended pipeline | `otbli/results/crosscheck/`, `ot_depth_runs/runs/calibration_gpt2_*` |
+| Cross-check | reference vs. extended pipeline | `otbli/results/crosscheck/`, `ot_depth_runs/runs/calibration_gpt2_v2/` |
 | E1 | four constructions at (F12,F13) | `ot_depth_runs/build_locked_gpt2.py`; output captured in R5 |
 | E2 | Pythia 410m-2.8b, every position | `ot_depth_runs/runs/e2_pythia-*/` |
 | E3 | `copy_next`, `hard_ot`, GPT-2 Large | `ot_depth_runs/runs/e3_copy_next/`, `ot_depth_runs/runs/e3_hard_ot/` |
@@ -186,16 +186,17 @@ keep their hashes:
   execution of the trajectory test and the three implementations. The
   selection rule of the extended pipeline has minimised `J`, instead of the
   loss alone, since the calibration against `otbli/` on 30 August, before any
-  screen reported in the paper (`ot_depth_runs/runs/calibration_gpt2_*` keeps
-  the calibration before and after), and it has required `dL <= 0` since
-  2 September; the paper's Appendix B.5 describes both.
-- Branch `reruns-2026-11`: the re-runs of November 2026 (R1-R7, R1b, R4b),
-  the figure scripts, the R2 outputs and the CPU-only checks. The R1b plan
-  was committed in `7d37f8c`, before the candidate was built.
-- Branch `r8-llama`: R8. `3869e96` commits the plan and the code before any
+  screen reported in the paper (`ot_depth_runs/runs/calibration_gpt2_v2/` is
+  the calibration after it; the output before it is in tag `v2.2`), and it has
+  required `dL <= 0` since 2 September; the paper's Appendix B.5 describes
+  both.
+- November 2026: the re-runs (R1-R7, R1b, R4b), the figure scripts, the R2
+  outputs and the CPU-only checks. The R1b plan was committed in `7d37f8c`,
+  before the candidate was built.
+- December 2026: R8. `3869e96` commits the plan and the code before any
   run, `e20568c` the pinned model revision and pool hashes, and `8d4c953`
-  the results and analysis. It is merged into `reruns-2026-11` in
-  `a69f534`.
+  the results and analysis. The branches that some older files name,
+  `reruns-2026-11` and `r8-llama`, ended at tag `v2.1` and are part of `main`.
 - After tag `v2.1`: R9, exploratory checks requested by an external review
   of the manuscript (December 2026). `c3cd54b` commits the plan and the
   code. They were written before any R9 computation, and every job verified
@@ -215,7 +216,8 @@ keep their hashes:
 - Tag `v2.3` (December 2026): the latency of one block measured for all six
   models of the extended pipeline, the results of R10-R14, and
   `ot_depth_runs/results/`. The analyses, the figures and `otdepth.py` use the
-  `C_eff` that includes this latency.
+  `C_eff` that includes this latency. Files replaced by newer ones were
+  removed; they are in tag `v2.2`.
 
 All commit times are self-recorded; none of the plans was registered
 externally.

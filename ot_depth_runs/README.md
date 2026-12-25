@@ -56,9 +56,10 @@ python run_screen.py --model-key gpt2-large --construction barycenter \
     --out runs/calibration_gpt2
 ```
 
-Expected: gamma*=0.1 with dL_sel close to -3.0366e-3 at (F12,F13), refined
-gamma about 0.3 with dL_sel close to -6.17e-3. If it disagrees materially,
-the knobs that differ from your original implementation are `--cost-norm`,
+Expected: gamma*=0, with a loss change close to -2.7e-3 nats at gamma=0.1 at
+(F12,F13); the reference pipeline measures -3.0e-3 there. The stored run is
+`runs/calibration_gpt2_v2/`. If it disagrees materially, the knobs that
+differ from your original implementation are `--cost-norm`,
 the descriptor layout in `otdepth.mlp_descriptors`, and any unit
 subsampling (the recorded matching *diagnostic* used a 4,096-unit cap;
 `otdepth.matching_diagnostic` reproduces that). If you still have the
