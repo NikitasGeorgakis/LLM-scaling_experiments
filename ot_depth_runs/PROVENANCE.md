@@ -75,9 +75,10 @@ them as stream positions, so A's padding consumed more than 150 positions
 (at least 152), while B's padding started at 450 + 150 = 600. The ranges
 above ([450, 600), [600, 750)) are therefore nominal; A's padding actually
 extends to at least position 602, and B's correspondingly beyond 750.
-See `ERRATA.md` (pad_pools.py entry). The padded records of pool_B were never
-evaluated (no candidate passed selection in E2/E4, so `--confirm-pool` was
-never reached).
+The padded records of pool_B were never evaluated (no candidate passed
+selection in E2/E4, so `--confirm-pool` was never reached). The pools are kept
+as they are, so that their hashes stay those of the existing runs; any future
+use of pool_B as a confirmation pool must exclude records 320 and 321.
 
 With the gpt2-large tokenizer, `pack_pool` never reaches the padding: 25
 selection batches consume pool_A records [0,200) and 40 confirmation batches
@@ -102,9 +103,10 @@ a templated Wikipedia stub). Provenance (doc counts,
 stream index ranges, SHA-256) for each is recorded automatically in
 `pools/manifest.json`.
 
-- `C_final.jsonl`: 3000 docs -- reserved for E1 pristine third-pool
-  evaluation (not yet used against any locked candidate, since none of the
-  screened constructions cleared the selection objective -- see ERRATA.md).
+- `C_final.jsonl`: 3000 docs -- the third pool, reserved for E1 (none of the
+  screened constructions cleared the selection objective, so E1 evaluated no
+  candidate on it). It served the single evaluations of R1b and R14 and, for
+  the cell of R1b, item 3 of R9.
 - `D_sel.jsonl`, `E_sel.jsonl`: 1500 docs each -- used in E5 alongside the
   padded pool_A for multiplicity-honest stability testing (`run_maxt.py`).
 - `G_pile.jsonl`: 3000 docs -- reserved, not yet consumed by a run in this
@@ -114,9 +116,9 @@ stream index ranges, SHA-256) for each is recorded automatically in
 
 Built by `ot_depth_runs/make_pools.py --source hf:Skylion007/openwebtext:train`
 (no skip needed -- disjoint by dataset, not by stream position). 3000 docs.
-Recorded in `pools/manifest.json`. Used for the E7 distribution-shift check
-(reformulated from the original locked-candidate design; see ERRATA.md):
-a full 35-position barycenter screen on gpt2-large, `runs/e7_openwebtext`.
+Recorded in `pools/manifest.json`. Used for the E7 distribution-shift check:
+a full 35-position barycenter screen on gpt2-large, `runs/e7_openwebtext`
+(the original design evaluated locked candidates, and none was locked).
 0/35 positive gates.
 
 ## 5. G_wikitext
@@ -166,15 +168,15 @@ stack, not a data-integrity problem.
 | Pool | Docs | Source | In `manifest.json`? | Used by |
 |---|---|---|---|---|
 | pool_A (orig.) | 200 | decoded from otbli `.pt` cache | No (built by `export_pools_jsonl.py`) | calibration, E3 |
-| pool_A (padded) | 350 | orig. + Pile [450,600) | No | E2, E4, E5(poolA) |
+| pool_A (padded) | 350 | orig. + Pile [450,600) | No | E2, E4, E5(poolA), the trajectory test, R1-R3, R5, R9, R10, R12, R13 |
 | pool_B (orig.) | 320 | decoded from otbli `.pt` cache | No | otbli gpt2-large confirmations, tokenized (`gpt2_confirmation_f12_f13_g03`, `gpt2_baseline_comparison`) |
 | pool_B (padded) | 470 | orig. + Pile [600,750) nominal | No | passed as `--confirm-pool` in E2, E4; never evaluated |
-| C_final | 3000 | Pile, skip=900 | Yes | reserved (E1) |
-| D_sel | 1500 | Pile, skip=900 | Yes | E5 |
-| E_sel | 1500 | Pile, skip=900 | Yes | E5 |
+| C_final | 3000 | Pile, skip=900 | Yes | R1b, R14 (single evaluations), R9 item 3 |
+| D_sel | 1500 | Pile, skip=900 | Yes | E5, R1, R2, R4b, R9 item 3, R11, R12 |
+| E_sel | 1500 | Pile, skip=900 | Yes | E5, R1, R2, R9 item 3, R11, R12 |
 | G_pile | 3000 | Pile, skip=900 | Yes | reserved |
-| F_openwebtext | 3000 | OpenWebText | Yes | E7 (0/35) |
-| G_wikitext | 3000 | WikiText-103-raw-v1, train, pseudo-docs | No (built by `make_wikitext_pool.py`) | E7 (0/35) |
+| F_openwebtext | 3000 | OpenWebText | Yes | E7 (0/35), R2 |
+| G_wikitext | 3000 | WikiText-103-raw-v1, train, pseudo-docs | No (built by `make_wikitext_pool.py`) | E7 (0/35), R2 |
 
 **When citing a hash for pool_A or pool_B, always state which version** (see
 each result JSON's own `"pool_sha256"` field, which is authoritative for

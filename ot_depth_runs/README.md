@@ -1,5 +1,8 @@
 # Training-free depth-insertion experiment runners (E1--E7)
 
+This file is the guide the runs of E1-E7 followed. The results of every screen,
+with `C_eff` and `J`, are in `results/` (`results/README.md`).
+
 Self-contained scripts implementing the corrected selection/confirmation
 protocol of the paper. Conventions match the recorded runs
 (`full_scale_*.json`): insertion index `i` is the 0-indexed left block,
