@@ -1,0 +1,15 @@
+# R13 (review/r13/PLAN.md), written by review/r13/coverage_r13.py --write-jobs.
+# One job per line:
+#   TAG MODEL REVISION SEL_POOL SEL_TAG L0 ARM POSITIONS GAMMAS MINUTES STAGE2
+# L0: base loss of the stored screens of Table 1 on pool A (checked by the job).
+# STAGE2: K:EXTRA:GAMMAS: after stage 1 the same job runs GAMMAS at the K
+# positions of stage 1 with the lowest minimum, over the stage-1 gates, of
+# the mean loss change (R2's rule; none if every minimum is >= 0).
+pythia-410m_A_naive pythia-410m 9879c9b5f8bea9051dcb0e68dff21493d67e9d4f pools/pool_A.jsonl A 2.26720130443573 naive all 0.01,0.03,0.1 45 3:-:0.2,0.5,1
+pythia-410m_A_copy_next pythia-410m 9879c9b5f8bea9051dcb0e68dff21493d67e9d4f pools/pool_A.jsonl A 2.26720130443573 copy_next all 0.01,0.03,0.1 45 3:-:0.2,0.5,1
+pythia-1b_A_naive pythia-1b f73d7dcc545c8bd326d8559c8ef84ffe92fea6b2 pools/pool_A.jsonl A 2.1399822187423707 naive all 0.01,0.03,0.1 45 3:-:0.2,0.5,1
+pythia-1b_A_copy_next pythia-1b f73d7dcc545c8bd326d8559c8ef84ffe92fea6b2 pools/pool_A.jsonl A 2.1399822187423707 copy_next all 0.01,0.03,0.1 45 3:-:0.2,0.5,1
+pythia-1.4b_A_naive pythia-1.4b fedc38a16eea3bd36a96b906d78d11d2ce18ed79 pools/pool_A.jsonl A 2.0643902111053465 naive all 0.01,0.03,0.1 75 3:-:0.2,0.5,1
+pythia-1.4b_A_copy_next pythia-1.4b fedc38a16eea3bd36a96b906d78d11d2ce18ed79 pools/pool_A.jsonl A 2.0643902111053465 copy_next all 0.01,0.03,0.1 75 3:-:0.2,0.5,1
+pythia-2.8b_A_naive pythia-2.8b 2a259cdd96a4beb1cdf467512e3904197345f6a9 pools/pool_A.jsonl A 1.972103796005249 naive all 0.01,0.03,0.1 165 3:-:0.2,0.5,1
+pythia-2.8b_A_copy_next pythia-2.8b 2a259cdd96a4beb1cdf467512e3904197345f6a9 pools/pool_A.jsonl A 1.972103796005249 copy_next all 0.01,0.03,0.1 165 3:-:0.2,0.5,1

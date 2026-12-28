@@ -1,0 +1,2 @@
+GPT-2 Large, H, barycenter: best cell (34, 0.5), -0.13345 % of L0; the two stages find (16, 0.2), -0.13223 %
+44 screens with the full grid at every position: the best cell lies at gamma >= 0.01 in 44; the two stages find it in 43

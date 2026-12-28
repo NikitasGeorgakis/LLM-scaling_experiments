@@ -1,0 +1,21 @@
+python 3.13.18, torch 2.14.1+cu130, transformers 4.57.6, numpy 2.6.0, scipy 1.18.1
+b81132c45600bcb0040ddfa6602516a7a9617c794799b7015e39533d96bee3e0  run_screen_r10.py
+7aef8f5ecb120dcebee206e694c94f965e576fa009167369aee432b5dce97f41  r10_constructions.py
+5d344fe1cd0a3ebe7a8199cb84207495fbef51b76bb4de84cf5c247ef3411494  run_screen.py
+23c2dac45565b7091e902c92b994dcdee9cd47ca4091324a8ec737851f94af43  run_screen_r8.py
+830ffe4f85c227409815e472d71643cd32f5aa36157dd8374ea71c9dc308479a  r8_constructions.py
+3b35b9eb3f7fb3db43bf2026f31f4419b52c642cf26e2b4718ae2bbac901cbce  r9_perm.py
+45d909a0f3563f09b78661aecb1a5a55d3ca65e7865c87428130f3314b0a348b  oos_r14.py
+7f70783d5f396a128e0131614bb511ce9ee6b423eba20d122fc9d5d0415b82b1  otdepth.py
+N1 GPT-2: run_screen_r10.py == run_screen.py for hard_ot, barycenter, naive, copy_next: 160 records and 640 per-batch differences equal (78 records with a lower loss, 19 outside a tolerance)
+N1 GPT-NeoX: run_screen_r10.py == run_screen.py for hard_ot, barycenter, naive, copy_next: 160 records and 640 per-batch differences equal (49 records with a lower loss, 21 outside a tolerance)
+N2 Llama: run_screen_r10.py == run_screen_r8.py for barycenter, naive, copy_next: 120 records and all state hashes equal (58 records with a lower loss, 19 outside a tolerance); the same again with refinement and locking
+N3 --gammas: 288 records equal those of the full grid (GPT-2, GPT-NeoX, Llama)
+N4 Llama hard_ot == the exact variant of r9_perm.py: 16 records and their per-batch differences equal
+N5 gamma = 0 bit-exact and second build identical: 48 blocks; models unchanged
+N6 --expect-L0: the right base loss passes, one that is 2e-5 off stops the runner
+N7 second stage of r11, r12 and r13.sbatch: the three lowest minima and the fixed positions in 24 screens; none if no minimum is < 0
+N8 oos_r14.py: 14 cells equal the full screens of the confirmation pool; other state hash flagged, selection pool refused
+N9 separate processes, batches of 8 x 1024 tokens: 20 records equal
+N10 J without its penalty terms keeps a gate at 4 positions (GPT-2), 2 positions (GPT-NeoX), 4 positions (Llama): gates, intervals, refinement and 2 locked blocks equal
+ALL R10 TESTS PASSED

@@ -1,0 +1,30 @@
+NVIDIA H100, 560.35.03, 95830 MiB
+start 2026-12-15T03:00:57Z
+`torch_dtype` is deprecated! Use `dtype` instead!
+meta-llama/Llama-3.2-1B@4e20de362430cd3b72f300e6b0f18e50e7166e08 blocks=16 L0=2.3783818244934083 (R8: 2.3783818244934083, equal=True) pool sha256=9484d0e485e7360f (R8: 9484d0e485e7360f)
+  otdus_released_rebuilt   pos  6: gamma*=0      dL(0.03)=-8.998e-06 dL(1)=+7.633e-03 KL(1)=7.22e-03 rep(1)=4.52e-04 (157s)
+(a) rebuilt otdus_released at 6: state identical True; max |per-batch difference| vs R8 0
+(b) position 0: stable plans in 1s; q_proj|shared niter=20 rowdev=8.0e-15 coldev=7.2e-08; k_proj|shared niter=30 rowdev=6.9e-15 coldev=3.1e-09; v_proj|shared niter=10 rowdev=1.6e-15 coldev=1.3e-15; o_proj|shared niter=20 rowdev=2.4e-15 coldev=7.3e-07; gate_proj|released niter=0 rowdev=1.8e-15 coldev=1.4e-12; up_proj|released niter=0 rowdev=1.8e-15 coldev=8.9e-13; down_proj|shared niter=20 rowdev=4.1e-15 coldev=6.9e-10; gate_proj|aligned niter=10 rowdev=1.8e-15 coldev=3.3e-15; up_proj|aligned niter=10 rowdev=1.8e-15 coldev=3.6e-15
+(b) position 5: stable plans in 0s; q_proj|shared niter=50 rowdev=3.1e-15 coldev=4.7e-08; k_proj|shared niter=70 rowdev=3.8e-15 coldev=3.7e-07; v_proj|shared niter=10 rowdev=1.0e-15 coldev=2.2e-15; o_proj|shared niter=10 rowdev=2.4e-15 coldev=1.5e-08; gate_proj|released niter=0 rowdev=1.8e-15 coldev=1.1e-11; up_proj|released niter=0 rowdev=1.8e-15 coldev=2.0e-13; down_proj|shared niter=320 rowdev=2.4e-15 coldev=1.3e-06; gate_proj|aligned niter=10 rowdev=1.8e-15 coldev=7.5e-15; up_proj|aligned niter=10 rowdev=1.8e-15 coldev=2.2e-15
+(b) position 6: stable plans in 0s; q_proj|shared niter=40 rowdev=3.1e-15 coldev=6.0e-09; k_proj|shared niter=60 rowdev=8.4e-15 coldev=1.7e-08; v_proj|shared niter=10 rowdev=2.2e-15 coldev=2.0e-15; o_proj|shared niter=10 rowdev=2.2e-15 coldev=1.1e-08; gate_proj|released niter=0 rowdev=1.8e-15 coldev=5.9e-12; up_proj|released niter=0 rowdev=1.8e-15 coldev=1.7e-14; down_proj|shared niter=420 rowdev=4.7e-15 coldev=1.2e-06; gate_proj|aligned niter=10 rowdev=1.8e-15 coldev=8.0e-15; up_proj|aligned niter=10 rowdev=1.8e-15 coldev=2.4e-15
+  otdus_released_stable    pos  6: gamma*=0      dL(0.03)=-9.036e-06 dL(1)=+7.633e-03 KL(1)=7.22e-03 rep(1)=4.52e-04 (157s)
+  otdus_aligned_stable     pos  6: gamma*=0      dL(0.03)=-1.231e-05 dL(1)=+1.039e-02 KL(1)=9.92e-03 rep(1)=7.55e-04 (157s)
+(b) position 14: stable plans in 0s; q_proj|shared niter=220 rowdev=4.4e-15 coldev=1.5e-06; k_proj|shared niter=1000 rowdev=3.1e-15 coldev=4.8e-07; v_proj|shared niter=10 rowdev=2.2e-15 coldev=4.6e-14; o_proj|shared niter=10 rowdev=2.4e-15 coldev=2.1e-11; gate_proj|released niter=0 rowdev=1.8e-15 coldev=4.4e-12; up_proj|released niter=0 rowdev=1.8e-15 coldev=1.1e-13; down_proj|shared niter=10 rowdev=4.3e-15 coldev=4.3e-15; gate_proj|aligned niter=10 rowdev=1.8e-15 coldev=1.0e-14; up_proj|aligned niter=10 rowdev=1.8e-15 coldev=3.4e-15
+  half_next                pos  0: gamma*=0      dL(0.03)=+9.166e-05 dL(1)=+8.688e-02 KL(1)=2.99e-02 rep(1)=3.31e-02 (157s)
+  half_next                pos  1: gamma*=0      dL(0.03)=+1.931e-04 dL(1)=+9.452e-02 KL(1)=9.37e-02 rep(1)=4.53e-04 (157s)
+  half_next                pos  2: gamma*=0      dL(0.03)=+4.088e-05 dL(1)=+1.580e-02 KL(1)=1.31e-02 rep(1)=3.86e-04 (158s)
+  half_next                pos  3: gamma*=0      dL(0.03)=+4.708e-05 dL(1)=+1.063e-02 KL(1)=9.38e-03 rep(1)=4.56e-04 (157s)
+  half_next                pos  4: gamma*=0      dL(0.03)=+2.151e-06 dL(1)=+1.187e-02 KL(1)=1.24e-02 rep(1)=5.58e-04 (157s)
+  half_next                pos  5: gamma*=0      dL(0.03)=+1.286e-05 dL(1)=+5.997e-03 KL(1)=7.24e-03 rep(1)=3.89e-04 (157s)
+  half_next                pos  6: gamma*=0      dL(0.03)=-8.988e-06 dL(1)=+7.634e-03 KL(1)=7.22e-03 rep(1)=4.52e-04 (157s)
+  half_next                pos  7: gamma*=0      dL(0.03)=+8.082e-06 dL(1)=+9.341e-03 KL(1)=1.03e-02 rep(1)=4.06e-04 (157s)
+  half_next                pos  8: gamma*=0      dL(0.03)=+4.244e-06 dL(1)=+7.724e-03 KL(1)=7.00e-03 rep(1)=6.24e-04 (158s)
+  half_next                pos  9: gamma*=0      dL(0.03)=+2.145e-05 dL(1)=+1.033e-02 KL(1)=1.04e-02 rep(1)=6.91e-04 (157s)
+  half_next                pos 10: gamma*=0      dL(0.03)=+5.589e-06 dL(1)=+9.312e-03 KL(1)=8.91e-03 rep(1)=8.35e-04 (157s)
+  half_next                pos 11: gamma*=0      dL(0.03)=+5.960e-07 dL(1)=+6.545e-03 KL(1)=5.96e-03 rep(1)=1.18e-03 (157s)
+  half_next                pos 12: gamma*=0      dL(0.03)=-3.839e-06 dL(1)=+8.200e-03 KL(1)=8.45e-03 rep(1)=1.57e-03 (157s)
+  half_next                pos 13: gamma*=0      dL(0.03)=+6.161e-06 dL(1)=+1.495e-02 KL(1)=1.53e-02 rep(1)=2.68e-03 (158s)
+  half_next                pos 14: gamma*=0      dL(0.03)=+1.993e-06 dL(1)=+3.401e-02 KL(1)=3.75e-02 rep(1)=8.66e-03 (157s)
+(c) gamma=1, mean dL/L0 over 15 positions: half_next +0.935%, R8 otdus_released +0.935%; largest |difference| 0.001 points
+done in 2960 s -> runs/r9/r8pos6
+end 2026-12-15T03:50:47Z
