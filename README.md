@@ -196,12 +196,10 @@ The work was recorded in three stages, and the commits cited in the paper
 keep their hashes:
 
 - `b7d6ccf` (2 September 2026): E1-E7, the positive control, the first
-  execution of the trajectory test and the three implementations. The
-  selection rule of the extended pipeline has minimised `J`, instead of the
-  loss alone, since the calibration against `otbli/` on 30 August, before any
-  screen reported in the paper (`ot_depth_runs/runs/calibration_gpt2_v2/` is
-  the calibration after it; the output before it is in tag `v2.2`), and it has
-  required `dL <= 0` since 2 September.
+  execution of the trajectory test and the three implementations. Every
+  screen of the extended pipeline reported in the paper was run with the
+  rule that minimises `J`. The rule has also required `dL <= 0` since
+  2 September.
 - November 2026: the re-runs (R1-R7, R1b, R4b), the figure scripts, the R2
   outputs and the CPU-only checks. The R1b plan was committed in `7d37f8c`,
   before the candidate was built.
