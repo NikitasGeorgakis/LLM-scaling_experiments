@@ -1,142 +1,74 @@
-# OT barycentric layer insertion on Pythia — full-fidelity Kuma runbook
+# Third implementation, for Pythia
 
-> **Note (December 2026).** Section and equation numbers below and in the
-> comments of `pythia_code/` follow an earlier version of the original
-> specification of the method, which is not part of this repository; where
-> they say "the paper", they mean that specification. The table *Numbering in
-> code comments* in the top-level `README.md` maps them to the paper. In this
-> repository `pythia_code/` is the third, separately written implementation
-> used for cross-checking.
+An implementation of the method for Pythia (GPT-NeoX), written separately from
+`otbli/` and `ot_depth_runs/` and used to cross-check them. The paper refers to
+it only in Appendix D.9: its runs are the earlier ones that the appendix sets
+against the analysis plan of the trajectory test. Their order in time is in
+`../ot_depth_runs/review/r6_r7/README.md`.
 
-Complete, no-shortcuts implementation of the paper's method on real Pythia
-checkpoints: the **entire** gate-selection machinery of Section 3.4 (not just
-ΔL), the two-stage selection/confirmation protocol (eq. 3.48) with the
-materiality margin (eq. 3.47), and the exact-layer-persistence needed for a
-bit-reproducible confirmation.
+Section and equation numbers in the comments, and "the paper" there, refer to an
+earlier version of the specification of the method, which is not part of this
+repository. *Numbering in code comments* in the top-level `README.md` maps them
+to the paper.
 
-## What "full fidelity" means here
+## What it does
 
-| Paper element | Implementation |
-|---|---|
-| Grid Γ⁽⁰⁾, denser near 0 (eq. 3.29) | `pythia_gate.paper_grid()` — verbatim |
-| ΔL normalized (eq. 3.30) | paired per-batch losses, normalized by |L(0)|+ε_L |
-| D_KL^out (eq. 3.31) | exact mean KL(p₀‖p_γ) over all predictive positions; base logits computed once per batch and reused across the whole γ grid |
-| D_rep (eq. 3.32) | probe hook measures D_rep(1) with the layer's true call args; D_rep(γ)=γ²·D_rep(1) exactly (§3.6 identity) |
-| C_eff (eq. 3.33–3.35) | params + matmul-FLOPs proxy + **measured** latency + memory, weights ω; C_eff(0)=0 by bypass |
-| Feasible set (eq. 3.36) | all four constraints; γ=0 always feasible |
-| Objective J_γ (eq. 3.40) | all five λ-terms |
-| Smallest minimizer (eq. 3.42) | tie-break to smallest γ |
-| Grid refinement (eq. 3.43) | one pass, Q=8, around the coarse best |
-| Two-stage protocol (eq. 3.48) | disjoint text halves; rule printed before result |
-| Materiality (eq. 3.47) | δ = 10⁻³ nats, pre-registered |
-| Exact confirmation | winning layer's state_dict saved at selection, loaded at confirmation — no rebuild drift |
+1. **Selection** (`pythia_select.py`): every insertion position is evaluated at
+   gamma = 1. At the best two, the rule of the paper chooses the gate: the full
+   grid, the tolerances on KL and drift, the objective `J` with the cost of the
+   block, and one refinement.
+2. **Confirmation** (`pythia_confirm.py`): a retained gate is evaluated once on
+   the other half of the text.
 
-All tolerances/weights (ε_KL=0.05, ε_rep=0.05, ε_eff=0.10; λ_L=1, λ_KL=0.1,
-λ_rep=0.05, λ_eff=0.05, λ_γ=0.01; ω=¼ each) are pre-registered defaults,
-printed at the start of every run, overridable via CLI flags.
+The text is `NeelNanda/pile-10k`, a sample of the Pile, split in two halves: 25
+batches of 8 x 1024 tokens for selection and 40 for confirmation. The constants
+are those of the paper; each run prints them first.
 
-## Verification status (be precise about this)
+## What was run (August 2026)
 
-`test_integration.py` builds a REAL `GPTNeoXForCausalLM` (random weights, no
-download) and exercises every code path. On transformers 5.15.0 / torch 2.13,
-all six checks pass:
+| Runs | Outcome | Records | Logs (`logs/`) |
+|---|---|---|---|
+| Pythia-410m, 1b, 1.4b and 2.8b at the final checkpoint | gate 0 for all four, so there was nothing to confirm | `results/sel_*.json`, `results/conf_pythia-*.json` | `pythia-410m_4082872.out`, `pythia-1b_4082873.out` (and a first run, `p1b_4082817.out`), `pythia-1.4b_4082874.out`, `pythia-2.8b_4083183.out` |
+| Pythia-1.4b at nine checkpoints, steps 512 to 143000 | gate 0 at every checkpoint | `results/p14b-step*.json` | `p14b-loc-40864*` (step 512 ran twice) |
+| one confirmation of the candidate that the loss alone proposes: Pythia-1.4b, position 1, gamma = 0.01 | not confirmed: the loss changes by +4.6e-6 nats, 95 % interval [-3.5e-6, +1.2e-5], one-sided p = 0.87 | `results/conf_secondary_pythia-1.4b.json` | - |
 
-1. barycentric construction on a real GPTNeoXLayer (finite, correct shapes)
-2. γ=0 identity: M⁺₀ == M **bit-exactly** (max diff 0.0)
-3. O(γ) continuity
-4. drift probe is pass-through and D_rep(γ)=γ²D_rep(1) holds
-5. full gate selection (paper grid + refinement + smallest-min pick) end-to-end
-   — and on random weights it correctly returns γ*=0 (safe fallback works)
-6. save→load of the layer reproduces losses bit-exactly
+The other logs are of attempts that evaluated nothing:
 
-**Not yet verified:** downloading actual Pythia weights and the two HF
-datasets, and GPU execution. `huggingface.co` is network-blocked from where
-this was written (confirmed: `curl -I https://huggingface.co` → `403
-host_not_allowed`), so `pythia_prefetch.py` and the GPU runs are the first
-real test of that path. Run prefetch, then the smoke test, before anything
-that costs more than a few cents.
+- `p14b-step1000_4084203.out`, `p14b-step8000_4084204.out`,
+  `p14b-step32000_4084205.out`, `p14b-step72000_4084206.out`,
+  `download_4084220.out` and `p14b-loc-4086257.*`: the checkpoint was not in the
+  cache, and the node had no network;
+- `pythia-2.8b_4082875.out`: the job ran out of memory and was repeated;
+- `trajectory_run.log`: a sweep started by hand; the log ends at its first
+  checkpoint, before any result.
 
-## Workflow on Kuma
+## Commands
 
-```bash
-# 0. upload this folder, then once:
-bash setup_env.sh
-
-# 1. integration test on the login node (free, ~1 min, no network needed)
-source /scratch/$USER/pythia_venv/bin/activate
-python test_integration.py          # must print ALL CHECKS PASSED
-
-# 2. pre-fetch every model + dataset ONCE (try the login node first -- free)
-export HF_HOME=/scratch/$USER/hf_cache
-python pythia_prefetch.py
-#   If this errors with a connection/timeout, the login node has no outbound
-#   internet; fall back to a short interactive GPU session instead:
-#     srun --partition=h100 --gpus=1 --time=00:30:00 --pty bash
-#     source /scratch/$USER/pythia_venv/bin/activate
-#     export HF_HOME=/scratch/$USER/hf_cache
-#     python pythia_prefetch.py
-#     exit
-#   No HuggingFace account/token needed -- every repo used here is public.
-
-# 3. smoke test on a GPU (~2 min, ~CHF 0.02; cache already warm from step 2)
-srun --partition=h100 --gpus=1 --time=00:20:00 --pty bash
-python pythia_select.py --smoke --out /tmp/smoke.json
-exit
-
-# 4. one real model
-mkdir -p logs results
-sbatch --job-name=p1b slurm_pythia.sh EleutherAI/pythia-1b
-
-# 5. the scaling sweep (the scientifically decisive run)
-bash submit_all.sh                  # 410m, 1b, 1.4b, 2.8b on the Pile
-#   Safe to launch in parallel: the cache is already warm, so the four jobs
-#   read the same files instead of racing to download them.
-
-# 6. aggregate
-python summarize.py
-```
-
-For headline numbers add `--strong` (sel=40/conf=60 batches, top-3 positions):
-`sbatch --job-name=p1b slurm_pythia.sh EleutherAI/pythia-1b pile --strong`
+    bash setup_env.sh                          # once: environment on the cluster
+    python3 test_integration.py                # tiny random model, CPU, no downloads
+    python3 pythia_prefetch.py                 # models and texts, on a node with network
+    bash submit_all.sh                         # the four sizes, one job each
+    for S in step512 step1000 step2000 step4000 step8000 step16000 step32000 step64000 step143000; do
+      sbatch slurm_pythia_rev.sh $S            # Pythia-1.4b at one checkpoint
+    done
+    python3 summarize.py                       # table of the confirmations
+    python3 analyze_existing.py                # what the loss alone would choose
+    python3 confirm_secondary.py --selection results/sel_pythia-1.4b_pile.json \
+        --position 1 --gamma 0.01 --out results/conf_secondary_pythia-1.4b.json
 
 ## Files
 
-| file | role |
+| File | What |
 |---|---|
-| `pythia_wrapper.py` | model loading; gated insertion via signature-agnostic pre-hook; loss+logits; KL; drift probe; latency; param accounting; `from_model()` for tests |
-| `pythia_barycentric.py` | log-domain Sinkhorn (numerically verified); free-support W₂ barycenter of MLP units; single-atom interpolation; baselines; Hungarian matching diagnostic (§3.6) |
-| `pythia_gate.py` | the complete Section-3.4 machinery (see table above) |
-| `pythia_data.py` | Pile (default, `NeelNanda/pile-10k`) or WikiText-103; disjoint halves |
-| `pythia_stats.py` | paired stats, bootstrap CI, pre-registered rule — identical to the toy code |
-| `pythia_select.py` | Stage A position screen + Stage B full gate selection; saves winning layer |
-| `pythia_confirm.py` | loads exact layer; pre-registered test; descriptive KL/drift/latency; exploratory γ |
-| `test_integration.py` | the six checks above |
-| `pythia_prefetch.py` | one-time download of all models + datasets into the shared cache (no HF account needed; avoids the four sweep jobs racing to download the same files) |
-| `summarize.py` | scaling-trend table across sizes |
-| `setup_env.sh`, `slurm_pythia.sh`, `submit_all.sh` | environment + jobs |
+| `pythia_wrapper.py` | loads the model; gated insertion through a forward hook; losses, KL, drift, latency |
+| `pythia_barycentric.py` | the barycenter of two layers (log-domain Sinkhorn), the baselines, the matching diagnostic |
+| `pythia_gate.py` | grid, tolerances, `C_eff`, `J`, tie-break and refinement |
+| `pythia_data.py` | the text and its two halves |
+| `pythia_stats.py` | paired statistics, bootstrap intervals, the confirmation rule |
+| `pythia_select.py`, `pythia_confirm.py` | the two stages |
+| `confirm_secondary.py`, `pick_lossonly.py`, `analyze_existing.py` | the candidate that the loss alone proposes |
+| `summarize.py` | table of the results |
+| `pythia_prefetch.py`, `setup_env.sh`, `slurm_pythia.sh`, `slurm_pythia_rev.sh`, `submit_all.sh` | downloads, environment and jobs |
+| `test_integration.py` | tests on a tiny random GPT-NeoX model |
 
-## Cost & time (H100 @ CHF 0.5174/h)
-
-Rough per-model estimates with defaults (25 sel / 40 conf batches, 8×1024):
-410m ≈ 25 min, 1b ≈ 45 min, 1.4b ≈ 60 min, 2.8b ≈ 2–3 h (31 positions).
-Whole sweep ≈ CHF 3–6. The 6 h `--time` ceiling caps any job at ~CHF 3.1.
-For 2.8b you can halve Stage-A cost with `--positions 0,2,4,...` if needed.
-
-## Interpreting the outcome
-
-- `SUBSTANTIVE IMPROVEMENT` — mean < −10⁻³ nats AND CI95 < 0 out-of-sample:
-  the strong-NeurIPS outcome.
-- `STATISTICALLY DETECTABLE BUT NOT MATERIAL` — what the 12-layer toy gave.
-- `NOT CONFIRMED` / `gamma*=0 at selection` — the safe fallback; the original
-  model is recovered exactly.
-
-The **trend across the four sizes** (summarize.py) is the decisive evidence
-either way — a single size cannot separate a real effect from an artifact.
-
-## Troubleshooting
-
-- Hook errors about `hidden_states` → print `args`/`kwargs` inside the hook;
-  it already handles positional and keyword passing on 5.15.0.
-- OOM on 2.8b → `--batch 4` or `--block-size 512` (fp32 on 94 GB should fit).
-- Sinkhorn NaN → raise `--eta` to 0.1 (log-domain solver makes this unlikely).
-- Slow Hungarian on huge d_ff → it auto-subsamples to 4096 units.
+The layers that a selection saves (`*.layer.pt`) are not in the repository.

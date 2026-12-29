@@ -1,170 +1,96 @@
-# Training-free depth-insertion experiment runners (E1--E7)
+# Extended pipeline
 
-This file is the guide the runs of E1-E7 followed. The results of every screen,
-with `C_eff` and `J`, are in `results/` (`results/README.md`).
+Code, job scripts, logs and records of the runs that the paper makes with the
+extended pipeline: the small-gate screens (E2-E5, E7 and the trajectory test
+T), E1, the positive controls, the re-runs (R1-R5, R1b, R4b) and R8-R14. E6
+(downstream accuracy) was run with the reference pipeline, `../otbli/`.
 
-Self-contained scripts implementing the corrected selection/confirmation
-protocol of the paper. Conventions match the recorded runs
-(`full_scale_*.json`): insertion index `i` is the 0-indexed left block,
-pair `(F_{i+1}, F_{i+2})`; gates on `SMALL_GRID = {0, 1e-4, 3e-4, 1e-3,
-3e-3, 1e-2, 3e-2, 0.1}`; tolerances `D_KL, D_rep <= 0.05`; 25 selection /
-40 confirmation batches of 8x1024 tokens; bootstrap 2,000 / 10,000.
+The table *Where each result lives* in the top-level `README.md` gives the
+files behind each result of the paper. To read the numbers, start with
+`results/README.md`.
 
-## Requirements
+## Folders
 
-```
-pip install torch transformers scipy numpy
-pip install datasets        # only for hf: pool sources
-pip install "lm-eval>=0.4"  # only for E6
-```
+| Path | What |
+|---|---|
+| `results/` | `C_eff`, `J`, feasibility and verdict of every grid point of every screen, computed from the stored records |
+| `runs/`, `logs/` | records and logs of the calibration, E2-E5, E7, T, R8, R9 and the latency of one block, as the jobs wrote them |
+| `review/` | one folder for each later run (`r1` to `r14`): plan or readme, the outputs as an archive, analysis; `review/stats/` holds the CPU-only checks, `review/versions/` the versions of the models and corpora |
+| `pools/`, `pools_r8/`, `PROVENANCE.md` | evaluation texts, manifests with SHA-256, and how each pool was built |
+| `figures/` | script and data of the figures |
+| `third_party/OpT-DeUS/` | functions of the code released with OT-DUS, with their licence |
 
-Everything runs in **float32** by default -- do not switch to bf16: the paired
-diffs of interest are 1e-5..1e-3 nats. Tested end-to-end on CPU with tiny
-models under torch 2.13 / transformers 5.16 (`python test_smoke.py`); run the
-smoke test once in your H100 environment before anything else.
+## Code
 
-## Step 0 -- carve the pristine pools NOW (before any experiment runs)
+| Files | What |
+|---|---|
+| `otdepth.py` | the library: models, pools, constructions, gated insertion, losses, `C_eff`, the selection rule (`select_gamma`), bootstrap intervals |
+| `run_screen.py` | one construction over positions and gates, with refinement and confirmation (calibration, E2-E5, E7, T, R1-R4, R4b) |
+| `build_locked_gpt2.py`, `run_final_pool.py` | E1: the rule at (F12,F13), then one evaluation of what it retains on an untouched pool; the second also evaluates the candidate of R1b, which `lock_fixed.py` builds |
+| `run_maxt.py` | E5: max-t test over positions and gates; agreement of the profiles between pools |
+| `prereg_trajectory_test.py` | the test of `preregistration_trajectory.md` |
+| `positive_control.py`, `positive_control_extended.py` | the smallest loss reduction at which the selection code keeps a gate |
+| `measure_latency.py` | latency of one block, for `C_eff` (R2, `latency_extra.sbatch`) |
+| `r8_*`, `run_screen_r8.py` | R8 |
+| `r9_*` | R9 |
+| `run_screen_r10.py`, `r10_constructions.py`, `r10*` to `r13*` | R10-R13 |
+| `oos_r14.py`, `r14*` | R14 |
+| `export_pools_jsonl.py`, `pad_pools.py`, `make_pools.py`, `make_wikitext_pool.py`, `make_heldout_pools.sh`, `make_pools_r8.py` | build the pools (`PROVENANCE.md`) |
+| `pool_components.py`, `pool_A_components.py`, `pool_components_r4b.sh` | composition of the pools by Pile subset |
+| `prefetch_r2.py`, `prefetch_r8.py`, `prefetch_latency.py` | download the models before a job |
+| `test_*.py` | tests on small random models: CPU only, no downloads |
 
-Use the SAME held-out source file/stream that produced your original selection
-(A) and confirmation (B) pools, with `--skip-docs` set beyond everything A and
-B consumed. The manifest records source offsets and sha256 per pool, which is
-the disjointness proof for the paper (E12).
+The constants of the selection rule are read from one place, `GateConfig` in
+`~/otbli/otbli/config.py`. Before running anything, make `~/otbli` point to the
+`otbli/` folder of this repository (`RUNBOOK.md`, Section 2).
 
-```
-python make_pools.py --source file:pile_holdout.jsonl --skip-docs <PAST_A_B> \
-    --pool C_final=3000 --pool D_sel=1500 --pool E_sel=1500 \
-    --pool G_pile=3000 --out pools/
-python make_pools.py --source hf:Skylion007/openwebtext:train \
-    --pool F_openwebtext=3000 --out pools/
-```
+## Conventions
 
-`C_final` is the E1 third pool: it must be touched exactly once, by E1.
-For the Pythia runs (E2/E4) the pools must be Pile **hold-out** text (as your
-originals were), not Pile train, since Pythia pretrained on Pile train.
+- Position `i` is the 0-indexed block to the left of the insertion. The pair is
+  (F_{i+1}, F_{i+2}); position 11 is (F12,F13).
+- Gates: the small grid is {0, 1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 0.1}; the
+  full grid adds 0.2, 0.5 and 1.
+- A screen evaluates the first 25 batches of 8 x 1024 tokens of its pool, a
+  confirmation the first 40 of a disjoint pool. Intervals come from a paired
+  bootstrap over batches, with 2,000 and 10,000 resamples.
+- Everything runs in float32. The loss differences of interest are 1e-5 to
+  1e-3 nats, so a lower precision hides them.
 
-## Step 1 -- calibration (required before trusting the barycenter rebuild)
+## How E1-E7 and T were run
 
-The deterministic constructions (copy/naive/hard-OT) are exactly reproducible.
-The free-support barycenter here matches the documented hyperparameters
-(tau=1/2, eta=0.05, 25 rounds, 80 log-domain Sinkhorn iters, index-midpoint
-init, mean-normalized squared-Euclidean cost) but is a reimplementation.
-Verify it against your recorded GPT-2 numbers on your ORIGINAL pool A:
+| Run | What | Pool | Job script | Log |
+|---|---|---|---|---|
+| Calibration | GPT-2 Large, `barycenter`, position 11 (`runs/calibration_gpt2_v2/`) | A, 200 records | command in `RUNBOOK.md` | - |
+| E1 | GPT-2 Large, four constructions at (F12,F13), full grid | A, then C | `r5_e1.sbatch` (E1 repeated as R5, with its output kept) | in `review/r345/r345_results.tgz` |
+| E2 | Pythia-410m, 1b, 1.4b and 2.8b, `barycenter` | A | `e2.sbatch` | `logs/otd-e2_4154926.out` |
+| E3 | GPT-2 Large, `copy_next` and `hard_ot` | A, 200 records | `e3.sbatch` | `logs/otd-e3_4154618.out` |
+| E4 | Pythia-1.4b at nine checkpoints, `barycenter` | A | `e4.sbatch` | `logs/otd-e4_4155801.out` |
+| E5 | GPT-2 Large, `barycenter`; max-t test over the three pools | A, D, E | `e5.sbatch` | `logs/otd-e5_4155802.out` |
+| E6 | downstream accuracy, reference pipeline | benchmarks | `../otbli/slurm/kuma_task_gate.sbatch` | `../otbli/logs/` |
+| E7 | GPT-2 Large, `barycenter` | OpenWebText; WikiText-103 | `e7.sbatch`; `e7_wikitext.sbatch` | `logs/otd-e7_4161319.out`; `logs/otd-e7wiki_4161422.out` |
+| T | Pythia-410m at nine checkpoints, `barycenter`; the test on their records | A | `e_prereg_410m.sbatch` | `logs/otd-prereg410m_4161482.out`, `prereg_trajectory_test_output.txt` |
 
-```
-python run_screen.py --model-key gpt2-large --construction barycenter \
-    --pool pools/A_sel.jsonl --positions 11 --refine --refine-at 11 \
-    --out runs/calibration_gpt2
-```
+E2-E5, E7 and T screened every position on the small grid. No gate was kept,
+so no confirmation was run: this pipeline never evaluated pool B, and E1 had no
+candidate to evaluate on pool C.
 
-Expected: gamma*=0, with a loss change close to -2.7e-3 nats at gamma=0.1 at
-(F12,F13); the reference pipeline measures -3.0e-3 there. The stored run is
-`runs/calibration_gpt2_v2/`. If it disagrees materially, the knobs that
-differ from your original implementation are `--cost-norm`,
-the descriptor layout in `otdepth.mlp_descriptors`, and any unit
-subsampling (the recorded matching *diagnostic* used a 4,096-unit cap;
-`otdepth.matching_diagnostic` reproduces that). If you still have the
-original barycenter block weights, prefer importing them for the locked
-candidates (below) -- then calibration only needs to be approximate.
+Pool A has two versions. The first 200 records are the selection pool of the
+reference pipeline, decoded to text; 150 records were added for tokenizers that
+need more text (Pythia). GPT-2 Large reads the same tokens from both
+(`PROVENANCE.md`, Section 2). `logs/otd-e2_4154883.out` is the attempt that
+stopped, before any evaluation, because the 200 records were too few.
 
-## Execution order and commands
+`runs/prereg410m_secondary_confirm/` is the secondary candidate of the plan of
+T, as the first execution selected it: Pythia-410m at step 4000, position 7. Its
+gate is 0, so there was nothing to confirm.
 
-**E3 -- method-specific position searches (run BEFORE E1):**
-```
-python run_screen.py --model-key gpt2-large --construction copy_next \
-    --pool pools/A_sel.jsonl --refine --out runs/e3_copy_next
-python run_screen.py --model-key gpt2-large --construction hard_ot \
-    --pool pools/A_sel.jsonl --refine --out runs/e3_hard_ot
-```
-No `--confirm-pool` here: their single evaluation happens inside E1.
+## Tests
 
-**Locked paper candidates at (F12,F13):**
-```
-python build_locked_gpt2.py --out runs/locked_gpt2 \
-    [--import barycenter=path/to/original_bary_block.pt]
-```
+    python3 test_smoke.py                      # the whole stack on tiny models, under a minute
+    python3 test_ceff.py                       # the latency term of C_eff, seconds
+    python3 test_r8.py                         # R8, a few minutes
+    OMP_NUM_THREADS=2 python3 test_r9.py       # R9
+    OMP_NUM_THREADS=1 python3 test_r10.py      # R10-R14, about fifteen minutes
 
-**E1 -- single pristine third-pool evaluation (one shot, all candidates):**
-```
-python run_final_pool.py --model-key gpt2-large --pool pools/C_final.jsonl \
-    --n-batches 40 --candidates "runs/locked_gpt2/*.pt" "runs/e3_*/locked/*.pt" \
-    --pairwise copy_next,hard_ot,barycenter,naive --out runs/e1_final
-```
-Decision rule (pre-registered): 95% paired bootstrap interval (10,000
-resamples) below zero + stability; Holm-adjusted one-sided p reported across
-candidates; direct method-to-method paired intervals included. Duplicate
-constructions (paper-locked vs E3-locked) are auto-labelled `name@pair`.
-
-**E2 -- corrected all-position screens on Pythia (+ refine + confirm):**
-```
-for M in pythia-410m pythia-1b pythia-1.4b pythia-2.8b; do
-  python run_screen.py --model-key $M --construction barycenter \
-      --pool pools/A_sel.jsonl --refine --confirm-pool pools/B_conf.jsonl \
-      --out runs/e2_$M
-done
-```
-(Reuse your original A/B pools for comparability of base losses, or fresh
-Pile-holdout pools -- either is valid if pre-specified.)
-
-**E4 -- corrected-protocol trajectory (nine Pythia-1.4B revisions):**
-```
-for S in step512 step1000 step2000 step4000 step8000 step16000 step32000 \
-         step64000 step143000; do
-  python run_screen.py --model-key pythia-1.4b --revision $S \
-      --construction barycenter --pool pools/A_sel.jsonl --refine \
-      --confirm-pool pools/B_conf.jsonl --out runs/e4_$S
-done
-```
-
-**E5 -- multiplicity + profile stability (GPT-2 barycenter):**
-```
-python run_screen.py --model-key gpt2-large --construction barycenter \
-    --pool pools/D_sel.jsonl --out runs/e5_poolD
-python run_screen.py --model-key gpt2-large --construction barycenter \
-    --pool pools/E_sel.jsonl --out runs/e5_poolE
-python run_maxt.py --records runs/calibration_gpt2/screen.npz \
-    runs/e5_poolD/screen.npz runs/e5_poolE/screen.npz --out runs/e5_maxt
-```
-The calibration run doubles as the pool-A record (it must then be run with
-`--positions all`, i.e. drop `--positions 11` and rerun once in full).
-`run_maxt.py` reports the joint (position x gate) max-t global p, single-step
-adjusted p per cell, and cross-pool Spearman/sign agreement of the profiles.
-
-**E6 -- downstream evaluation of the locked candidates:**
-```
-python run_downstream.py --model-key gpt2-large \
-    --candidates "runs/locked_gpt2/*.pt" --out runs/e6_downstream
-```
-
-**E7 -- distribution-shift test (same evaluator, shifted pools):**
-```
-python run_final_pool.py --model-key gpt2-large --pool pools/F_openwebtext.jsonl \
-    --n-batches 40 --candidates "runs/locked_gpt2/*.pt" --out runs/e7_owt
-python run_final_pool.py --model-key gpt2-large --pool pools/G_pile.jsonl \
-    --n-batches 40 --candidates "runs/locked_gpt2/*.pt" --out runs/e7_pile
-```
-Prediction under the shift hypothesis: the gains shrink on OpenWebText
-(near-pretraining) relative to Pile.
-
-## Outputs
-
-Each screen writes `screen.csv` (per-position selected gate + CI),
-`screen.npz` (per-batch diffs for every position x gamma -- the E5 input),
-`summary.json` (schema close to `full_scale_*.json`, incl. base per-batch
-losses, pool sha256, wallclock), `locked/<construction>.pt`, and
-`confirm.json`. `run_final_pool` writes `final.json`/`final.csv` including
-per-batch losses per candidate. Everything needed for E12 (hashes, seeds,
-grids, wallclocks) is recorded.
-
-## Practical notes
-
-* Hard-OT on Mistral solves a 14,336x14,336 assignment per position
-  (scipy LAP): expect minutes per position; the barycenter Sinkhorn at that
-  width is similarly the dominant cost (your original corrected Mistral
-  screen needed two wall-time jobs).
-* Rough single-H100 budgets: E1 minutes; E3 ~2-3 h; E2 ~4-6 h total;
-  E4 ~8-10 h; E5 ~2 h extra pools; E6/E7 ~1-2 h each.
-* `--grid full` reproduces the legacy 11-point grid (0..1.0) if you want
-  records directly comparable to the old JSONs.
-* `--kl-probe-batches` controls the D_KL/D_rep probe (default: first batch).
-* `run_screen.py --positions 3,4,11` restricts to a subset for quick tests;
-  `test_smoke.py` validates the whole stack on tiny models in <1 min.
+They need PyTorch, Transformers and SciPy (`requirements.txt`) and the
+`~/otbli` link; `test_r8.py` and `test_r9.py` also need POT (`pip install pot`).

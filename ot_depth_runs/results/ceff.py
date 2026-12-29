@@ -4,8 +4,8 @@
     from ceff import CEFF, with_ceff
     s = with_ceff(json.load(open("summary.json")))
 
-The records store the C_eff that the jobs computed while they ran, which leaves out the latency of the
-block; with_ceff puts the value of the model in its place. At gamma = 0 there is no block and C_eff = 0."""
+The records store the C_eff that the jobs computed while they ran, whose latency term measures only timing
+noise, not the latency of the block; with_ceff puts the value of the model in its place. At gamma = 0 there is no block and C_eff = 0."""
 import csv
 import os
 

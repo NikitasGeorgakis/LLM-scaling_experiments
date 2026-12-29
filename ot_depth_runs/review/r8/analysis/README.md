@@ -1,4 +1,4 @@
-# R8 analysis and referee-pass checks (2026-12-09)
+# R8: analysis
 
 Scripts and captured outputs behind the R8 section of the paper and the
 no-GPU checks added in the same revision. Location: `ot_depth_runs/review/r8/analysis/`.

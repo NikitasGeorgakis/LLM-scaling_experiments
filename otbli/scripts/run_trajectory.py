@@ -17,7 +17,7 @@ Outputs
     it a run that nulls everywhere is indistinguishable from a flat dip curve.
   results/trajectory_<model>_step*.json            full per-checkpoint records.
 
-Example (the run behind results/trajectory_pythia-1.4b_pile.csv):
+Example:
     python scripts/run_trajectory.py --model EleutherAI/pythia-1.4b \
         --steps 512 1000 2000 4000 8000 16000 32000 64000 143000 \
         --device cuda --dataset-label pile

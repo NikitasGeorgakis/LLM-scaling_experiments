@@ -14,6 +14,20 @@ pre-specified objective `J` that charges the inserted block for its compute
 (constants: `GateConfig` in `otbli/otbli/config.py`), with a materiality
 margin of 1e-3 nats, and is confirmed once on a disjoint pool.
 
+## Start here
+
+| To | Go to |
+|---|---|
+| see the numbers | `ot_depth_runs/results/`: one table per screen, a summary and the comparison of the constructions |
+| find what stands behind a result of the paper | *Where each result lives*, below |
+| recompute the numbers without a GPU | *Reproducing*, below |
+| read or run the code | `ot_depth_runs/README.md` (extended pipeline), `otbli/README.md` (reference pipeline), `pythia_code/README.md` (a third implementation) |
+| read the analysis plans | `ot_depth_runs/preregistration_trajectory.md` and the `PLAN.md` files under `ot_depth_runs/review/` |
+
+The folders `runs/`, `logs/` and `review/` keep what the jobs wrote, failed jobs
+included. They are the record behind the tables and are not needed to follow the
+paper.
+
 ## Results in brief
 
 - **No gate is retained.** Under `J` the selected gate is `gamma* = 0` in
@@ -140,7 +154,7 @@ the code.
 | E7 | OpenWebText, WikiText-103 | `ot_depth_runs/runs/e7_openwebtext/`, `ot_depth_runs/runs/e7_wikitext/` |
 | Positive control | detection threshold of the selection code: with the values of the extended pipeline (in the paper) and, first, with those of the reference pipeline | `ot_depth_runs/positive_control_extended.py`, `ot_depth_runs/positive_control_extended_output.txt`; `ot_depth_runs/positive_control.py`, `ot_depth_runs/positive_control_output.txt` |
 | T (trajectory test) | plan, script, first execution | `ot_depth_runs/preregistration_trajectory.md`, `ot_depth_runs/preregistration_timestamp.txt`, `ot_depth_runs/prereg_trajectory_test.py`, `ot_depth_runs/runs/prereg410m_*` |
-| R1 | `copy_next` at position 34, full grid, pools A, D, E | `ot_depth_runs/review/r1/` |
+| R1 | `copy_next` at position 34, full grid, pools A, D, E | `ot_depth_runs/review/r1/` (with `run_screen.py` as R1 ran it) |
 | R2 | three best positions of each of 27 screens; latency | `ot_depth_runs/review/r2/` (outputs in `r2_results.tgz`) |
 | R3, R4, R5 | trajectory test as written; held-out pool H; E1 re-run | `ot_depth_runs/review/r345/` (outputs in `r345_results.tgz`) |
 | R4b, R1b | pool D and H screens; out-of-sample confirmation | `ot_depth_runs/review/r4b_r1b/` (outputs in `r4b_r1b_results.tgz`), `ot_depth_runs/review/r1b/PLAN.md` |
@@ -151,23 +165,22 @@ the code.
 | R14 | the best cell of every construction on the ten screens, evaluated once on a confirmation pool | `ot_depth_runs/review/r14/` (plan; outputs in `r14_results.tgz`), `ot_depth_runs/oos_r14.py`, `ot_depth_runs/r14_cells.json`, job list and scripts `ot_depth_runs/r14*` |
 | Computational cost of one block | the latency of one block against the model without it, for `C_eff`: GPT-2 Large, Pythia-410m, Pythia-1.4b (R2); Pythia-1b, Pythia-2.8b, Llama-3.2-1B (December 2026) | `ot_depth_runs/results/ceff.csv`; `ot_depth_runs/review/r2/`; `ot_depth_runs/review/latency_extra/`, `ot_depth_runs/runs/latency_extra/`, `ot_depth_runs/measure_latency.py` |
 | Figures | gamma profiles, J decomposition, shortfall, position profiles, trajectory; price of compute; R8 | `ot_depth_runs/figures/`, `ot_depth_runs/review/stats/`, `ot_depth_runs/review/r8/analysis/` |
-| CPU-only checks | power of the downstream-accuracy test, price sensitivity, cross-pool transfer, paired contrasts; grid points above the price of the block plus the charge on the gate; the terms of `J` in the two pipelines; sensitivity to the other constants of `J` | `ot_depth_runs/review/stats/` (`power_exact_e6a.py`, `count_points.py`, `terms_of_J.py`, `constants_sensitivity.py`; outputs in `outputs/`) |
+| CPU-only checks | power of the downstream-accuracy test, price sensitivity, cross-pool transfer, paired contrasts; grid points above the price of the block plus the charge on the gate; the terms of `J` in the two pipelines; sensitivity to the other constants of `J`; the prices implied by scaling laws, simultaneous bounds and other numbers that no other script prints | `ot_depth_runs/review/stats/` (`power_exact_e6a.py`, `price_sensitivity.py`, `count_points.py`, `terms_of_J.py`, `constants_sensitivity.py`, `paper_numbers.py`; outputs in `outputs/`) |
 
 ## Numbering in code comments
 
-The code and the older documents in `otbli/` and `pythia_code/` (READMEs,
-docstrings, comments, the analysis plan and the logs) were written before the
-paper. They number sections, equations, propositions and tables as in the
+The code of `otbli/` and `pythia_code/` (docstrings and comments), their logs,
+`otbli/ARCHITECTURES.md` and the plan of the trajectory test were written before
+the paper. They number sections, equations, propositions and tables as in the
 original specification of the method, a draft that is not part of this
-repository; where their comments say "the paper", they mean that
-specification. `pythia_code/` follows an earlier version of it, whose
-equation numbers differ by one in places. `ot_depth_runs/` uses the same
-equation numbers for the objective and the rules, and
-`ot_depth_runs/review/r8/PLAN.md` the same Section 3.6; the other section and
-table numbers in `ot_depth_runs/` refer to earlier drafts of this paper (the
-plans and reports under `review/`) or to the plan documents themselves.
-Time-stamped files are kept as they were. The table maps the specification's
-numbers to the paper.
+repository; where they say "the paper", they mean that specification.
+`pythia_code/` follows an earlier version of it, whose equation numbers differ
+by one in places. `ot_depth_runs/` uses the same equation numbers for the
+objective and the rules, and `ot_depth_runs/review/r8/PLAN.md` the same
+Section 3.6; the other section and table numbers in `ot_depth_runs/` refer to
+earlier drafts of this paper (the plans and reports under `review/`) or to the
+plan documents themselves. Time-stamped files are kept as they were. The table
+maps the specification's numbers to the paper.
 
 | Topic | `otbli/`, `ot_depth_runs/` | `pythia_code/` | Paper |
 |---|---|---|---|
@@ -216,9 +229,9 @@ keep their hashes:
   added after tag `v2.3`.
 - Tag `v2.2` (15 December 2026): the changes to the paper after an external
   review of 14 December 2026, with the exact one-sided Kendall p-value in the
-  figure script and `ot_depth_runs/review/review1214/`, which recomputes
-  numbers of the paper from the files of this repository. R1-R14 used
-  `otdepth.py` as it stands at this tag.
+  figure script and a script that recomputes numbers of the paper from the
+  files of this repository (now `ot_depth_runs/review/stats/paper_numbers.py`).
+  R1-R14 used `otdepth.py` as it stands at this tag.
 - 18 December 2026 (`542a1ca`, not tagged): the scripts and outputs behind the
   paper's account of the terms of `J` and of the price of the block, the
   positive control with the values of the extended pipeline, and the latency
@@ -236,6 +249,8 @@ keep their hashes:
   New tests of this code on small models (`ot_depth_runs/test_r10.py`), written
   after the runs. The results of item 2 of R9. The exact power of the
   downstream-accuracy test (`ot_depth_runs/review/stats/README.md`, Section 2).
+  Working notes and files that no result of the paper depends on were removed;
+  they are in tag `v2.3`.
 
 All commit times are self-recorded; none of the plans was registered
 externally.
@@ -264,11 +279,10 @@ All runs used SCITAS Kuma (EPFL), one H100 per job, float32.
   Transformers 4.57.6 (`ot_depth_runs/review/r1/r1_env_versions.txt`), and
   R8-R14 also POT 0.9.5.
 - SLURM scripts: `otbli/slurm/`, `ot_depth_runs/*.sbatch`.
-- Step by step: `ot_depth_runs/RUNBOOK.md` (E1-E7), the READMEs and reports
-  under `ot_depth_runs/review/` (re-runs), `ot_depth_runs/review/r8/PLAN.md`
-  and `ot_depth_runs/review/r8/RUNBOOK.md` (R8), `ot_depth_runs/review/r9/PLAN.md`
-  and `ot_depth_runs/review/r9/RUNBOOK.md` (R9; the latter in Greek),
-  `ot_depth_runs/review/r10/README.md` (R10-R14).
+- Step by step: `ot_depth_runs/RUNBOOK.md` (E1-E7), the READMEs under
+  `ot_depth_runs/review/` (re-runs), `ot_depth_runs/review/r8/RUNBOOK.md` (R8),
+  `ot_depth_runs/review/r9/RUNBOOK.md` (R9), `ot_depth_runs/review/r10/README.md`
+  (R10-R14).
 - To repeat a run with the code that made it, check out `542a1ca`, which holds
   the code of tag `v2.2` and the latency job. The jobs of R8-R14 and of the
   latency run compare their inputs with the lists
@@ -281,7 +295,7 @@ All runs used SCITAS Kuma (EPFL), one H100 per job, float32.
 - The outputs of the re-runs and of R10-R14 are stored as archives.
   `ot_depth_runs/review/stats/README.md` shows how to unpack them and rerun
   the analyses; `ot_depth_runs/review/r8/analysis/README.md` does the same
-  for R8.
+  for R8 and `ot_depth_runs/review/r9/analysis/README.md` for R9.
 
 ## Licence
 
@@ -289,6 +303,11 @@ MIT (see `LICENSE`), except `ot_depth_runs/third_party/OpT-DeUS/`, which
 reproduces functions of the code released with OT-DUS (Cao, Wang and
 Aletras) under the Apache License 2.0; see the `LICENSE` and `NOTICE.md` in
 that directory.
+
+The texts in `ot_depth_runs/pools/` are not covered by these licences.
+`pool_A.jsonl` and `pool_B.jsonl` come from `monology/pile-uncopyrighted`, whose
+components keep the terms of their sources; `G_wikitext.jsonl` comes from
+WikiText-103 (CC BY-SA 3.0, GFDL).
 
 ## Status
 

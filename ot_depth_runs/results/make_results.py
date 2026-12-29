@@ -22,7 +22,7 @@ Outputs (this directory):
   ten_screens.md        the same comparison as tables
   R9/*.csv              the barycenter with the units renumbered; KL and D_rep on every batch
 
-The first screens (E2-E5, E7, T) stored dL and the KL/drift check of each grid point but not KL and D_rep;
+The small-gate screens (E2-E5, E7, T) stored dL and the KL/drift check of each grid point but not KL and D_rep;
 their tables give the lower bound of J without these two terms, which are non-negative.
 
 Intervals: 95% percentile bootstrap over the batches, 10,000 resamples, seed 0; those of confirmation.csv and

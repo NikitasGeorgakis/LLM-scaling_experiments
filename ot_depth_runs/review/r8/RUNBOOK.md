@@ -1,142 +1,74 @@
-# R8 RUNBOOK — Llama-3.2-1B (σειρά εκτέλεσης)
+# R8: how it was run
 
-Τι τρέχει και γιατί: `review/r8/PLAN.md`. Εδώ είναι μόνο το «πώς».
-Ποιος κάνει τι: **[Ε]** = εσύ, **[CC]** = Claude Code (με το
-`review/r8/CLAUDE_CODE_PROMPT.md`).
+What R8 is and why: `PLAN.md`. Its results: `results/r8_report.md`,
+`analysis/README.md`. Run everything from `ot_depth_runs/`. To repeat R8 with
+the code that made it, check out `542a1ca` (*Reproducing* in the top-level
+`README.md`).
 
-Κόστος: ~4.4 GPU-h το κύριο μέρος και +3 GPU-h το προαιρετικό Pile, δηλαδή
-περίπου 2–4 CHF.
+## 1. Environment and tests
 
-## 0. Τι χρειάζεται από σένα (μία φορά)
+    source r8_env.sh                       # environment, model cache, place of the token
+    pip install pot==0.9.5 pyarrow
+    python3 test_r8.py                     # CPU, a few minutes; ends with ALL R8 TESTS PASSED
 
-**[Ε] 0.1. Άδεια χρήσης του μοντέλου.**
-- Στο huggingface.co, συνδεδεμένος, άνοιξε τη σελίδα `meta-llama/Llama-3.2-1B`.
-- Συμπλήρωσε τη φόρμα και αποδέξου το Llama 3.2 Community License.
-- Περίμενε το email ή την ένδειξη «You have been granted access». Συνήθως
-  έρχεται σε λίγα λεπτά, μερικές φορές σε ώρες.
+`r8_env.sh` holds the paths of the cluster (Kuma, EPFL). On another machine
+change them, and the `#SBATCH` lines of the job scripts.
 
-**[Ε] 0.2. Token.**
-- Settings → Access Tokens → Create new token.
-- Τύπος **Read**. Αν διαλέξεις fine-grained, ενεργοποίησε μόνο το «Read access to
-  contents of all public gated repos you can access».
-- Το token **δεν** μπαίνει ποτέ στη συνομιλία, ούτε στο Claude Code, ούτε σε
-  αρχείο του repo.
+## 2. Access to the model
 
-**[Ε] 0.3. Login στο Kuma, από το δικό σου terminal (όχι μέσω Claude Code).**
+`meta-llama/Llama-3.2-1B` is gated. Accept its licence on the Hugging Face page
+of the model, then log in on the login node with a read-only token:
 
-```bash
-ssh georgaki@kuma.hpc.epfl.ch
-source ~/venvs/otbli/bin/activate
-unset HF_HOME HF_TOKEN                     # το token πάει στο $HOME, όχι στο /scratch
-python -c "from huggingface_hub import login; login(add_to_git_credential=False)"
-#   -> επικόλλησε το token όταν το ζητήσει (δεν φαίνεται στην οθόνη)
-chmod 600 ~/.cache/huggingface/token
-ls -l ~/.cache/huggingface/token           # πρέπει να δείχνει -rw-------
-```
+    unset HF_HOME HF_TOKEN                 # so that the token is stored in $HOME, not on the scratch disk
+    python3 -c "from huggingface_hub import login; login(add_to_git_credential=False)"
+    chmod 600 ~/.cache/huggingface/token
 
-Το `r8_env.sh` δείχνει στο huggingface_hub πού είναι το token
-(`HF_TOKEN_PATH`). Μόνο τα δύο βήματα του login node (prefetch, pools) το
-χρειάζονται. Τα GPU jobs τρέχουν offline (`HF_HUB_OFFLINE=1`) και δεν το
-χρειάζονται.
+Only step 3 uses the token; the jobs run offline. Never put a token in a file
+of the repository.
 
-**[Ε] 0.4. Δώσε στο Claude Code** το zip και το
-`review/r8/CLAUDE_CODE_PROMPT.md` (υπάρχει και στο zip). Πες του:
-«εκτέλεσε τα βήματα 1–4 και σταμάτα».
+## 3. Model and pools (login node, needs the network)
 
-## 1. Επαλήθευση και commit του σχεδίου πριν από οτιδήποτε άλλο [CC]
+    source r8_env.sh
+    python3 prefetch_r8.py --check-only    # is access granted?
+    python3 prefetch_r8.py                 # downloads the model, checks it, writes r8_manifest.json
+    python3 make_pools_r8.py --pool L_sel=1500 --pool L_conf=1500 --out pools_r8
 
-- Ξεπακετάρισμα σε προσωρινό φάκελο και επαλήθευση του `R8_SHA256SUMS`.
-- Αντιγραφή στο `ot_depth_runs/` του `reruns-2026-11`, **μόνο νέα αρχεία**,
-  χωρίς overwrite.
-- **Commit 1:** «R8: pre-specified plan and code (before any Llama-3.2-1B
-  run)». Χωρίς push.
-  - Το hash και η ώρα του commit είναι η χρονοσφραγίδα του σχεδίου.
-  - Το sha256 του `PLAN.md` καταγράφεται στο commit message.
+Both scripts resolve `main` to a commit and record it. To get what the runs
+used, pass `--revision` with the commit in `r8_manifest.json` (model) or in
+`pools_r8/manifest.json` (FineWeb-Edu). The screen on Pile validation text also
+needs `pools_heldout/H_sel.jsonl` (`make_heldout_pools.sh`).
 
-## 2. Μεταφορά στο Kuma και CPU tests [CC]
+## 4. List of the inputs
 
-- `scp` του zip στο Kuma και έλεγχος του sha256 του zip.
-- Ξεπακετάρισμα και ξανά `R8_SHA256SUMS`.
-- Αντιγραφή στον φάκελο `ot_depth_runs` του Kuma, αυτόν με τα `pools/` και
-  `pools_heldout/` των R1–R5, χωρίς overwrite.
-- `pip install pot==0.9.5 pyarrow` στο `~/venvs/otbli`. Αν το POT αποτύχει:
-  `pot==0.9.7.post1`, που είναι ισοδύναμο (PLAN §2).
-- `python test_r8.py` στο login node (~3–5 λεπτά, CPU).
-- **Check:** `ALL R8 TESTS PASSED`. Η πρώτη γραμμή P1 λέει ότι η μεταφορά του
-  κώδικα των Cao et al. είναι ακριβής, με `torch.equal`.
+    sha256sum review/r8/PLAN.md otdepth.py r8_constructions.py run_screen_r8.py \
+        r8_oos.py r8_preflight.py r8_env.sh pools_r8/L_sel.jsonl \
+        pools_r8/L_conf.jsonl pools_heldout/H_sel.jsonl > review/r8/INPUTS.sha256
 
-## 3. Μοντέλο και pools στο login node [CC]
+Every job checks this list first and stops if a file differs. The list in the
+repository is the one of the runs of 9 December 2026; write it again only if
+an input has to change, for example the paths in `r8_env.sh`.
 
-```bash
-source r8_env.sh
-python prefetch_r8.py --check-only     # "access OK: ... -> <sha>"
-python prefetch_r8.py                  # κατέβασμα ~2.5 GB, έλεγχος sha256, manifest
-python make_pools_r8.py --pool L_sel=1500 --pool L_conf=1500 --out pools_r8
-sha256sum pools_heldout/H_sel.jsonl    # πρέπει να ξεκινά 49cfa7352d9dd336
-sha256sum review/r8/PLAN.md otdepth.py r8_constructions.py run_screen_r8.py \
-  r8_oos.py r8_preflight.py r8_env.sh pools_r8/L_sel.jsonl \
-  pools_r8/L_conf.jsonl pools_heldout/H_sel.jsonl > review/r8/INPUTS.sha256
-```
+## 5. Jobs
 
-- Αν το `--check-only` γράψει **NO ACCESS**: δεν έχει εγκριθεί ακόμα η άδεια
-  (0.1) ή λείπει το login (0.3). Το Claude Code σταματά και σου το λέει.
-- **Commit 2** στο laptop: «R8: pinned model revision and pools (before any
-  GPU job)». Περιέχει τα `review/r8/r8_manifest.json`,
-  `pools_r8/manifest.json` και `review/r8/INPUTS.sha256`. Τα ίδια τα pools δεν
-  μπαίνουν στο git, όπως και τα C–G.
+| Job | Time on one H100 |
+|---|---|
+| `r8_preflight.sbatch`: checks V0-V5 on the real model; the log ends with `PREFLIGHT PASSED` | 3 min |
+| `r8_screen_otdus.sbatch`: the two OT-DUS arms | 1 h 37 min |
+| `r8_screen_ours.sbatch`: `barycenter`, `naive`, `copy_next` | 2 h 28 min |
+| `r8_oos.sbatch`: the selected cells on the confirmation pool | 8 min |
+| `r8_pile.sbatch`: the screen on Pile validation text (exploratory) | 3 h 23 min |
 
-## 4. Preflight (GPU, ~30 λεπτά) [CC]
+    sbatch r8_preflight.sbatch             # wait for it and read its log
+    j1=$(sbatch --parsable r8_screen_otdus.sbatch)
+    j2=$(sbatch --parsable r8_screen_ours.sbatch)
+    sbatch --dependency=afterok:$j1:$j2 r8_oos.sbatch
+    sbatch r8_pile.sbatch
 
-```bash
-sbatch r8_preflight.sbatch
-```
+## 6. Analysis (CPU)
 
-- **Check:** στο τέλος του log `PREFLIGHT PASSED`.
-- Το Claude Code **σταματά** εδώ και σου στέλνει:
-  - V0–V5: pass ή fail;
-  - χρόνο forward και προβλεπόμενες GPU-h ανά job, σε σύγκριση με τα όρια
-    `--time`;
-  - τις διάμεσες τιμές του V5: λόγο ‖aligned‖/‖W1‖ για το released, πόσα plans
-    σταμάτησαν σε numerical error.
+    python3 review/r8/analyze_r8.py \
+        --screen-dirs runs/r8/fwe_sel_otdus,runs/r8/fwe_sel_ours \
+        --oos-dir runs/r8/fwe_conf --pile-dir runs/r8/pile_H \
+        --preflight review/r8/preflight.json --out review/r8/results
 
-## 5. Κύρια jobs [Ε δίνει το «go», CC υποβάλλει]
-
-```bash
-j1=$(sbatch --parsable r8_screen_otdus.sbatch)
-j2=$(sbatch --parsable r8_screen_ours.sbatch)
-j3=$(sbatch --parsable --dependency=afterok:$j1:$j2 r8_oos.sbatch)
-sbatch r8_pile.sbatch                  # προαιρετικό (exploratory, ~3 GPU-h)
-squeue -u georgaki
-```
-
-## 6. Ανάλυση και επιστροφή αποτελεσμάτων [CC]
-
-```bash
-python review/r8/analyze_r8.py \
-  --screen-dirs runs/r8/fwe_sel_otdus,runs/r8/fwe_sel_ours \
-  --oos-dir runs/r8/fwe_conf --pile-dir runs/r8/pile_H \
-  --preflight review/r8/preflight.json --out review/r8/results
-tar czf r8_results.tgz --exclude='*.pt' runs/r8 review/r8/preflight.json \
-  review/r8/results logs/r8_*
-```
-
-- Τα `.pt` (locked blocks, ~240 MB το καθένα) μένουν στο Kuma και δεν μπαίνουν
-  ποτέ στο git.
-- **Commit 3** στο laptop: «R8 results», χωρίς `.pt`.
-- **[Ε]** Ανέβασε το `r8_results.tgz` (< 30 MB) στη συνομιλία για το κείμενο
-  του paper.
-
-## Αν κάτι πάει στραβά
-
-- **Αποτυχία ελέγχου** (tests, sha256, preflight): το Claude Code σταματά και
-  αναφέρει. Δεν «διορθώνει» κώδικα για να περάσει ένα test.
-- **Κάθε αλλαγή μετά το Commit 1:**
-  - γίνεται νέο commit;
-  - προσθέτει γραμμή στο PLAN §11 (Amendments), με ημερομηνία, λόγο και
-    επίπτωση;
-  - ξαναγράφει το `review/r8/INPUTS.sha256` (βήμα 3). Αλλιώς τα jobs αρνούνται
-    να τρέξουν, γιατί ελέγχουν αυτό το αρχείο.
-- **Timeout σε screen job:** ξαναϋποβάλλεται το ίδιο job με μεγαλύτερο
-  `--time` (σημείωση στο §11). Τα runs είναι ντετερμινιστικά.
-- **Το `pools_heldout/H_sel.jsonl` δεν βρίσκεται** ή έχει άλλο sha256:
-  παράλειψη του `r8_pile.sbatch`. Είναι προαιρετικό.
+The locked blocks (`*.pt`, about 240 MB each) are not in the repository.

@@ -26,7 +26,10 @@ the full grid. The other `hard_ot` jobs of R11 and all jobs of R12 and R13 run
 gamma = 0.01, 0.03 and 0.1 at every position and then gamma = 0.2, 0.5 and 1
 (`stage2/`) at the three positions with the lowest mean loss change in the
 first stage, and for `hard_ot` and `naive` in GPT-2 Large also at the positions
-where `copy_next` already had the full grid.
+where `copy_next` already had the full grid. Of the 44 screens that had the full
+grid at every position before R11, these two stages would have found the best
+cell in 43, and in the other one a reduction of 0.132 % of the base loss instead
+of 0.133 % (`review/r11/check_two_stage.py`).
 
 **Checks recorded by the jobs** (`run_meta.json`). The base loss equals the
 stored one of the same model and pool exactly, where one is stored; in R10-R13
@@ -34,12 +37,65 @@ stored one of the same model and pool exactly, where one is stored; in R10-R13
 NVIDIA H100 per job, float32, PyTorch 2.14.1, Transformers 4.57.6; 23.4
 GPU-hours in all.
 
-**Not in the repository yet:** the plans and the code of these runs
-(`review/r10/PLAN.md` to `review/r14/PLAN.md`, `run_screen_r10.py`,
-`r10_constructions.py`, `oos_r14.py`, `r14_cells.json` and the job scripts).
-Every `run_meta.json` records the SHA-256 of the plan and the code it used.
+**Plans.** By our records each plan was written before its runs, that of R14
+before R12 and R13 had finished. The plans and the code were committed after the
+runs, so nothing public dates them earlier than the jobs. What ties them to the
+runs is the SHA-256 that every job recorded (`run_meta.json`; for R14 also
+`oos.json`): of the plan, the runner, the constructions, the pool and the shared
+modules, and for R14 of the list of cells. The files here have these hashes. The
+shared modules are `r8_constructions.py` as it stands here and `otdepth.py` of
+tag `v2.2`, which differs from the present one only in its measurement of
+latency.
 
 ## Files
+
+Paths start at `ot_depth_runs/`; `r1x` stands for `r10` to `r14`.
+
+| File | What |
+|---|---|
+| `review/r1x/PLAN.md` | the plan |
+| `r1x_jobs.txt` | one line per job: model and revision, pool, time limit; for R10-R13 also the stored base loss, the construction, the positions and the gates, and for R11-R13 the second stage |
+| `r1x.sbatch`, `r1x_submit.sh`, `r1x_preflight.py`, `r1x_collect.sh` | the job; submission; checks on the login node before it; collection of the outputs |
+| `review/r1x/INPUTS.sha256`, `review/r1x/INPUTS_otbli.sha256` | the files and hashes that every job checks when it starts |
+| `run_screen_r10.py` | the runner of R10-R13. `review/r10/make_run_screen_r10.py` writes it from `run_screen_r8.py` and lists every difference |
+| `r10_constructions.py` | the four constructions, for every architecture |
+| `review/r10/coverage.py`, `review/r11/coverage_r11.py`, `review/r12/coverage_r12.py`, `review/r13/coverage_r13.py` | the grid points that earlier screens hold; write the job lists and check that no job repeats one of them |
+| `oos_r14.py` | the evaluation of R14: rebuilds each block, checks its state hash and evaluates it on 40 batches |
+| `r14_cells.json` | the 44 cells of R14, with their in-sample loss change, their selection pool and, where the screen recorded one, the state hash of the block |
+| `review/r14/table_r14.py` | the script that chose the cells |
+| `review/r1x/r1x_results.tgz` | the outputs and logs |
+| `test_r10.py`, `review/r10/outputs/` | tests of this code on small random models, written on 28 December 2026, and their output |
+| `review/r11/check_two_stage.py`, `review/r11/outputs/` | the check of the two stages on the screens that had the full grid, and its output |
+
+**Tests.** The plans of R10, R12 and R13 cite tests on small random models that
+ran before the jobs (`review/r1x/tests`). They are not in the repository.
+`test_r10.py` was written after the runs and checks the same statements: on
+small GPT-2, GPT-NeoX and Llama models the runner gives, number for number, the
+records of `run_screen.py` and `run_screen_r8.py`, also when the rule keeps a
+gate (`J` without its penalty terms); a list of gates gives the records of the
+full grid; gamma = 0 is bit-exact and a second build has the same state hash; the
+second stage takes the positions that its rule names; and `oos_r14.py` gives the
+records of a full screen of the confirmation pool. All pass, with the
+`otdepth.py` of tag `v2.2`, which the jobs used, and with the present one.
+
+**Named in these files but not in the repository:** those earlier tests, the
+first table of R11 with its script (`review/r11/table_r11.py`), and two more
+scripts that `table_r14.py` imports
+(`review/r10/table_r10.py`, `review/latency_extra/ceff_corrected.py`, with its
+`ceff_corrected.json`). `table_r14.py` therefore does not run here.
+`results/make_results.py` finds the best cell of each construction from the
+stored records by the same rule (`results/constructions.csv`), and these are the
+44 cells of `r14_cells.json`. The `C_eff` of the paper is in `results/ceff.csv`.
+
+**To repeat a run:** of the pools that these runs read only pool A is committed
+(`PROVENANCE.md`, `make_heldout_pools.sh` and `pools_r8/manifest.json` say how
+the others were built). `INPUTS.sha256` expects the `otdepth.py` of tag `v2.2`;
+from the root of the repository, `git checkout v2.2 -- ot_depth_runs/otdepth.py`
+restores it. Then, on a login node with Slurm and from `ot_depth_runs/`:
+`bash r10_submit.sh`, and later `bash r10_collect.sh`; the same for the other
+runs.
+
+## Outputs
 
 Each folder holds one archive with the outputs of its jobs as they were
 written: `runs/r1x/<job>/` (`run_meta.json`, and per construction

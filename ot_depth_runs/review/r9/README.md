@@ -2,14 +2,14 @@
 
 Exploratory. R9 tests no hypothesis fixed in advance and changes no plan, code
 or result of R1-R8. What is run and why: `PLAN.md`. How it was run on the
-cluster: `RUNBOOK.md` (in Greek).
+cluster: `RUNBOOK.md`.
 
 ## Status
 
 | Item | Question | Status |
 |---|---|---|
 | 1 | Does the implemented barycenter depend on how the units are numbered? | run on 14 December 2026; results below |
-| 2 | R8 at position 6 with a log-domain Sinkhorn; a block made of half the next block | not part of this repository yet |
+| 2 | R8 at position 6 with a log-domain Sinkhorn; a block made of half the next block | run on 15 December 2026 (job 5335068); results below |
 | 3 | KL and drift on every batch for the closest cell | run on 15 December 2026 (job 5334928); results below |
 | 4 | Composition of the evaluated tokens of each pool, per tokenizer | run on 15 December 2026 on a login node; results below |
 
@@ -24,6 +24,8 @@ cluster: `RUNBOOK.md` (in Greek).
 | `review/r9/INPUTS.sha256` | written on the cluster by `r9_inputs.sh` before the jobs; verified by every job |
 | `runs/r9/perm/<model>/summary.json`, `diffs.npz` | item 1: results per model and per-batch loss changes |
 | `logs/r9_perm_*.out` | item 1: job logs (seven: see the run record) |
+| `runs/r9/r8pos6/summary.json`, `diffs.npz` | item 2: the plans, what they change in the weights, the records at every gate, and per-batch loss changes |
+| `logs/r9_r8pos6_5335068.out` | item 2: job log |
 | `runs/r9/r1b_kl/<tag>.json`, `<tag>_per_batch.npz` | item 3: per gate and per batch loss change, KL and drift; `C_r1b` (pool C, R1b's gate, 40 batches), `A_r1`, `D_r1`, `E_r1` (R1's gates, 25 batches) |
 | `logs/r9_r1b_kl_5334928.out` | item 3: job log |
 | `review/r9/pool_doc_subsets.json` | item 4: Pile subset of every document of pools C, D, E, H, and the source documents of pool A's records (re-streamed) |
@@ -55,8 +57,12 @@ The rebuilt production blocks give per-batch losses identical to those of the
 stored screens (R2 for GPT-2 Large and Pythia, R8 for Llama-3.2-1B), so the
 weights downloaded again are the ones the earlier runs used.
 
-## Run record of items 3 and 4
+## Run record of items 2, 3 and 4
 
+- 15 December 2026, 03:00-03:50 UTC: item 2 as one job (`sbatch r9_r8pos6.sbatch`,
+  job 5335068), which verified `INPUTS.sha256` before starting. 0.82 GPU-hours
+  by the script's own clock. Same software as item 1. Its results were added
+  to the repository on 28 December 2026.
 - 15 December 2026, 02:15-02:29 UTC: item 3 as one job (`sbatch r9_r1b_kl.sbatch`,
   job 5334928), after checking that GPT-2 Large was in the cache. The job
   verified `INPUTS.sha256` before starting. 0.22 GPU-hours by the scripts' own
@@ -65,6 +71,33 @@ weights downloaded again are the ones the earlier runs used.
   `nohup`): labels by re-streaming the Pile (54 s), then token counts offline
   with the cached tokenizers of GPT-2 Large, Pythia-410m and Llama-3.2-1B at
   R8's pinned revision.
+
+## Item 2: results
+
+The two OT-DUS arms of R8, Llama-3.2-1B on its FineWeb-Edu selection pool
+(`analysis/outputs/r8pos6_facts.txt`).
+
+- **Reproduced exactly.** The base loss is R8's, and `otdus_released` rebuilt
+  at position 6 has the state hash and the per-batch losses of R8.
+- **Position 6** holds the largest reduction of `otdus_released` in R8's screen
+  (9.0e-6 nats at gamma = 0.03), in a block whose plan for the down projection
+  had stopped with a numerical error. On pool H it also holds the largest
+  reduction of `otdus_aligned` (1.4e-4 nats at gamma = 0.1); item 2 does not
+  evaluate pool H.
+- **With a stable solver every plan converges.** This holds for all nine plans
+  at each of the four positions where some had stopped (0, 5, 6 and 14), with
+  POT's log-domain solver in float64. The fused weights change by at most
+  4.6e-5 in relative norm for `otdus_released` and 8.4e-2 for `otdus_aligned`
+  (down projection at position 5; 7.5e-2 at 6).
+- **No verdict changes.** At position 6 with these plans both arms again
+  select gamma = 0 (smallest J +0.024, as before). At every gate the loss
+  change differs from R8's by at most 4.3e-8 nats for `otdus_released` and
+  4.6e-5 nats (0.002 % of the base loss) for `otdus_aligned`.
+- **`otdus_released` acts as half of the next block.** A block whose seven
+  projections are exactly half of the next block's, with the norms of
+  `otdus_released`, gives the loss changes of that arm to within 1.8e-5 nats
+  (0.0008 % of the base loss) at all 150 grid points, and selects gamma = 0 at
+  every position.
 
 ## Item 3: results
 
@@ -98,8 +131,8 @@ subsets (`analysis/outputs/pool_tokens_facts.txt`).
 
 - **Labels reproduced exactly** for pools C, D, E and H by re-streaming; pool A's
   350 records matched by replaying its stream. Pool A's GPT-2 shares agree with
-  the earlier count (`review/r4b/components_pool_A.json`) to within 0.02
-  percentage points.
+  the earlier count (`review/r4b/components_pool_A.json` inside
+  `../r4b_r1b/r4b_r1b_results.tgz`) to within 0.02 percentage points.
 - **A few documents carry each Pile pool:** 51-259 documents per pool and
   tokenizer, effective number 3-45; in 10-22 of 25 batches (22 of 40 on C)
   one document is more than half the batch. The FineWeb-Edu pools of R8: 229

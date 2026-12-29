@@ -95,8 +95,8 @@ other three models, and `../../results/ceff.csv` holds the values of all six.
 
 ## Before submitting (on Kuma)
 
-1. Copy the files listed in `~/Documents/ScalingPaper/r2_prep_report.md` to
-   `~/ot_depth_runs/` (`.sbatch` files with LF line endings).
+1. Copy `ot_depth_runs/` to `~/ot_depth_runs` (`.sbatch` files with LF line
+   endings).
 2. `source $HOME/venvs/otbli/bin/activate; export HF_HOME=/scratch/georgaki/hf_cache`
 3. `python3 prefetch_r2.py` (login node), then `python3 prefetch_r2.py --verify`.
 4. `mkdir -p logs; sbatch r2_gpt2.sbatch; sbatch r2_pythia.sbatch; sbatch r2_prereg.sbatch`

@@ -7,9 +7,9 @@ runs; no model is evaluated.
     python3 -I results/make_results.py --check      # from ot_depth_runs/; numpy only, under a minute
 
 Over the 130 screens and their 17,177 grid points with `gamma > 0`, no gate is
-kept and no loss reduction exceeds the price of the block,
-`0.5 C_eff + 0.01 gamma^2`. `--check` prints these totals, the smallest `J` and
-the smallest shortfall of each experiment.
+kept and no loss reduction exceeds the price of the block plus the charge on
+the gate, `0.5 C_eff + 0.01 gamma^2`. `--check` prints these totals, the
+smallest `J` and the smallest shortfall of each experiment.
 
 ## Definitions
 
@@ -32,10 +32,11 @@ model, because every inserted block has the size of one block of the model:
 | Llama-3.2-1B | 4.69 % | 5.25 % | 0.0483 |
 
 **The records of the runs** (`runs/`, `review/r1/runs/`, the `*_results.tgz`
-archives and the logs) are kept as the jobs wrote them, and the `Ceff` and `J`
-fields in them leave out the latency of the block. The tables here and every
-analysis script take `dL`, `KL` and `D_rep` from the records and `C_eff` from
-`ceff.csv`.
+archives and the logs) are kept as the jobs wrote them. Where they hold a `Ceff`
+of their own, its latency term compares two models that both contain the block,
+so it measures only timing noise and not the latency of the block. The tables
+here and every analysis script take `dL`, `KL` and `D_rep` from the records and
+`C_eff` from `ceff.csv`.
 
 ## Files
 
@@ -52,7 +53,7 @@ analysis script take `dL`, `KL` and `D_rep` from the records and `C_eff` from
 | `make_results.py`, `ceff.py` | the script; the module through which the analysis scripts read `ceff.csv` |
 
 `grid` in a screen file says whether a gate is on the grid or was added at the
-best positions between grid points (`refine`). The first screens (E2, E3, E4,
-E5, E7, T) stored `dL` and the outcome of the tolerance check, but not `KL` and
+best positions between grid points (`refine`). The small-gate screens (E2, E3,
+E4, E5, E7, T) stored `dL` and the outcome of the tolerance check, but not `KL` and
 `D_rep`; their files give the lower bound of `J` without these two
 non-negative terms.

@@ -42,13 +42,25 @@ for k, line in enumerate(open("ot_depth_runs/pools/pool_A.jsonl")):
 print(n)   # expected 182967
 ```
 
-## 2. E6a power simulation (`power_sim_e6a.py`)
+## 2. E6a power (`power_exact_e6a.py`, `power_fixed_seed.py`, `power_sim_e6a.py`)
 
 Run with:
 
 ```
+python3 power_exact_e6a.py otbli/results power_exact_e6a.json
+python3 power_fixed_seed.py otbli/results power_exact_e6a.json > outputs/power_fixed_seed.txt
 python3 power_sim_e6a.py otbli/results power_sim_e6a.json
 ```
+
+The paper gives the values of `power_exact_e6a.py`, which sums over the
+distribution of the answers gained and lost and uses the bootstrap interval of
+the rule. It makes two simplifications. The resamples are drawn afresh for every
+set of answers, whereas the rule draws them with a fixed seed, and the base
+accuracy in the threshold of the selection stays at its measured value, whereas
+the rule takes it from the selection half at hand. `power_fixed_seed.py` removes
+both by simulation, for S1 at the measured discordance and with 1,000,000 sets of
+answers per model: 0.7505 for 410m and 0.6419 for 1b, against the exact 0.7505 and
+0.6374. Either way the values of the paper are 0.75 and 0.64.
 
 **Effect size.** Eyal et al. (2025) report relative changes of +8.8 %, i.e.
 (dup − base)/base. Applied to the E6a base accuracies:
@@ -58,7 +70,7 @@ python3 power_sim_e6a.py otbli/results power_sim_e6a.json
 | S1: BigBench tasks only, pooled over 2771 questions | +2.24 pt | +2.42 pt |
 | S2: all 14 tasks | +3.80 pt | +4.04 pt |
 
-**Rule simulated.** As in `otbli/otbli/task_protocol.py`:
+**Rule.** As in `otbli/otbli/task_protocol.py`:
 - Selection: mean gain above 1 point and above the efficiency term of J.
 - Confirmation: mean gain above 1 point and bootstrap CI₉₅ lower bound above 0.
 
@@ -66,15 +78,21 @@ python3 power_sim_e6a.py otbli/results power_sim_e6a.json
 E6a paired vectors: 410m 0.0939 and 0.0830 (mean 0.0884); 1b 0.1343 and
 0.1141 (mean 0.1242).
 
-**Power at the measured discordance (20,000 trials):**
+**Power at the measured discordance:**
 
 | Scenario | 410m | 1b |
 |---|---|---|
-| S1 | 0.764 | 0.647 |
+| S1 | 0.751 | 0.637 |
 | S2 | 0.998 | 0.989 |
 
-With no gain, the false-positive rate is 0.27 % for 410m and 0.25 % for 1b for a single candidate.
-The confirmation half alone accepts about 2.6–2.7 %.
+With no gain, the false-positive rate is 0.26 % for 410m and 0.21 % for 1b for a single candidate.
+The confirmation half alone accepts about 2.3 %.
+
+`power_sim_e6a.py` estimates the same probabilities from 20,000 trials with the
+normal approximation to the bootstrap interval, and gives 0.764 and 0.647 under
+S1. The exact values with that approximation are 0.762 and 0.648. The
+approximation accepts about half of the cases in which the lower end of the
+bootstrap interval is exactly zero; the rule accepts none of them.
 
 **Direct evidence.** At γ = 1 (full duplication, the setting of Eyal et al.),
 the Stage-A selection-half CI₉₅ upper bounds are:
@@ -142,13 +160,14 @@ and `outputs/r5_paired_contrasts.txt`.
 ## 5. Grid points and the price of the block (`count_points.py`)
 
 Since KL and D_rep are non-negative, a gate can be retained only where
--dL/L0 exceeds 0.5 C_eff + 0.01 gamma^2, the price of the block. The script
-counts the grid points (position, gamma > 0) at which the extended pipeline
-applied the rule, and those above that price:
+-dL/L0 exceeds 0.5 C_eff + 0.01 gamma^2, the price of the block plus the
+charge on the gate; the scripts and the table call this sum the price. The
+script counts the grid points (position, gamma > 0) at which the extended
+pipeline applied the rule, and those above that price:
 
 | Screens | Grid points | Above the price | Largest gain/price |
 |---|---|---|---|
-| First screens (E2-E5, E7, T; 751 cells) | 5,257 | 0 | 0.32 |
+| Small-gate screens (E2-E5, E7, T; 751 cells) | 5,257 | 0 | 0.32 |
 | Full-grid screens R1-R4b (56) | 6,916 | 0 | 0.98 |
 | R5 | 40 | 0 | |
 | R8 (10 screens) | 1,590 | 0 | 0.00 |
@@ -190,11 +209,27 @@ from the stored records:
   share for the FLOPs lowers that term by 3 % (GPT-2 Large) and 14-15 %
   (Pythia);
 - the drift identity of the four full-scale runs (0.5-2.2 %);
-- the price of the block in the reference pipeline: none of the 70 grid
-  points of Stage B (cross-check included) or of the 80 of E6 is above it
-  (largest gain/price 0.13 and 0.63).
+- the price of the block plus the charge on the gate in the reference
+  pipeline: none of the 70 grid points of Stage B (cross-check included) or of
+  the 80 of E6 is above it (largest gain/price 0.13 and 0.63).
 
 Output: `outputs/terms_of_J.txt`.
+
+## 8. Other numbers of the paper (`paper_numbers.py`)
+
+Numbers that no other script prints. The script recomputes each from the stored
+files and compares it with the value in the paper:
+
+| What | From |
+|---|---|
+| Price of one block under the scaling laws of Kaplan et al. (2020) and Hoffmann et al. (2022), and what the rule retains at those prices | `price_sensitivity.json`, `../r9/analysis/outputs/r1b_kl_facts.json`, `../../results/R10/` to `R13/` |
+| Llama-3.2-1B: simultaneous 95 % lower bounds, number of grid points, the copy out of sample, distance of the fused OT-DUS projections from half the next block | `../../runs/r8/`, `../r8/results/r8_cells.csv` |
+| GPT-2 Large on pool H: positions and grid points left after the correction for the maximum | `../r4b_r1b/r4b_r1b_results.tgz` |
+| Pythia: largest reductions on pools H and D; 529 distinct cells, all raising the loss at gamma = 1 | `../r345/r345_results.tgz`, `../r4b_r1b/r4b_r1b_results.tgz` |
+| Trajectory test: exact one-sided p-values | `../../figures/data/trajectory.csv` |
+| E6: thresholds in accuracy points, KL and drift at gamma = 1, share of MMLU in the standard suite | `power_exact_e6a.json`, `../../../otbli/results/` |
+
+Output: `paper_numbers.json` and `outputs/paper_numbers.txt`.
 
 ## Reproducing from this repository
 
@@ -210,6 +245,8 @@ archives; unpack them into one working directory (bash, from
         tar xzf "review/$r/${r}_results.tgz" -C "$W/${r}_extract"
     done
 
+    python3 review/stats/power_exact_e6a.py ../otbli/results "$W/power_exact_e6a.json"
+    python3 review/stats/power_fixed_seed.py ../otbli/results "$W/power_exact_e6a.json"
     python3 review/stats/power_sim_e6a.py ../otbli/results "$W/power_sim_e6a.json"
     python3 review/stats/price_sensitivity.py "$W" "$W/price_sensitivity.json"
     python3 review/stats/make_price_figure.py "$W/price_sensitivity.json" "$W/price_sensitivity.pdf"
@@ -219,15 +256,16 @@ archives; unpack them into one working directory (bash, from
     python3 -I review/stats/count_points.py .. "$W"
     python3 -I review/stats/terms_of_J.py .. "$W"
     python3 -I review/stats/constants_sensitivity.py "$W" "$W/constants_sensitivity.json"
+    python3 -I review/stats/paper_numbers.py .. "$W/paper_numbers.json"
     python3 positive_control_extended.py      # torch must be importable
 
-Checked on 2026-12-25 on a fresh clone: these commands reproduce the stored
-files of this directory exactly (`price_sensitivity.json`,
-`power_sim_e6a.json`, `constants_sensitivity.json` and the texts in
-`outputs/`), and `../r2/r2_summary.csv` and
-`../../positive_control_extended_output.txt` as well. The same holds for
+Checked on 28 December 2026 with Python 3.13, NumPy 2.6.0 and SciPy 1.18.1:
+these commands reproduce exactly the stored files of this directory
+(`power_exact_e6a.json`, `power_sim_e6a.json`, `price_sensitivity.json`,
+`constants_sensitivity.json`, `paper_numbers.json` and the texts in
+`outputs/`), `../r2/r2_summary.csv` and
+`../../positive_control_extended_output.txt`. The same holds for
 `../../results/make_results.py`, for `../../figures/make_figures.py` (the files
-in `../../figures/data/`), for `../r8/analyze_r8.py` apart from its time
-stamp, and for the text outputs of `../r8/analysis/`, `../r9/analysis/` and
-`../review1214/`; the scripts that read the paper source were given the version
-of 25 December 2026.
+in `../../figures/data/`), for the text outputs of `../r8/analysis/` and
+`../r9/analysis/`, and for `../r8/analyze_r8.py` apart from its time stamp and
+the figures that it draws if matplotlib is installed.

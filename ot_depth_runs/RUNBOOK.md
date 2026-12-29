@@ -1,267 +1,152 @@
-# RUNBOOK -- copy/paste σειρά για το Kuma
+# Commands of E1-E7 and T
 
-Κάθε βήμα είναι ανεξάρτητο μπλοκ· τρέξε το, δες το "check" πριν προχωρήσεις στο
-επόμενο. Οι εντολές παραπέμπουν σε μεταβλητές που ορίζονται ΜΙΑ φορά στο
-Βήμα 3 -- σβήσε τα ξανά μόνο αν αλλάξεις terminal/session.
+The commands of the first experiments with the extended pipeline, in order.
+What each one is, and its log, is in the table of `README.md`; the later runs
+have their own instructions under `review/`. Run everything from
+`ot_depth_runs/`. The runs used one H100 per job on SCITAS Kuma (EPFL).
 
+The job scripts `e*.sbatch` hold the same commands with the paths of the
+cluster. To submit them elsewhere, change the partition, the environment and
+`HF_HOME` at the top of each.
 
-## 0. Μεταφορά του πακέτου στο Kuma
+The commands below run the present code. To repeat a run with the code that
+made it, see *Reproducing* in the top-level `README.md`.
 
-Από το μηχάνημα όπου κατέβασες το `ot_depth_runs.tar.gz`:
+## 1. Environment
 
-```bash
-scp ot_depth_runs.tar.gz georgaki@kuma.hpc.epfl.ch:~/
-ssh georgaki@kuma.hpc.epfl.ch
-tar xzf ot_depth_runs.tar.gz
-cd ot_depth_runs
-```
+    python3 -m venv .venv && source .venv/bin/activate
+    pip install -r requirements.txt
 
-(Προαιρετικό: αν θες το πακέτο δίπλα στο υπάρχον pipeline σου αντί για το
-home, κάνε το `tar xzf ~/ot_depth_runs.tar.gz -C ~/otbli/` και μετά
-`cd ~/otbli/ot_depth_runs` -- δεν αλλάζει τίποτα λειτουργικά, απλώς
-οργάνωση.)
+## 2. Constants of the selection rule, and tests
 
-(Αν το Kuma είναι το ίδιο μηχάνημα στο οποίο δουλεύεις ήδη μέσω Jupyter/VS
-Code remote, απλά ανέβασε τον φάκελο με το δικό σου συνηθισμένο τρόπο και
-`cd` μέσα του.)
+`otdepth.py` reads the constants of the rule from `~/otbli/otbli/config.py`, so
+that the two pipelines cannot use different ones. Link the `otbli/` folder of
+this repository there:
 
+    ln -s "$(cd ../otbli && pwd)" ~/otbli
+    python3 test_smoke.py          # tiny random models, CPU, no downloads
 
-## 1. Περιβάλλον
+## 3. Pools A and B
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
-```
+`pools/pool_A.jsonl` and `pools/pool_B.jsonl` are in the repository, so nothing
+has to be run here. They were decoded from the tokenized pools of the reference
+pipeline (a `.pt` file that `otbli/scripts/build_pools.py` writes and that is
+not in the repository) and then extended (`PROVENANCE.md`, Sections 1 and 2):
 
-Check: `python3 -c "import torch,transformers,scipy,numpy; print('ok')"` -> `ok`
+    python3 export_pools_jsonl.py --pt ~/otbli/results/pools_gpt2-large_seed1234.pt \
+        --model openai-community/gpt2-large --out pools/     # writes both files anew
+    python3 pad_pools.py --already-consumed 450              # appends to them: only after the first command
 
+The calibration and E3 ran before the extension, on the first 200 records of
+pool A:
 
-## 2. GPU + smoke test
+    head -n 200 pools/pool_A.jsonl > pools/pool_A_200.jsonl
+    # SHA-256 3f0e3eb913846bcec46aaec1252facb102ffbeba1734293e33dbe2e1dac29b87
 
-```bash
-python3 -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
-python3 test_smoke.py
-```
+## 4. Pools C to G
 
-Check: `True <το όνομα του H100>` και στο τέλος `ALL SMOKE TESTS PASSED`.
-Αν κάτι από τα δύο αποτύχει, ΜΗΝ προχωρήσεις -- λύσε το πρώτα (συνήθως
-θέμα CUDA/torch build).
+The texts of these pools are not in the repository, except WikiText-103. The
+commands rebuild them; compare the hashes with `pools/manifest.json`.
 
+    python3 make_pools.py --source hf:monology/pile-uncopyrighted:train --skip-docs 900 \
+        --pool C_final=3000 --pool D_sel=1500 --pool E_sel=1500 --pool G_pile=3000 --out pools/
+    python3 make_pools.py --source hf:Skylion007/openwebtext:train \
+        --pool F_openwebtext=3000 --out pools/
+    python3 make_wikitext_pool.py --split train --out pools/
 
-## 3. Ρύθμισε τις μεταβλητές σου (ΜΙΑ φορά ανά session)
+All Pile pools come from the training split, on which the Pythia models were
+trained. Pools from the validation and test splits were built later, for R4
+(`make_heldout_pools.sh`).
 
-Συμπλήρωσε τα δύο πρώτα με τα δικά σου paths/αριθμούς και τρέξε το μπλοκ:
+## 5. Calibration
 
-```bash
-export POOL_A=/path/to/your/original_selection_pool_A.jsonl      # <-- ΣΥΜΠΛΗΡΩΣΕ
-export POOL_B=/path/to/your/original_confirmation_pool_B.jsonl   # <-- ΣΥΜΠΛΗΡΩΣΕ
-export PILE_SOURCE=file:/path/to/pile_holdout_stream.jsonl       # <-- ΣΥΜΠΛΗΡΩΣΕ
-                                                                    # (ή hf:monology/pile-uncopyrighted:train
-                                                                    #   αν προτιμάς streaming από το HF hub)
-export SKIP_DOCS=<Ν>   # <-- ΣΥΜΠΛΗΡΩΣΕ: πλήθος εγγράφων που ήδη
-                        #     κατανάλωσαν το POOL_A + POOL_B, ώστε το
-                        #     νέο pool C να είναι σίγουρα disjoint.
-                        #     Αν δεν το ξέρεις ακριβώς, βάλε γενναιόδωρο
-                        #     περιθώριο (π.χ. 2x το άθροισμα των batches
-                        #     x seqs που ξέρεις ότι κατανάλωσαν).
-mkdir -p pools runs
-```
+    python3 run_screen.py --model-key gpt2-large --construction barycenter \
+        --pool pools/pool_A_200.jsonl --positions 11 --refine --refine-at 11 \
+        --device cuda --out runs/calibration_gpt2_v2
 
-Το `POOL_A`/`POOL_B` πιθανότατα ήδη υπάρχουν κάπου μέσα στο `~/otbli/`
-στο Kuma (εκεί ζει το υπάρχον pipeline σου, βλ. `~/otbli/results/` στο
-screenshot). Αν δεν θυμάσαι το ακριβές path, στο Kuma:
+At (F12,F13) and gamma = 0.1 the loss falls by 2.7e-3 nats; the reference
+pipeline measures 3.0e-3 there. The selected gate is 0.
 
-```bash
-find ~/otbli -iname "*.jsonl" -o -iname "*selection*" -o -iname "*confirm*"
-```
+## 6. E3: `copy_next` and `hard_ot` on GPT-2 Large
 
-Απ' εδώ και κάτω, ΟΛΕΣ οι εντολές χρησιμοποιούν `$POOL_A`, `$POOL_B` κ.λπ.
--- δεν χρειάζεται να ξαναγράψεις paths.
+    for C in copy_next hard_ot; do
+      python3 run_screen.py --model-key gpt2-large --construction $C \
+          --pool pools/pool_A_200.jsonl --refine --device cuda --out runs/e3_$C
+    done
 
+A retained gate would be saved in `runs/e3_<construction>/locked/`. None was.
 
-## 4. Κόψε τα νέα, παρθένα pools (κάνε το ΤΩΡΑ, πριν αγγίξεις οτιδήποτε άλλο)
+## 7. E1, first step: the rule at (F12,F13)
 
-```bash
-python3 make_pools.py --source "$PILE_SOURCE" --skip-docs "$SKIP_DOCS" \
-    --pool C_final=3000 --pool D_sel=1500 --pool E_sel=1500 --pool G_pile=3000 \
-    --out pools/
+    python3 build_locked_gpt2.py --pool pools/pool_A.jsonl --device cuda --out runs/locked_gpt2
 
-python3 make_pools.py --source hf:Skylion007/openwebtext:train \
-    --pool F_openwebtext=3000 --out pools/
-```
+The script applies the rule to `copy_next`, `hard_ot`, `barycenter` and `naive`
+on the full grid and saves a construction only if its gate is positive. All
+four gates are 0.
 
-Check: τυπώνει `pool <name>: 3000 docs -> pools/<name>.jsonl sha256=...` για
-κάθε pool· και γράφει `pools/manifest.json` (κράτα το -- είναι το
-reproducibility evidence για το E12).
+## 8. E1, second step: one evaluation on the untouched pool C
 
+    python3 run_final_pool.py --model-key gpt2-large --pool pools/C_final.jsonl --n-batches 40 \
+        --candidates "runs/locked_gpt2/*.pt" "runs/e3_copy_next/locked/*.pt" "runs/e3_hard_ot/locked/*.pt" \
+        --pairwise copy_next,hard_ot,barycenter,naive --device cuda --out runs/e1_final
 
-## 5. Calibration του barycenter (πριν εμπιστευτείς οποιοδήποτε άλλο νούμερο)
+With nothing saved in Sections 6 and 7 there is no candidate, and the script
+writes only the base losses. `r5_e1.sbatch` repeats both steps and keeps their
+output (R5, `review/r345/`).
 
-```bash
-python3 run_screen.py --model-key gpt2-large --construction barycenter \
-    --pool "$POOL_A" --positions 11 --refine --refine-at 11 \
-    --device cuda --out runs/calibration_gpt2
-```
+## 9. E2: four Pythia sizes
 
-Check: περιμένεις `gamma*=0`, με `dL≈-2.7e-3` στο gamma=0.1 στη θέση 11
-(F12,F13)· το reference pipeline μετρά εκεί `-3.0e-3`. Το αποθηκευμένο run
-είναι το `runs/calibration_gpt2_v2/`. Αν αποκλίνει σημαντικά, δες το README
-(`## Step 1 -- calibration`) για troubleshooting πριν προχωρήσεις.
+    for M in pythia-410m pythia-1b pythia-1.4b pythia-2.8b; do
+      python3 run_screen.py --model-key $M --construction barycenter \
+          --pool pools/pool_A.jsonl --refine --confirm-pool pools/pool_B.jsonl \
+          --device cuda --out runs/e2_$M
+    done
 
-Αν έχεις ήδη σωσμένα τα αρχικά barycenter weights του (F12,F13), προτίμησε
-να τα εισάγεις στο Βήμα 7 (`--import`) αντί να βασιστείς σε αυτό το
-calibration.
+## 10. E4: nine checkpoints of Pythia-1.4b
 
+    for S in step512 step1000 step2000 step4000 step8000 step16000 step32000 step64000 step143000; do
+      python3 run_screen.py --model-key pythia-1.4b --revision $S --construction barycenter \
+          --pool pools/pool_A.jsonl --refine --confirm-pool pools/pool_B.jsonl \
+          --device cuda --out runs/e4_$S
+    done
 
-## 6. E3 -- method-specific position searches (copy-next, hard-OT)
+## 11. E5: the same screen on three pools, and the max-t test
 
-```bash
-python3 run_screen.py --model-key gpt2-large --construction copy_next \
-    --pool "$POOL_A" --refine --device cuda --out runs/e3_copy_next
+    python3 run_screen.py --model-key gpt2-large --construction barycenter \
+        --pool pools/pool_A.jsonl --refine --device cuda --out runs/e5_poolA
+    for P in D E; do
+      python3 run_screen.py --model-key gpt2-large --construction barycenter \
+          --pool pools/${P}_sel.jsonl --device cuda --out runs/e5_pool$P
+    done
+    python3 run_maxt.py --records runs/e5_poolA/screen.npz runs/e5_poolD/screen.npz \
+        runs/e5_poolE/screen.npz --out runs/e5_maxt
 
-python3 run_screen.py --model-key gpt2-large --construction hard_ot \
-    --pool "$POOL_A" --refine --device cuda --out runs/e3_hard_ot
-```
+## 12. E6: downstream accuracy
 
-Check: `runs/e3_copy_next/locked/copy_next.pt` και
-`runs/e3_hard_ot/locked/hard_ot.pt` υπάρχουν. Δεν δίνουμε `--confirm-pool`
-εδώ -- η κρίση τους γίνεται μαζικά στο E1.
+Run with the reference pipeline: `../otbli/README.md`.
 
-(Προαιρετικά, το πλήρες corrected screen στο GPT-2 barycenter -- χρειάζεται
-και για το E5 ως "pool A record":)
+## 13. E7: OpenWebText and WikiText-103
 
-```bash
-python3 run_screen.py --model-key gpt2-large --construction barycenter \
-    --pool "$POOL_A" --refine --device cuda --out runs/e5_poolA
-```
+    python3 run_screen.py --model-key gpt2-large --construction barycenter \
+        --pool pools/F_openwebtext.jsonl --refine --device cuda --out runs/e7_openwebtext
+    python3 run_screen.py --model-key gpt2-large --construction barycenter \
+        --pool pools/G_wikitext.jsonl --refine --device cuda --out runs/e7_wikitext
 
+## 14. T: the trajectory test on nine checkpoints of Pythia-410m
 
-## 7. Locked candidates του paper στο (F12,F13)
+    for S in step512 step1000 step2000 step4000 step8000 step16000 step32000 step64000 step143000; do
+      python3 run_screen.py --model-key pythia-410m --revision $S --construction barycenter \
+          --pool pools/pool_A.jsonl --refine --device cuda --out runs/prereg410m_$S
+    done
+    python3 prereg_trajectory_test.py > prereg_trajectory_test_output.txt
 
-```bash
-python3 build_locked_gpt2.py --out runs/locked_gpt2 --device cuda
-```
+These screens stop at gamma = 0.1, whereas the plan
+(`preregistration_trajectory.md`) selects the position at gamma = 1. R3
+(`review/r345/`) repeats them on the full grid, as the plan says.
 
-Αν έχεις τα αρχικά barycenter weights σωσμένα (state_dict του inserted
-block), πρόσθεσε: `--import barycenter=/path/to/original_bary_block.pt`
+## 15. `C_eff` and `J`
 
-Check: 4 αρχεία στο `runs/locked_gpt2/` -- `copy_next.pt`, `hard_ot.pt`,
-`barycenter.pt`, `naive.pt`.
+    python3 -I results/make_results.py --check
 
-
-## 8. E1 -- η πρώτη μεγάλη κρίση: pristine third-pool evaluation
-
-```bash
-python3 run_final_pool.py --model-key gpt2-large --pool pools/C_final.jsonl \
-    --n-batches 40 \
-    --candidates "runs/locked_gpt2/*.pt" "runs/e3_copy_next/locked/*.pt" "runs/e3_hard_ot/locked/*.pt" \
-    --pairwise copy_next,hard_ot,barycenter,naive \
-    --device cuda --out runs/e1_final
-```
-
-Check: στο τερματικό βλέπεις 6 γραμμές candidate (copy_next, hard_ot
-δύο φορές το καθένα λόγω duplicate constructions -> αυτόματα label
-`hard_ot@12-13`, barycenter, naive) με `dL`, `CI`, `p`, `confirmed`· και
-γραμμές `X vs Y` για τα pairwise. Αρχεία: `runs/e1_final/final.json`,
-`final.csv`.
-
-
-## 9. E2 -- corrected all-position screens στα 4 Pythia
-
-```bash
-for M in pythia-410m pythia-1b pythia-1.4b pythia-2.8b; do
-  python3 run_screen.py --model-key "$M" --construction barycenter \
-      --pool "$POOL_A" --refine --confirm-pool "$POOL_B" \
-      --device cuda --out "runs/e2_${M}"
-done
-```
-
-Check: για κάθε μοντέλο, `runs/e2_<model>/summary.json` περιέχει
-`"confirmation"` block (αν βρέθηκε θετικό gate) ή σχόλιο fallback στο
-`refined`. Δες πόσες θέσεις έδωσαν θετικό gate στο stdout
-(`positive gates: X/Y`) -- αυτό είναι ο αριθμός που λύνει το 8/92 του §6.7.
-
-
-## 10. E4 -- corrected trajectory στα 9 Pythia-1.4B checkpoints
-
-```bash
-for S in step512 step1000 step2000 step4000 step8000 step16000 step32000 step64000 step143000; do
-  python3 run_screen.py --model-key pythia-1.4b --revision "$S" \
-      --construction barycenter --pool "$POOL_A" --refine \
-      --confirm-pool "$POOL_B" --device cuda --out "runs/e4_${S}"
-done
-```
-
-Check: `runs/e4_step143000/summary.json` πρέπει να ταιριάζει (base loss,
-γ*) με το ήδη γνωστό τελικό checkpoint -- καλός sanity check ότι το
-revision resolution δουλεύει σωστά.
-
-
-## 11. E5 -- multiplicity-honest inference + profile stability
-
-```bash
-python3 run_screen.py --model-key gpt2-large --construction barycenter \
-    --pool pools/D_sel.jsonl --device cuda --out runs/e5_poolD
-
-python3 run_screen.py --model-key gpt2-large --construction barycenter \
-    --pool pools/E_sel.jsonl --device cuda --out runs/e5_poolE
-
-python3 run_maxt.py \
-    --records runs/e5_poolA/screen.npz runs/e5_poolD/screen.npz runs/e5_poolE/screen.npz \
-    --out runs/e5_maxt
-```
-
-(Το `runs/e5_poolA` είναι το πλήρες corrected screen του Βήματος 6 στο
-pool A -- αν το παρέλειψες εκεί, τρέξε το τώρα.)
-
-Check: `runs/e5_maxt/maxt_report.json` -- δες `p_global` ανά pool και
-`n_cells_p_maxt_lt_05` (πόσες θέσεις μένουν σημαντικές μετά τη
-multiplicity-adjustment), και το `"stability"` block (Spearman ρ +
-gate-agreement ανάμεσα στα 3 pools).
-
-
-## 12. E6 -- downstream evaluation των locked candidates
-
-```bash
-pip install "lm-eval>=0.4"
-python3 run_downstream.py --model-key gpt2-large \
-    --candidates "runs/locked_gpt2/*.pt" \
-    --device cuda --out runs/e6_downstream
-```
-
-Check: `runs/e6_downstream/downstream.json` -- για κάθε candidate/task,
-`paired_vs_base` με `p_mcnemar`.
-
-
-## 13. E7 -- distribution-shift test (OpenWebText vs Pile)
-
-```bash
-python3 run_final_pool.py --model-key gpt2-large --pool pools/F_openwebtext.jsonl \
-    --n-batches 40 --candidates "runs/locked_gpt2/*.pt" \
-    --device cuda --out runs/e7_owt
-
-python3 run_final_pool.py --model-key gpt2-large --pool pools/G_pile.jsonl \
-    --n-batches 40 --candidates "runs/locked_gpt2/*.pt" \
-    --device cuda --out runs/e7_pile
-```
-
-Check: σύγκρινε `dL` ανάμεσα στα δύο `final.json` -- η πρόβλεψη είναι ότι
-το κέρδος συρρικνώνεται στο owt (πιο κοντά στο pretraining distribution).
-
-
----
-
-## Πρακτικά
-
-- Όλα τρέχουν σε **float32** by default -- μην αλλάξεις `--dtype`, τα
-  diffs που κυνηγάμε είναι 1e-5..1e-3 nats.
-- Αν οποιοδήποτε βήμα αποτύχει στη μέση (OOM, timeout), το `screen.csv`/
-  `screen.npz`/`summary.json` γράφονται μόνο στο τέλος κάθε run -- ξανάτρεξέ
-  το ίδιο βήμα από την αρχή, δεν κρατάει partial state.
-- Κόστος σε 1x H100 (εκτίμηση από το README): E1 λεπτά · E3 ~2-3h ·
-  E2 ~4-6h σύνολο · E4 ~8-10h · E5 ~2h επιπλέον pools · E6/E7 ~1-2h έκαστο.
-- Στείλε μου `runs/*/summary.json`, `runs/e1_final/final.json`,
-  `runs/e2_*/summary.json` κ.λπ. μόλις βγουν -- προάγω τα αντίστοιχα
-  paragraphs του `sec:remaining` σε results sections στο v2.tex.
+computes `C_eff`, `J` and the verdict of every grid point of every screen from
+the stored records (`results/README.md`). It needs NumPy only.

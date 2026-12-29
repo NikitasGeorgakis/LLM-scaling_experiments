@@ -4,8 +4,7 @@
 E1: python run_final_pool.py --model-key gpt2-large --pool pools/C_final.jsonl \
         --n-batches 40 --candidates runs/locked_gpt2/*.pt runs/e3_*/locked/*.pt \
         --pairwise copy_next,hard_ot,barycenter,naive --out runs/e1_final
-E7: same script with --pool pools/F_openwebtext.jsonl (and again on a fresh
-    Pile pool) to compare in- vs out-of-distribution behaviour.
+Jobs: r5_e1.sbatch (E1 with saved output) and r1b.sbatch (R1b).
 
 Decision rule (pre-registered): a candidate is confirmed when the 95%
 paired batch-bootstrap interval (10,000 resamples) lies below zero and the

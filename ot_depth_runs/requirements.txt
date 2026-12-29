@@ -5,4 +5,4 @@ transformers
 scipy
 numpy
 datasets      # only needed for hf: pool sources in make_pools.py
-# lm-eval>=0.4  # only needed for E6 (run_downstream.py) -- install separately, see RUNBOOK.md
+# lm-eval>=0.4  # only needed for E6, which runs from ../otbli (scripts/run_task_gate.py)

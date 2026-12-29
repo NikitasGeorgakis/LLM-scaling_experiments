@@ -1,0 +1,25 @@
+ok    one block of GPT-2 Large under the fit of Hoffmann et al.: 3.3-3.8e-3 nats
+ok      0.11-0.16 % of L0 on pools A, C, D and E, and m = 0.09-0.13
+ok    J prices compute 5 to 6 times more steeply than Kaplan et al. (five models; m = 0.17-0.20)
+ok      and 8 to 11.5 times more steeply than Hoffmann et al. (GPT-2 Large)
+ok    at either price the full-grid screens retain the copy at position 34 on pool A and nothing else
+ok      with KL and drift on every batch, on pool D as well
+ok    the 31 screens of R10-R13 need more than a 40-fold cut of the price
+ok    Llama-3.2-1B, FineWeb-Edu: simultaneous 95 % lower bounds above -5.2e-4 nats (-0.022 % of L0)
+ok      pool H: above -0.027 % of L0
+ok      750 + 15 x 6 = 840 grid points
+ok      the copy out of sample: 18 % of delta
+ok      the fused projections of OT-DUS are within 7e-4 of half the next block's, in relative norm
+ok      the solver stops at its first iteration for gate and up at positions 0 and 14, for down at 5 and 6
+ok    GPT-2 Large on H at gamma = 0.1: 16 of 35 positions alone, 13 after the correction for the maximum
+ok      over all 350 grid points 106 (p_global 0.0004)
+ok      on pool A, p_global = 0.0465 has a standard error of 0.002 (10,000 resamples)
+ok    Pythia: the largest reduction within the bounds is 0.002 % of L0 on H and 0.0014 % on D
+ok      at gamma = 1 all 529 distinct (checkpoint, pool, position) cells of the full grid raise the loss
+ok    trajectory test, exact one-sided p: 0.978 on pool A (tau = -0.500), 0.090 on H (+0.389)
+ok      and 0.997 with the selection at gamma = 0.1 (tau = -0.667)
+ok    E6, threshold of the selection: 0.5 x 0.0530 x 47.65 = 1.26 points for 1b, the margin of 1 point for 410m
+ok      the gamma^2 term would add 0.43-0.48 points at gamma = 1
+ok      at gamma = 1 the four Stage-B candidates have KL 0.08-0.10 and drift 0.11-0.19
+ok      standard suite: 9183 of 9783 questions (94 %) from MMLU, accuracy 0.23 there
+24 of 24 statements hold

@@ -1,7 +1,8 @@
 # R3 / R4 / R5: what runs and why
 
-Prepared 2026-11-17; not yet run. All screens use the unchanged selection rule
-(`otdepth.select_gamma`, constants from `otbli.config.GateConfig`).
+Prepared 2026-11-17, before the runs; run in November 2026 (results at the end).
+All screens use the unchanged selection rule (`otdepth.select_gamma`, constants
+from `otbli.config.GateConfig`).
 
 ## R3: the trajectory test as written
 
@@ -88,8 +89,8 @@ C_final. With candidates present, the behaviour is unchanged.
 
 ## Order on Kuma
 
-1. Upload the files listed in `~/Documents/ScalingPaper/r345_prep_report.md`
-   (LF line endings; sha256 given there).
+1. Copy `ot_depth_runs/` to `~/ot_depth_runs` (`.sbatch` files with LF line
+   endings).
 2. Login node: `source $HOME/venvs/otbli/bin/activate; export HF_HOME=/scratch/georgaki/hf_cache`
 3. `bash make_heldout_pools.sh` (network; needed by R4 only).
 4. `python3 prefetch_r2.py --verify` (now also reads the R3-R5 sbatch
@@ -112,3 +113,19 @@ retains a gate, so it is not budgeted. `--time` is ~2x, rounded up.
 | r4_e2_small | 410m, 1b, 1.4b | ~134 min | 5 h |
 | r4_e2_28b | 2.8b | ~178 min | 6 h |
 | r5_e1 | gpt2-large: 4 constructions x full grid at (F12,F13), then base pass on 40 batches | ~27 min | 1 h |
+
+## Results
+
+`r345_results.tgz` holds the outputs: the run folders (`runs/`), the logs of the
+five jobs (`logs/`), and the manifest and subset mix of the held-out pools
+(`pools_heldout/`). Every run finished.
+
+| Job | Id | Runs | Outcome |
+|---|---|---|---|
+| r3_prereg | 4979306 | 9 | gamma* = 0 at every position |
+| r4_prereg | 4979307 | 9 | gamma* = 0 at every position |
+| r4_e2_small | 4979308 | 3 | gamma* = 0 at every position |
+| r4_e2_28b | 4979309 | 1 | gamma* = 0 at every position |
+| r5_e1 | 4979310 | 2 | gamma* = 0 for all four constructions; no candidate to confirm |
+
+Tables: `../../results/R3/`, `../../results/R4/` and `../../results/R5/`.
