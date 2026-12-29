@@ -106,13 +106,13 @@ Every one is below the derived gain of +2.2–2.4 points.
 
 The code reports McNemar's one-sided test alongside; it is not part of the rule.
 
-## 3. Retention vs efficiency weight (`price_sensitivity.py`, `make_price_figure.py`)
+## 3. Retention vs efficiency weight (`price_sensitivity.py`, `../../figures/make_price_figure.py`)
 
 Run with:
 
 ```
 python3 price_sensitivity.py <dir with r1_extract r2_extract r345_extract r4b_extract> price_sensitivity.json
-python3 make_price_figure.py price_sensitivity.json price_sensitivity.pdf
+python3 ../../figures/make_price_figure.py price_sensitivity.json price_sensitivity.pdf
 ```
 
 `price_sensitivity.pdf` is the paper's figure of the price of compute.
@@ -217,19 +217,48 @@ Output: `outputs/terms_of_J.txt`.
 
 ## 8. Other numbers of the paper (`paper_numbers.py`)
 
-Numbers that no other script prints. The script recomputes each from the stored
-files and compares it with the value in the paper:
+The script recomputes these numbers from the stored files and compares each with
+the value in the paper. No other script prints most of them:
 
 | What | From |
 |---|---|
 | Price of one block under the scaling laws of Kaplan et al. (2020) and Hoffmann et al. (2022), and what the rule retains at those prices | `price_sensitivity.json`, `../r9/analysis/outputs/r1b_kl_facts.json`, `../../results/R10/` to `R13/` |
-| Llama-3.2-1B: simultaneous 95 % lower bounds, number of grid points, the copy out of sample, distance of the fused OT-DUS projections from half the next block | `../../runs/r8/`, `../r8/results/r8_cells.csv` |
-| GPT-2 Large on pool H: positions and grid points left after the correction for the maximum | `../r4b_r1b/r4b_r1b_results.tgz` |
-| Pythia: largest reductions on pools H and D; 529 distinct cells, all raising the loss at gamma = 1 | `../r345/r345_results.tgz`, `../r4b_r1b/r4b_r1b_results.tgz` |
+| The grid point closest to the price, the copy on pool A at gamma = 0.75: standard error of its loss change, and the KL and drift terms in units of it | `../../runs/r9/r1b_kl/`, `../r1/runs/` |
+| The full-grid screens that repeat cells of another one, and the shortfalls and verdicts without them | `../../results/summary.csv`, `../../results/R1/` to `R4b/` |
+| `C_eff` relative to the base model instead of the expanded one, and the `C_eff` that the screens recorded: what would change with each | `../../results/ceff.csv`, the stored records of R1-R5, R8 and R10-R13 |
+| Two confirmation pools in blocks of four batches: the longest document, and the documents that cross the boundaries of the blocks | `../../runs/r9/pool_tokens/` |
+| Llama-3.2-1B: number of grid points, the copy out of sample, distance of the fused projections from half the next block in both OT-DUS arms | `../../runs/r8/`, `../r8/results/r8_cells.csv` |
+| GPT-2 Large, position 11, pool A: interval of the largest reduction of `copy_next` | `../r345/r345_results.tgz` |
+| Pythia: largest reductions on pools H and D; 529 distinct cells, all raising the loss at gamma = 1; their median per model on H | `../r345/r345_results.tgz`, `../r4b_r1b/r4b_r1b_results.tgz` |
+| The barycenter on pools A, D, E and H: GPT-2 Large at positions 11, 16, 17 and 18, the base losses on H and D, the rank correlations between pools for Pythia-410m and -1.4b, the slope at position 5 of Pythia-410m | `../../runs/`, the same two archives |
+| Pool A: the best cells of Pythia by kind of batch and by kind of text; the loss changes of GPT-2 Large in the two pipelines | `../../runs/`, `../../../otbli/results/small_gamma_gpt2_full/`, the same two archives |
 | Trajectory test: exact one-sided p-values | `../../figures/data/trajectory.csv` |
 | E6: thresholds in accuracy points, KL and drift at gamma = 1, share of MMLU in the standard suite | `power_exact_e6a.json`, `../../../otbli/results/` |
 
 Output: `paper_numbers.json` and `outputs/paper_numbers.txt`.
+
+## 9. Interval counts and multiplicity (`interval_counts.py`, `multiplicity.py`)
+
+`interval_counts.py` decides every count of 95 % intervals below or above zero in
+the paper from the exact distribution of the resampled mean, a convolution, so that
+no count depends on a seed. The two block intervals of the paper are exact in the same
+way; `../r8/analysis/dependence_sensitivity.py` samples them.
+
+`multiplicity.py` computes the corrections for the maximum and the simultaneous 95 %
+lower bounds of the paper with 10,000,000 resamples. For pools A, D and E,
+`../../run_maxt.py` does the same correction with 10,000,000 other resamples
+(`../../runs/e5_maxt/maxt_report.json`):
+
+| Pool | Significant grid points of 245, `multiplicity.py` | `run_maxt.py` | p_global, `multiplicity.py` | `run_maxt.py` |
+|---|---|---|---|---|
+| A | 12 | 12 | 0.0453 | 0.0454 |
+| D | 0 | 0 | 0.2380 | 0.2380 |
+| E | 102 | 102 | 0.00001 | 0.00001 |
+
+The adjusted p closest to 0.05 is that of position 16 at gamma = 0.1 on pool A: 0.0502
+in the first and 0.0503 in the second, with a standard error of 0.00007.
+
+Output: `outputs/interval_counts.txt` and `outputs/multiplicity.txt`.
 
 ## Reproducing from this repository
 
@@ -249,7 +278,7 @@ archives; unpack them into one working directory (bash, from
     python3 review/stats/power_fixed_seed.py ../otbli/results "$W/power_exact_e6a.json"
     python3 review/stats/power_sim_e6a.py ../otbli/results "$W/power_sim_e6a.json"
     python3 review/stats/price_sensitivity.py "$W" "$W/price_sensitivity.json"
-    python3 review/stats/make_price_figure.py "$W/price_sensitivity.json" "$W/price_sensitivity.pdf"
+    python3 figures/make_price_figure.py "$W/price_sensitivity.json" "$W/price_sensitivity.pdf"
     python3 review/stats/cross_pool_transfer.py .. "$W/r4b_extract" "$W/r345_extract"
     python3 review/stats/r5_paired_contrasts.py "$W/r345_extract/runs/r5_locked_gpt2"
     python3 review/r2/analyze_r2.py "$W/r2_extract" "$W/r2_analysis.json" "$W/r2_summary.csv"
@@ -257,9 +286,11 @@ archives; unpack them into one working directory (bash, from
     python3 -I review/stats/terms_of_J.py .. "$W"
     python3 -I review/stats/constants_sensitivity.py "$W" "$W/constants_sensitivity.json"
     python3 -I review/stats/paper_numbers.py .. "$W/paper_numbers.json"
+    python3 -I review/stats/interval_counts.py ..
+    python3 -I review/stats/multiplicity.py ..      # a few minutes
     python3 positive_control_extended.py      # torch must be importable
 
-Checked on 28 December 2026 with Python 3.13, NumPy 2.6.0 and SciPy 1.18.1:
+Checked in December 2026 with Python 3.13, NumPy 2.6.0 and SciPy 1.18.1:
 these commands reproduce exactly the stored files of this directory
 (`power_exact_e6a.json`, `power_sim_e6a.json`, `price_sensitivity.json`,
 `constants_sensitivity.json`, `paper_numbers.json` and the texts in

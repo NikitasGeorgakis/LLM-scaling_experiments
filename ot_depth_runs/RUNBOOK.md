@@ -46,7 +46,8 @@ pool A:
 ## 4. Pools C to G
 
 The texts of these pools are not in the repository, except WikiText-103. The
-commands rebuild them; compare the hashes with `pools/manifest.json`.
+commands rebuild them; compare the hashes with `pools/manifest.json` and, for
+WikiText-103, with the file in the repository.
 
     python3 make_pools.py --source hf:monology/pile-uncopyrighted:train --skip-docs 900 \
         --pool C_final=3000 --pool D_sel=1500 --pool E_sel=1500 --pool G_pile=3000 --out pools/
@@ -119,7 +120,7 @@ output (R5, `review/r345/`).
           --pool pools/${P}_sel.jsonl --device cuda --out runs/e5_pool$P
     done
     python3 run_maxt.py --records runs/e5_poolA/screen.npz runs/e5_poolD/screen.npz \
-        runs/e5_poolE/screen.npz --out runs/e5_maxt
+        runs/e5_poolE/screen.npz --out runs/e5_maxt      # CPU only, about ten minutes per pool
 
 ## 12. E6: downstream accuracy
 

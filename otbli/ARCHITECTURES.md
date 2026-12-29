@@ -27,15 +27,15 @@ transfers verbatim; different data/tokenizer make it the cleanest external contr
 `ψ(x_r; h) = down_r · SiLU(gate_r·h) · (up_r·h)`, so the layer is still a linear
 functional of the measure over coupled triples `x_r = (gate_r, up_r, down_r) ∈ R^{3d}`
 and Propositions 3.1–3.2 extend with this descriptor. Because the up-path is linear,
-`(up_r, down_r) → (λ·up_r, down_r/λ)` is an **exact continuous gauge** — the failure
-mode named in Section 3.6, remark (i): the Euclidean ground cost registers spurious
-distance along it. The atomization therefore **gauge-fixes**: `‖up_r‖ = 1` with the
-scale folded into `down_r` (a function-identical reparameterization, verified
-numerically to machine precision). `OTConfig.gauge_fix = False` ablates this;
-`matching_diagnostic` reports gauge-fixed and raw numbers side by side. On synthetic
-permuted-and-regauged units the raw matched cost is inflated by orders of magnitude
-while the gauge-fixed one recovers the permutation geometry — the measurable form of
-remark (i).
+`(up_r, down_r) → (λ·up_r, down_r/λ)`, λ ≠ 0, is an **exact continuous gauge** — the
+failure mode named in Section 3.6, remark (i): the Euclidean ground cost registers
+spurious distance along it. The atomization therefore **gauge-fixes**: `‖up_r‖ = 1`
+with the scale folded into `down_r` (a function-identical reparameterization,
+verified numerically to machine precision). `OTConfig.gauge_fix = False` ablates
+this; `matching_diagnostic` reports gauge-fixed and raw numbers side by side. Units
+that differ only in their order and in rescalings with λ > 0 get the same
+gauge-fixed descriptors, so the matched cost between them is zero up to rounding;
+the joint sign flip of `up_r` and `down_r` (λ = −1) is not fixed.
 
 Single-atom families everywhere (attention projections, LayerNorms, output biases):
 trivial barycenter = linear interpolation. Non-float buffers copied verbatim.

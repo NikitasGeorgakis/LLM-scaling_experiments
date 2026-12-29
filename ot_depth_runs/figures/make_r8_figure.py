@@ -14,8 +14,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT, OUT = sys.argv[1], sys.argv[2]
-ARMS = [("otdus_released", "runs/r8/fwe_sel_otdus", "OT-DUS, released", "#2a78d6", "o"),
-        ("otdus_aligned", "runs/r8/fwe_sel_otdus", "OT-DUS, normalised", "#eb6834", "s"),
+ARMS = [("otdus_released", "runs/r8/fwe_sel_otdus", "otdus_released", "#2a78d6", "o"),
+        ("otdus_aligned", "runs/r8/fwe_sel_otdus", "otdus_aligned", "#eb6834", "s"),
         ("barycenter", "runs/r8/fwe_sel_ours", "barycenter", "#1baf7a", "^"),
         ("naive", "runs/r8/fwe_sel_ours", "naive", "#eda100", "D"),
         ("copy_next", "runs/r8/fwe_sel_ours", "copy_next", "#e87ba4", "v")]
@@ -24,7 +24,7 @@ EPS = dict(KL=0.05, rep=0.05, Ceff=0.10)
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7, "axes.linewidth": 0.6,
                      "axes.spines.top": False, "axes.spines.right": False,
                      "xtick.major.width": 0.6, "ytick.major.width": 0.6,
-                     "pdf.fonttype": 42})
+                     "pdf.fonttype": 42, "text.hinting": "no_hinting", "figure.dpi": 200})
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.46, 2.35))
 for ax in (ax1, ax2):
     ax.axvspan(6.5, 14.5, color="#f1f0ec", lw=0, zorder=0)

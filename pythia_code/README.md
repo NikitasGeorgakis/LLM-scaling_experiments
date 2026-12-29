@@ -35,9 +35,11 @@ are those of the paper; each run prints them first.
 The other logs are of attempts that evaluated nothing:
 
 - `p14b-step1000_4084203.out`, `p14b-step8000_4084204.out`,
-  `p14b-step32000_4084205.out`, `p14b-step72000_4084206.out`,
-  `download_4084220.out` and `p14b-loc-4086257.*`: the checkpoint was not in the
-  cache, and the node had no network;
+  `p14b-step32000_4084205.out`, `p14b-step72000_4084206.out` and
+  `p14b-loc-4086257.*`: the checkpoint was not in the cache, and the Hugging Face
+  Hub refused the download (HTTP 429, too many requests);
+- `download_4084220.out`: a download of the same four checkpoints, which failed as
+  well;
 - `pythia-2.8b_4082875.out`: the job ran out of memory and was repeated;
 - `trajectory_run.log`: a sweep started by hand; the log ends at its first
   checkpoint, before any result.

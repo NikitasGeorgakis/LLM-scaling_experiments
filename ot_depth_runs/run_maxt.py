@@ -13,7 +13,9 @@ Consumes screen.npz files written by run_screen.py.
 Method: observed t statistic per feasible (position, gamma>0) cell; the null
 distribution of the minimum t is estimated by a centered paired batch
 bootstrap; the global p is P(min t* <= observed min), and per-cell single-step
-adjusted p is P(min t* <= t_cell). Positive-gamma cells only.
+adjusted p is P(min t* <= t_cell). Positive-gamma cells only. The default is
+10,000,000 resamples, about ten minutes per screen on one core; the standard
+error of an adjusted p near 0.05 is then 0.00007.
 """
 import argparse
 import json
@@ -59,7 +61,7 @@ def selected_profile(z):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--records", nargs="+", required=True)
-    ap.add_argument("--boot", type=int, default=10000)
+    ap.add_argument("--boot", type=int, default=10_000_000)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()

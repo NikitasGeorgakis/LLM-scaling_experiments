@@ -58,7 +58,7 @@ paper.
   Aletras, retains a gate or lowers the loss by more than 0.006 % on text
   crawled after the model's knowledge cutoff (0.011 % on Pile validation
   text). These are point estimates; the simultaneous 95 % bounds over all
-  cells exclude reductions above 0.022 % (0.027 %).
+  their cells exclude reductions above 0.0223 % (0.027 %).
 - **Trajectory test** (time-stamped analysis plan, Pythia-410m): as written
   (R3), Kendall's tau = -0.50, exact one-sided p = 0.98; the hypothesis is
   not supported. The first execution, which selected positions at
@@ -149,7 +149,7 @@ the code.
 | E2 | Pythia 410m-2.8b, every position | `ot_depth_runs/runs/e2_pythia-*/` |
 | E3 | `copy_next`, `hard_ot`, GPT-2 Large | `ot_depth_runs/runs/e3_copy_next/`, `ot_depth_runs/runs/e3_hard_ot/` |
 | E4 | Pythia-1.4b, nine checkpoints | `ot_depth_runs/runs/e4_step*/` |
-| E5 | GPT-2 Large on pools A, D, E; max-t | `ot_depth_runs/runs/e5_pool*/`, `ot_depth_runs/runs/e5_maxt/` |
+| E5 | GPT-2 Large on pools A, D, E; correction for the maximum (max-t) | `ot_depth_runs/runs/e5_pool*/`; `ot_depth_runs/review/stats/multiplicity.py`, `ot_depth_runs/runs/e5_maxt/` (computed again in December 2026 with 10,000,000 resamples) |
 | E6a, E6b (reference pipeline) | downstream accuracy | `otbli/results/task_gate_pythia-*.json`, `otbli/results/results_standard_suite/` |
 | E7 | OpenWebText, WikiText-103 | `ot_depth_runs/runs/e7_openwebtext/`, `ot_depth_runs/runs/e7_wikitext/` |
 | Positive control | detection threshold of the selection code: with the values of the extended pipeline (in the paper) and, first, with those of the reference pipeline | `ot_depth_runs/positive_control_extended.py`, `ot_depth_runs/positive_control_extended_output.txt`; `ot_depth_runs/positive_control.py`, `ot_depth_runs/positive_control_output.txt` |
@@ -164,8 +164,8 @@ the code.
 | R10, R11, R12, R13 | the grid points that complete the ten screens: `hard_ot` and `barycenter` (R10, R11), `naive` and `copy_next` (R12 for GPT-2 Large, R13 for Pythia) | `ot_depth_runs/review/r10/` to `ot_depth_runs/review/r13/` (plans; README in `r10/`; outputs in `r10_results.tgz` to `r13_results.tgz`), `ot_depth_runs/run_screen_r10.py`, `ot_depth_runs/r10_constructions.py`, `ot_depth_runs/test_r10.py`, job lists and scripts `ot_depth_runs/r10*` to `ot_depth_runs/r13*` |
 | R14 | the best cell of every construction on the ten screens, evaluated once on a confirmation pool | `ot_depth_runs/review/r14/` (plan; outputs in `r14_results.tgz`), `ot_depth_runs/oos_r14.py`, `ot_depth_runs/r14_cells.json`, job list and scripts `ot_depth_runs/r14*` |
 | Computational cost of one block | the latency of one block against the model without it, for `C_eff`: GPT-2 Large, Pythia-410m, Pythia-1.4b (R2); Pythia-1b, Pythia-2.8b, Llama-3.2-1B (December 2026) | `ot_depth_runs/results/ceff.csv`; `ot_depth_runs/review/r2/`; `ot_depth_runs/review/latency_extra/`, `ot_depth_runs/runs/latency_extra/`, `ot_depth_runs/measure_latency.py` |
-| Figures | gamma profiles, J decomposition, shortfall, position profiles, trajectory; price of compute; R8 | `ot_depth_runs/figures/`, `ot_depth_runs/review/stats/`, `ot_depth_runs/review/r8/analysis/` |
-| CPU-only checks | power of the downstream-accuracy test, price sensitivity, cross-pool transfer, paired contrasts; grid points above the price of the block plus the charge on the gate; the terms of `J` in the two pipelines; sensitivity to the other constants of `J`; the prices implied by scaling laws, simultaneous bounds and other numbers that no other script prints | `ot_depth_runs/review/stats/` (`power_exact_e6a.py`, `price_sensitivity.py`, `count_points.py`, `terms_of_J.py`, `constants_sensitivity.py`, `paper_numbers.py`; outputs in `outputs/`) |
+| Figures | 1, 2 and 4-6: shortfall, decomposition of `J`, gamma profiles, position profiles, trajectory; 3: price of compute; 7: R8 | `ot_depth_runs/figures/make_figures.py`; `ot_depth_runs/figures/make_price_figure.py`; `ot_depth_runs/figures/make_r8_figure.py` |
+| CPU-only checks | power of the downstream-accuracy test, price sensitivity, cross-pool transfer, paired contrasts; grid points above the price of the block plus the charge on the gate; the terms of `J` in the two pipelines; sensitivity to the other constants of `J`; the prices implied by scaling laws and other numbers of the paper; the counts of intervals below or above zero, without resampling; the corrections for multiplicity and the simultaneous bounds | `ot_depth_runs/review/stats/` (`power_exact_e6a.py`, `price_sensitivity.py`, `count_points.py`, `terms_of_J.py`, `constants_sensitivity.py`, `paper_numbers.py`, `interval_counts.py`, `multiplicity.py`; outputs in `outputs/`) |
 
 ## Numbering in code comments
 
@@ -215,7 +215,8 @@ keep their hashes:
   2 September.
 - November 2026: the re-runs (R1-R7, R1b, R4b), the figure scripts, the R2
   outputs and the CPU-only checks. The R1b plan was committed in `7d37f8c`,
-  before the candidate was built.
+  after the screens of R1, from which it takes the candidate and the gate, and
+  before any evaluation of a candidate on pool C.
 - December 2026: R8. `3869e96` commits the plan and the code before any
   run, `e20568c` the pinned model revision and pool hashes, and `8d4c953`
   the results and analysis. The branches that some older files name,
@@ -248,7 +249,9 @@ keep their hashes:
   the files committed here have those hashes (`ot_depth_runs/review/r10/README.md`).
   New tests of this code on small models (`ot_depth_runs/test_r10.py`), written
   after the runs. The results of item 2 of R9. The exact power of the
-  downstream-accuracy test (`ot_depth_runs/review/stats/README.md`, Section 2).
+  downstream-accuracy test (`ot_depth_runs/review/stats/README.md`, Section 2);
+  the counts of intervals without resampling and the corrections for multiplicity
+  with 10,000,000 resamples (Section 9 there).
   Working notes and files that no result of the paper depends on were removed;
   they are in tag `v2.3`.
 

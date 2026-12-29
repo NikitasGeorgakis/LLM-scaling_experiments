@@ -5,21 +5,46 @@ ok      and 8 to 11.5 times more steeply than Hoffmann et al. (GPT-2 Large)
 ok    at either price the full-grid screens retain the copy at position 34 on pool A and nothing else
 ok      with KL and drift on every batch, on pool D as well
 ok    the 31 screens of R10-R13 need more than a 40-fold cut of the price
-ok    Llama-3.2-1B, FineWeb-Edu: simultaneous 95 % lower bounds above -5.2e-4 nats (-0.022 % of L0)
-ok      pool H: above -0.027 % of L0
-ok      750 + 15 x 6 = 840 grid points
+ok    the copy on pool A at gamma = 0.75: loss change -1.80 % of L0, standard error 1.0 % (25 batches)
+ok      2 KL + D_rep is about seven standard errors, and larger with every batch
+ok    11 of the 56 full-grid screens repeat cells of another, with the same values at the shared grid points
+ok      all 56: median shortfall 29x, 20 above 50x, 13 keep a gate when the price is removed
+ok      without the repeats: median 32x, 17 of 45 above 50x, 12 of 45 keep a gate
+ok    C_eff relative to the base model instead of the expanded one: 2-4 % larger
+ok    the C_eff that the screens recorded is below that of ceff.csv at all but six grid points
+ok      with it the shortfalls of the 56 full-grid screens are 15-29 % smaller, and no gate is kept
+ok      the loss reduction exceeds the price and the charge on the gate at five grid points, all of the copy at 34
+ok    pools C and L_conf, evaluated part: a block of four batches is longer than any document
+ok      and a document crosses every boundary between two blocks
+ok    Llama-3.2-1B on FineWeb-Edu: 750 + 15 x 6 = 840 grid points
 ok      the copy out of sample: 18 % of delta
 ok      the fused projections of OT-DUS are within 7e-4 of half the next block's, in relative norm
+ok      in the aligned arm the median distance is 0.15 (queries), 0.22 (keys), at most 0.05 (others); largest 0.36
 ok      the solver stops at its first iteration for gate and up at positions 0 and 14, for down at 5 and 6
-ok    GPT-2 Large on H at gamma = 0.1: 16 of 35 positions alone, 13 after the correction for the maximum
-ok      over all 350 grid points 106 (p_global 0.0004)
-ok      on pool A, p_global = 0.0465 has a standard error of 0.002 (10,000 resamples)
+ok    the copy at position 11 of GPT-2 Large, pool A: lowest loss at gamma = 0.5, interval [-0.60, -0.13] % of L0
 ok    Pythia: the largest reduction within the bounds is 0.002 % of L0 on H and 0.0014 % on D
 ok      at gamma = 1 all 529 distinct (checkpoint, pool, position) cells of the full grid raise the loss
+ok      their median on H, final checkpoints: +2.2 % to +5.0 % of L0 per model
+ok    GPT-2 Large at positions 11, 16, 17 and 18 on pools A, D, E and H: -1.3 to -3.3e-3 nats, t from -2.2 to -8.6
+ok    the base loss is higher on H than on D: by 0.50 nats for GPT-2 Large, 0.39 for Pythia-410m, 0.34 for -1.4b
+ok    Pythia, Spearman correlation over the positions, D with H: 0.83 for 410m and 0.72 for 1.4b
+ok      A with D or H: 0.19 to 0.45, at most 0.32 for 1.4b
+ok      slope at position 5 of 410m: -0.028 on A, +0.0028 on D with interval [+0.0003, +0.0055],
+ok        +0.0017 on H, where the interval includes zero
+ok    Pythia, best cell of the small-gate screens on A: position 5, 2, 2, 1 (410m, 1b, 1.4b, 2.8b), gamma = 0.1
+ok      410m in 1e-3 nats (in how many batches the loss falls), batches 0-21: -1.87 (19/22), 22: +0.00 (0/1), 23-24: +0.74 (0/2), D: +1.16 (2/25), H: +1.16 (1/25)
+ok      1b in 1e-3 nats (in how many batches the loss falls), batches 0-21: -2.96 (22/22), 22: -0.73 (1/1), 23-24: +0.46 (0/2), H: +0.82 (2/25)
+ok      1.4b in 1e-3 nats (in how many batches the loss falls), batches 0-21: -6.14 (22/22), 22: +0.37 (0/1), 23-24: +0.24 (1/2), D: +1.14 (1/25), H: +1.17 (0/25)
+ok      2.8b in 1e-3 nats (in how many batches the loss falls), batches 0-21: -1.52 (22/22), 22: -0.17 (1/1), 23-24: +0.00 (1/2), H: +0.10 (10/25)
+ok      the batches 0-21 have 18 different largest documents
+ok      1.4b by the subset with the largest share of a batch, GitHub, FreeLaw, Pile-CC: A -7.9, -6.7, -4.9 (7, 4, 6),
+ok        D +1.0, +0.9, +1.4 (3, 3, 6 batches), H +1.8, +1.2, +0.9 (2, 4, 2); that share is 23-100 %
+ok    GPT-2 Large, extended against reference pipeline at gamma = 0.1: Spearman 0.988, Pearson 0.993, slope 0.99,
+ok      the same 16 positions lower the loss, position 11 the most; Pearson 0.993-0.994 at each of the seven gates
 ok    trajectory test, exact one-sided p: 0.978 on pool A (tau = -0.500), 0.090 on H (+0.389)
 ok      and 0.997 with the selection at gamma = 0.1 (tau = -0.667)
 ok    E6, threshold of the selection: 0.5 x 0.0530 x 47.65 = 1.26 points for 1b, the margin of 1 point for 410m
 ok      the gamma^2 term would add 0.43-0.48 points at gamma = 1
 ok      at gamma = 1 the four Stage-B candidates have KL 0.08-0.10 and drift 0.11-0.19
 ok      standard suite: 9183 of 9783 questions (94 %) from MMLU, accuracy 0.23 there
-24 of 24 statements hold
+49 of 49 statements hold

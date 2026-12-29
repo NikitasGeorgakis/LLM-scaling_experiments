@@ -14,10 +14,10 @@ files behind each result of the paper. To read the numbers, start with
 | Path | What |
 |---|---|
 | `results/` | `C_eff`, `J`, feasibility and verdict of every grid point of every screen, computed from the stored records |
-| `runs/`, `logs/` | records and logs of the calibration, E2-E5, E7, T, R8, R9 and the latency of one block, as the jobs wrote them |
+| `runs/`, `logs/` | records and logs of the calibration, E2-E5, E7, T, R8, R9 and the latency of one block, as the jobs wrote them (exception: `runs/e5_maxt/`, see below) |
 | `review/` | one folder for each later run (`r1` to `r14`): plan or readme, the outputs as an archive, analysis; `review/stats/` holds the CPU-only checks, `review/versions/` the versions of the models and corpora |
 | `pools/`, `pools_r8/`, `PROVENANCE.md` | evaluation texts, manifests with SHA-256, and how each pool was built |
-| `figures/` | script and data of the figures |
+| `figures/` | the scripts of the figures (`make_price_figure.py` for Figure 3, `make_r8_figure.py` for Figure 7, `make_figures.py` for the others) and the data of Figures 1, 2 and 4-6 |
 | `third_party/OpT-DeUS/` | functions of the code released with OT-DUS, with their licence |
 
 ## Code
@@ -73,6 +73,11 @@ The constants of the selection rule are read from one place, `GateConfig` in
 E2-E5, E7 and T screened every position on the small grid. No gate was kept,
 so no confirmation was run: this pipeline never evaluated pool B, and E1 had no
 candidate to evaluate on pool C.
+
+The job of E5 ran `run_maxt.py` with 10,000 resamples, too few for its counts not to
+depend on the seed. `runs/e5_maxt/maxt_report.json` was computed again in December
+2026 from the same records, with 10,000,000, now the default of the script. The log
+of the job shows the first values.
 
 Pool A has two versions. The first 200 records are the selection pool of the
 reference pipeline, decoded to text; 150 records were added for tokenizers that

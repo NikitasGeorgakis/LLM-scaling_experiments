@@ -6,18 +6,22 @@ Two checks of 16 November 2026. Neither evaluates a model.
 
 The analysis plan of the trajectory test (`../../preregistration_trajectory.md`)
 concerns Pythia-410m at nine checkpoints. Pythia-1.4b was also run over the same
-nine checkpoints, with the code of `pythia_code/`. All of these sweeps in our
-records started after the plan was time-stamped.
+nine checkpoints, with the code of `pythia_code/`. Our records hold no evaluation
+of an intermediate checkpoint of any Pythia model from before the plan was
+time-stamped: four jobs of 14 August for Pythia-1.4b stopped before they had
+loaded a model, and the sweeps of `pythia_code/` that gave results started after
+the plan.
 
 | Time (UTC, 2026) | Event | Source |
 |---|---|---|
 | 14 August, until 13:57 | the four Pythia sizes screened at their final checkpoint | end times in `pythia_code/logs/` |
-| 14 August | an attempt to run Pythia-1.4b checkpoints failed after 10 s, without results | `sacct` |
+| 14 August, 20:14:03 | four jobs for Pythia-1.4b (steps 1000, 8000, 32000 and 72000) ask the Hugging Face Hub for the model, are refused (HTTP 429) and stop; `sacct` gives 10 s | request identifiers in `pythia_code/logs/p14b-step*_40842*.out` |
 | **16 August, 01:28:53** | **time stamp of the plan** (SHA-256 `31db7354...`) | `../../preregistration_timestamp.txt` |
 | 16 August, 11:20-12:54 | start of the `p14b-loc` jobs, the Pythia-1.4b sweeps | `sacct` |
 | 16 August, 13:06:54 | last change of `pythia_code/results/p14b-step512.json` | file time |
 | 16 August, 15:22:43 | last change of `trajectory_pythia-1.4b_pile.csv` (see below) | file time |
 | 16 August, 16:07:46 | `run_trajectory.py` committed to the repository that preceded this one (`e95a978`) | git |
+| submitted after job 4128129, which ended on 23 August | the extended pipeline screens the checkpoints of Pythia-1.4b (E4, job 4155801) and of Pythia-410m (T, job 4161482) | job numbers; the log of job 4128129, `otbli/logs/mistral_allpos_4128129.out` |
 | 31 August, 19:25:27 | first commit of this repository (`69cb712`), with that table | git |
 | 2 September, 02:57:37 | the plan committed, together with its results (`b4ef594`) | git |
 
@@ -26,6 +30,11 @@ What this evidence can and cannot show:
 - The author read the times marked `sacct` from the job records of the cluster
   in November 2026. The output of `sacct` itself is not in the repository.
 - A file time shows the last time a file was written, not when a run started.
+- Job numbers show the order in which the jobs were submitted, not when they ran.
+- The time of a request to the Hub is in its identifier: the eight hexadecimal
+  digits after `Root=1-` are the seconds since 1970.
+- `pythia_code/logs/trajectory_run.log`, of a sweep that was started by hand, has
+  no date. It ends at the first checkpoint, before any result.
 - The time stamp of the plan is self-recorded, since the plan entered git only
   with its results. For this reason the paper does not call it a
   pre-registration.

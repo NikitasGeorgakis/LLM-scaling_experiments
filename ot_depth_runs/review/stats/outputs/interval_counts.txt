@@ -1,0 +1,37 @@
+ok    4.3                    the single evaluation on pool C is below zero
+ok    4.3, D.5               44 best cells on the confirmation pools: 15 below zero, 15 above, 14 include it
+ok    4.3                    GPT-2 Large: 14 of 16 below zero
+ok    4.3                    Pythia: none of 16 below zero, 14 above, 2 include it
+ok    4.3                    Llama-3.2-1B: of 12 only copy_next on FineWeb-Edu below zero
+ok    Tables 1, 2, 9         best cells in sample whose interval includes zero: 6 of 44
+ok    4.4, D.5               exact barycenter better than the entropic one: GPT-2 Large on D, Pythia-1b, 1.4b, 2.8b; worse on H
+ok    4.4                    exact barycenter and unmatched average differ on no screen
+ok    4.4                    entropic barycenter better than the unmatched average on H, worse on D and three Pythia sizes
+ok    4.4, D.5               copy_next better than each of the other three on D, E and H of GPT-2 Large, and than the exact one on A
+ok    D.5                    copy_next better than the entropic barycenter for the three larger Pythia sizes; no pair differs for Pythia-410m
+ok    4.4, 4.6               no two of the six constructions differ on Llama-3.2-1B
+ok    4.6, Table 3           every interval at gamma = 1 lies above zero: 75 of 75
+ok    4.6, Table 3           largest reduction of each arm in sample: only that of copy_next has an interval below zero
+ok    4.6                    locked cells: copy_next below zero, the other four include it
+ok    4.6                    copy_next beats each of the other four; barycenter and OT-DUS as released are not distinguishable
+ok    C.2                    single evaluation on pool C, ten blocks: [-11.9, -4.9]e-3 nats
+ok    C.2                    copy_next of Llama-3.2-1B, ten blocks: [-2.7, -0.9]e-4 nats
+ok    C.2                    with blocks the same 14 of the 16 best cells of GPT-2 Large are below zero
+ok    C.2                    with the 29 groups of batches on pool C: the same ten cells and the single evaluation below zero
+ok    D.4                    copy_next at position 34, gamma = 0.1, below -delta on pools A, D and E
+ok    D.4                    the four grid points read on the pool that did not choose them are below zero
+ok    D.6                    renumbered against screened: 5 of 12 exclude zero
+ok    4.4, D.6               exact against screened: worse in four of six cells, better in one, one includes zero
+ok    D.6                    index-wise average against screened: worse in five cells, better in one
+ok    D.6                    Pythia-1.4b, position 2: exact and index-wise include zero, the entropic runs are below
+ok    D.6                    barycenter against naive at gamma = 0.1, 0.2, 0.5, 1
+ok    D.6                    copy_next against barycenter
+ok    D.6                    hard_ot against barycenter
+ok    4.5, D.8               final checkpoints of Pythia: none of 92 positions on H and of 46 on D below zero
+ok    D.8                    Pythia-410m on H: 11 of 207 cells below zero, all by step 2000
+ok    D.8                    their largest reduction: 0.018% of L0
+ok    D.8                    the upper end is within 4e-6 nats of zero for one of them, at step 2000, and for three more, at 512, 8000, 32000
+ok    D.8                    GPT-2 Large on H: 16 of 35 positions below zero; one of them and one of the others end within 1e-5 nats of zero
+ok    D.8                    slope at position 5 of Pythia-410m: below zero on A, above on D, includes zero on H
+ok    F.2, Table 14          copy_next, hard_ot, barycenter and random seed 2 below zero, naive and random seed 0 include it, duplicate above
+36 of 36 statements hold; 1137 intervals decided

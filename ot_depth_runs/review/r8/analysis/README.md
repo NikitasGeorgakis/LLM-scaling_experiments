@@ -16,7 +16,7 @@ included).
 | `r8_independent_check.py <R8>` | summaries, per-batch arrays | Independent recomputation of P1, S1–S3 (Section "Llama-3.2-1B…", Table of R8) |
 | `r8_claims_check.py <R8>` | summaries, OOS | Individual statements: 840 cells, no reduction at γ ≥ 0.1, table entries |
 | `r8_diagnostics_check.py <R8>` | summaries, OT-DUS diagnostics | Determinism across jobs; solver stops; effective sources; norm ratios (diagnostics table) |
-| `make_r8_figure.py <R8> <out.pdf>` | summaries | Figure `figs/r8_positions.pdf` |
+| `../../../figures/make_r8_figure.py <R8> <out.pdf>` | summaries | Figure `figs/r8_positions.pdf` |
 | `dependence_sensitivity.py <r1b final.json> <oos_per_batch.npz>` | R1b, R8 OOS | Autocorrelation and block bootstrap (Appendix "Statistical procedures") |
 
 The cross-pool check of the barycenter on GPT-2 Large and the R5 paired

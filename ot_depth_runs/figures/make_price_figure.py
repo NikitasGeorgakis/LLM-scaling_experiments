@@ -43,7 +43,7 @@ for r in rows:
         x = r["m_star"]; y = int((mstars >= x).sum())
         ax.plot([x], [y], "o", ms=3.2, color=INK, zorder=4)
         ax.text(x * 1.05, y + 0.25, lab[r["screen"]], fontsize=6.5, color=INK, ha="left", va="bottom")
-ax.text(0.36, 5.2, "copy_next@34 (GPT-2 L)\non pools A, D, E", fontsize=6.3, color=INK,
+ax.text(0.30, 6.2, "copy_next@34\n(GPT-2 L) on\npools A, D, E", fontsize=6.3, color=INK,
         ha="left", va="top")
 
 # best barycenter screen

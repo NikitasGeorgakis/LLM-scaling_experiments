@@ -21,7 +21,7 @@ Conventions:
   * CIs: 95 % percentile bootstrap of the batch mean, 10,000 resamples,
     seed 0; one resample-index matrix is drawn once and shared by all cells.
   * Refinement gammas use refine_diffs.npy where it exists (R2, R4b copy_next);
-    R1's refinement gammas are shown as record means without a CI (Fig. 1a).
+    R1's refinement gammas are shown as record means without a CI (gamma_profiles, panel a).
   * Hollow marker = the point violates a constraint (KL > 0.05, rep > 0.05 or
     C_eff > 0.1), from the per-gamma records; dL > 0 alone is not marked.
     The original runs/ have no per-gamma records. They predate commit 78f1fba
@@ -75,7 +75,7 @@ TEXT = "#222222"
 MUTED = "#666666"
 
 plt.rcParams.update({
-    "font.size": 8, "axes.titlesize": 9, "axes.labelsize": 8,
+    "font.family": "DejaVu Sans", "font.size": 8, "axes.titlesize": 9, "axes.labelsize": 8,
     "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "legend.fontsize": 7,
     "axes.edgecolor": MUTED, "axes.labelcolor": TEXT, "xtick.color": TEXT,
     "ytick.color": TEXT, "text.color": TEXT, "axes.grid": True,
@@ -322,13 +322,12 @@ def fig_gamma_profiles(runs, a, rep):
     ]
     fig, axes = plt.subplots(1, 3, figsize=(FULL_W, 2.35), sharey=False)
     rows = []
-    rep.append("## Fig. 1 `gamma_profiles` (ΔL(γ)/L0, %)\n")
+    rep.append("## `gamma_profiles` (ΔL(γ)/L0, %)\n")
     rep.append("| panel | pool | run | min ΔL/L0 (%) [95 % CI] at γ | min over γ within constraints "
                "| ΔL/L0 at γ=1 (%) | γ violating a constraint |")
     rep.append("|---|---|---|---|---|---|---|")
     for ax, (title, pos, series) in zip(axes, panels):
         handles = []
-        any_viol = False
         for pool, run, lab in series:
             g, D, F, src = run.profile(pos)
             m, lo, hi = boot(D)
@@ -358,7 +357,6 @@ def fig_gamma_profiles(runs, a, rep):
                 handles.append(Line2D([], [], color=c, ls=POOL_LS[pool], marker=mk, label=lab or pool))
             else:
                 handles.append(plot_series(ax, g, m, lo, hi, F, pool, lab or pool))
-            any_viol |= bool((~F).any())
             for i in range(len(g)):
                 rows.append([title[:3], pool, run.label, pos, g[i], src[i], bool(F[i]),
                              m[i], "" if np.isnan(lo[i]) else lo[i], "" if np.isnan(hi[i]) else hi[i],
@@ -380,8 +378,7 @@ def fig_gamma_profiles(runs, a, rep):
         ax.set_xticks([1e-4, 1e-3, 1e-2, 1e-1, 1])
         ax.set_xlabel("gate γ")
         panel_title(ax, title)
-        if any_viol:  # only when the panel has a hollow point
-            handles.append(violates_handle())
+        # the caption explains the hollow markers; an entry for them would lie on the curves of (a) and (c)
         ax.legend(handles=handles, loc="lower left" if pos == 34 else "upper left", handlelength=2.2)
     axes[0].set_ylabel("ΔL / L0 (%)")
     fig.tight_layout(w_pad=1.0)
@@ -437,7 +434,7 @@ def fig_J_decomposition(runs, a, rep):
     jf = np.where(F, J, np.inf)
     k = int(np.argmin(jf))
     kl = int(np.argmin(terms["loss  ΔL/|L0|"]))
-    rep.append("## Fig. 2 `J_decomposition` (R1, copy_next@34, A; screen + refine records)\n")
+    rep.append("## `J_decomposition` (R1, copy_next@34, A; screen + refine records)\n")
     rep.append(f"- L0 = {run.L0:.6f}; {len(g)} γ > 0 ({int((~F).sum())} violating a constraint: "
                f"{', '.join(f'{x:g}' for x in g[~F]) or 'none'}).")
     rep.append(f"- Lowest loss term: {terms['loss  ΔL/|L0|'][kl]:+.5f} at γ={g[kl]:g}; "
@@ -595,7 +592,7 @@ def fig_shortfall(runs, a, rep, r1b):
     write_csv(os.path.join(a.data_dir, "shortfall.csv"), rows,
               ["run", "phase", "model", "construction", "pool", "step", "ratio_min",
                "position", "gamma", "dL_raw", "breakeven_dL", "source", "L0_sel"])
-    rep.append("## Fig. 3 `shortfall` (min over positions and feasible γ with ΔL<0 of break-even/observed)\n")
+    rep.append("## `shortfall` (min over positions and feasible γ with ΔL<0 of break-even/observed)\n")
     rep.append(f"- Runs: {len(sel)} (R1 {sum(r.phase=='R1' for r in sel)}, R2 {sum(r.phase=='R2' for r in sel)}, "
                f"R3 {sum(r.phase=='R3' for r in sel)}, R4 {sum(r.phase=='R4' for r in sel)}, "
                f"R4b {sum(r.phase=='R4b' for r in sel)}); plotted {len(sel) - len(missing)}.")
@@ -627,7 +624,7 @@ def fig_position_profiles(runs, a, rep):
     ]
     fig, axes = plt.subplots(1, 2, figsize=(FULL_W, 2.4))
     rows = []
-    rep.append("## Fig. 4 `position_profiles` (ΔL(γ=0.1)/L0 by position)\n")
+    rep.append("## `position_profiles` (ΔL(γ=0.1)/L0 by position)\n")
     for ax, (title, series) in zip(axes, panels):
         handles, means = [], {}
         any_viol = False
@@ -707,8 +704,7 @@ def fig_trajectory(runs, a, rep):
     sets = [("A", "R3", "r3_prereg410m_step", "as planned"), ("H", "R4", "r4_prereg410m_step", "exploratory")]
     fig, axes = plt.subplots(1, 2, figsize=(FULL_W, 2.4))
     rows = []
-    rep.append("## Fig. 5 `trajectory` (Pythia-410m checkpoints)\n")
-    txt = []
+    rep.append("## `trajectory` (Pythia-410m checkpoints)\n")
     h0, h1 = [], []
     for pool, ph, prefix, what in sets:
         rs = sorted([r for (p, n), r in runs.items() if p == ph and n.startswith(prefix)],
@@ -725,7 +721,6 @@ def fig_trajectory(runs, a, rep):
         h0.append(plot_series(axes[0], steps, gm, glo, ghi, np.ones(len(rs), bool), pool, lab))
         bm = np.array([x[2] for x in B]); blo = np.array([x[3] for x in B]); bhi = np.array([x[4] for x in B])
         h1.append(plot_series(axes[1], steps, bm, blo, bhi, np.ones(len(rs), bool), pool, lab))
-        txt.append(f"{lab}: τ = {tau:+.3f}, p = {p1:.3f}")
         rep.append(f"- {pool} ({ph}), n = {len(rs)}: Kendall τ(step, ĝ) = {tau:+.4f}, one-sided p (H1: τ>0) = {p1:.4f}.")
         rep.append("  | step | top pos (γ=1) | ĝ [95 % CI] | ΔL@γ=1 | best feasible ΔL/L0 % [CI] (pos, γ) |")
         rep.append("  |---|---|---|---|---|")
@@ -745,10 +740,8 @@ def fig_trajectory(runs, a, rep):
     axes[1].set_ylabel("best feasible ΔL / L0 (%)")
     panel_title(axes[0], "(a) slope ĝ at the γ = 1 top position")
     panel_title(axes[1], "(b) best feasible loss change")
-    for h, t in zip(h0, txt):
-        h.set_label(t)
-    axes[0].legend(handles=h0, loc="lower left", title="Kendall τ, one-sided p",
-                   title_fontsize=6.8, alignment="left")
+    # τ and p are in the paper's table, in the CSV and in the report; in the legend of (a) they would lie on the curve
+    axes[0].legend(handles=h0, loc="lower left")
     axes[1].legend(handles=h1, loc="lower left")
     fig.tight_layout(w_pad=1.2)
     save(fig, "trajectory", a)
