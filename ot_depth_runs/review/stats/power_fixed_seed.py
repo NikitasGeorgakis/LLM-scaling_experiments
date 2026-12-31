@@ -10,9 +10,11 @@ calls bootstrap_ci(d, 10000, seed=99), so the resamples are the same for every
 set of answers, and it takes A0 from the selection half at hand.
 
   Seed. Confirmation halves are drawn from the model question by question, in
-  the order of the tasks. For each, the decision with the resamples of seed 99
-  is compared with its probability under fresh resamples; the mean difference
-  is added to the exact probability of confirmation.
+  the sorted task order used by otbli/otbli/tasks.py, with sorted indices
+  within each half. Near the boundary, compare the decision for seed 99
+  to the estimated probability with fresh resamples. Assume zero change
+  within 1e-7 of either endpoint of the probability scale. Add the mean
+  paired change to the numerical probability of confirmation.
 
   A0. Selection halves are drawn task by task: base answers that are correct,
   then answers lost among them and gained among the others. The gain is
@@ -29,6 +31,7 @@ from scipy import stats
 RES, EXACT = sys.argv[1:3]
 SETS = int(sys.argv[3]) if len(sys.argv) > 3 else 1_000_000
 REL, DELTA, LAM_EFF, EPS_EFF, B = 0.088, 0.01, 0.05, 0.10, 10000
+EPS_L = 1e-8
 exact = json.load(open(EXACT))
 
 
@@ -80,26 +83,30 @@ def retention(n_sel, a0, up, down, ceff, A0_sel, rng):
     gain = (gained.sum(0) - lost.sum(0)) / n
     A0 = right.sum(0) / n
     c = LAM_EFF * ceff / EPS_EFF
-    return (gain > max(DELTA, c * A0_sel)).mean(), (gain > np.maximum(DELTA, c * A0)).mean(), A0.mean(), A0.std()
+    measured = gain > max(DELTA, c * (A0_sel + EPS_L))
+    drawn = gain > np.maximum(DELTA, c * (A0 + EPS_L))
+    return measured.mean(), drawn.mean(), A0.mean(), A0.std()
 
 
 for model in ["pythia-410m", "pythia-1b"]:
     d = json.load(open(f"{RES}/task_gate_{model}.json"))
-    base = [d["per_task_baseline"][t] for t in d["tasks"]]
+    # Bootstrap indices refer to specific questions once seed 99 is fixed.
+    names = sorted(d["tasks"])  # flatten() and split_questions()
+    base = [d["per_task_baseline"][t] for t in names]
     n_t, a0 = np.array([t["n"] for t in base]), np.array([t["acc"] for t in base])
     n_sel = np.array([int(round(0.5 * k)) for k in n_t])  # split_questions
     n_conf = n_t - n_sel
     assert n_sel.sum() == d["n_sel"] and n_conf.sum() == d["n_conf"]
     r = exact[model]
     D, S1 = r["D_emp"], r["results"][f"D={r['D_emp']:.3f}"]["S1"]
-    gain = np.where([t.startswith("bigbench") for t in d["tasks"]], REL * a0, 0.0)
+    gain = np.where([t.startswith("bigbench") for t in names], REL * a0, 0.0)
     up, down = (D + gain) / 2, (D - gain) / 2
     assert (up < 1 - a0).all() and (down < a0).all() and (down > 0).all()
     rng = np.random.default_rng(20261228)
     e, se, close = seed_effect(n_conf, up, down, rng)
     measured, drawn, A0_mean, A0_sd = retention(n_sel, a0, up, down, r["Ceff"], r["A0_sel"], rng)
     print(f"{model}: S1, D = {D:.4f}, {SETS} sets of answers")
-    print(f"  exact:                      retained {S1['p_sel']:.4f}, confirmed {S1['p_conf']:.4f}, both {S1['power']:.4f}")
+    print(f"  fresh draws:                retained {S1['p_sel']:.4f}, confirmed {S1['p_conf']:.4f}, both {S1['power']:.4f}")
     print(f"  resamples of seed 99:       confirmed {S1['p_conf'] + e:.4f} (difference {1e4 * e:+.2f}e-4, standard error "
           f"{1e4 * se:.2f}e-4; {close} sets with an uncertain decision), both {S1['p_sel'] * (S1['p_conf'] + e):.4f}")
     print(f"  A0 measured, {100 * r['A0_sel']:.2f}%:       retained {measured:.4f} (simulated)")

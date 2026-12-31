@@ -40,6 +40,24 @@ the cost of the block on purpose. A verdict "confirmed out of sample" in their
 logs therefore concerns a candidate that the loss alone proposes, not one that
 the rule of the paper keeps (Appendix F.2).
 
+### GPT-2 comparison and confirmation drift
+
+In the archived comparison of six constructions at position 11, both
+loss and KL were evaluated on pool B, but `confirmation_rep` reused
+selection drift from A. For the seven positive gates this is not a
+measurement on B. The three zero gates have zero drift by definition.
+The separate entropic confirmation measured drift on B. The archived
+`confirmed` flag has no materiality or cost test. For Table 12 the
+manuscript uses the paired losses, the 0.001-nat margin and the upper
+percentile endpoint. These criteria do not use that flag.
+
+New comparisons recompute drift on the confirmation pool and store
+`confirmation_rep_source`. Use the original revision `0c7c26e` to
+inspect the former calculation. Run `python3 tests/test_confirmation_drift.py -v`
+from this directory for the regression checks. For all archived intervals
+and the sensitivity to the bootstrap seed, see
+[reference_intervals.py](../ot_depth_runs/review/stats/reference_intervals.py).
+
 These files belong to no result: `logs/otbli-arch2_4087217.out` (the driver of
 the node was too old), `logs/otbli-arch2_4087243.out` and
 `logs/otbli-arch2_4087244.out` (cancelled at the start), and a trial on two

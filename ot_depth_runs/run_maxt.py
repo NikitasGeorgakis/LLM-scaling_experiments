@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""E5: multiplicity-honest inference and depth-profile stability.
+"""E5: fixed-family inference and depth-profile stability.
 
 Consumes screen.npz files written by run_screen.py.
 
   # joint (position x gate) max-t over one screen:
-  python run_maxt.py --records runs/e5_gpt2_poolA/screen.npz --out runs/e5
+  python run_maxt.py --records runs/e5_poolA/screen.npz --out ./maxt_check
 
   # profile stability across three pools (A, D, E):
-  python run_maxt.py --records runs/e5_gpt2_poolA/screen.npz \
-      runs/e5_gpt2_poolD/screen.npz runs/e5_gpt2_poolE/screen.npz --out runs/e5
+  python run_maxt.py --records runs/e5_poolA/screen.npz \
+      runs/e5_poolD/screen.npz runs/e5_poolE/screen.npz --out ./maxt_check
 
-Method: observed t statistic per feasible (position, gamma>0) cell; the null
+Method: use every (position, gamma>0) cell on the fixed screen grid.
+Do not condition this family on the observed feasibility flags, which
+can depend on the signs of the estimated effects. The null
 distribution of the minimum t is estimated by a centered paired batch
 bootstrap; the global p is P(min t* <= observed min), and per-cell single-step
 adjusted p is P(min t* <= t_cell). Positive-gamma cells only. The default is
@@ -72,9 +74,9 @@ def main():
     for path in a.records:
         z = np.load(path, allow_pickle=True)
         meta = json.loads(str(z["meta"]))
-        D, feas, gam = z["diffs"], z["feasible"], z["gammas"]
+        D, gam = z["diffs"], z["gammas"]
         pos = z["positions"]
-        mask = feas & (gam[None, :] > 0)
+        mask = np.broadcast_to(gam[None, :] > 0, D.shape[:2])
         t_obs, mean, p_glob, p_adj, tmin = maxt(D, mask, a.boot, a.seed)
         cells = []
         for p in range(D.shape[0]):

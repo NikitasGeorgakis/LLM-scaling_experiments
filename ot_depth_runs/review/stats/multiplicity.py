@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """The corrections for multiplicity in the paper, with 10,000,000 resamples.
 
+Each E5 family contains 35 positions x 7 fixed positive gates, irrespective of
+the feasibility flags. In newer screens these flags can depend on observed losses.
 Each R8 family contains 5 arms x 15 positions x 10 fixed positive gates on one pool.
 The 90 additional FineWeb-Edu points depend on the observed batches and are outside these bounds.
 Every resample draws the 25 batches with replacement, using the same indices for all grid points.
@@ -72,14 +74,25 @@ def fixed_r8_family(runs, folders):
     return labels, x
 
 
+def fixed_e5_family(path):
+    """C.2 and D.3. Test all positive gates before selection or feasibility filtering."""
+    p, g, d, _ = screen(path)
+    grid = [0.0, 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1]
+    if sorted(p) != list(range(35)) or g != grid or d.shape != (35, 8, 25):
+        raise ValueError(f"Unexpected fixed E5 grid in {path}")
+    labels = [(pos, gate) for pos in p for gate in g[1:]]
+    x = d[:, 1:, :].reshape(245, 25)
+    if not np.isfinite(x).all() or (x.std(1) == 0).any():
+        raise ValueError(f"Expected finite, nonconstant E5 differences in {path}")
+    return labels, x
+
+
 def read_families(root):
     """name -> (labels [(position, gamma)], differences [grid point, batch])"""
     runs = os.path.join(root, "ot_depth_runs/runs")
     out = {}
     for pool in "ADE":
-        p, g, d, ok = screen(f"{runs}/e5_pool{pool}/screen.npz")
-        k = [(i, j) for i in range(len(p)) for j in range(len(g)) if g[j] > 0 and ok[i, j]]
-        out[pool] = [(p[i], g[j]) for i, j in k], np.array([d[i, j] for i, j in k])
+        out[pool] = fixed_e5_family(f"{runs}/e5_pool{pool}/screen.npz")
     with tarfile.open(os.path.join(root, "ot_depth_runs/review/r4b_r1b/r4b_r1b_results.tgz")) as t:
         p, g, d, _ = screen(io.BytesIO(t.extractfile("runs/r4b_gpt2_bary_H/screen.npz").read()))
     k = [(i, j) for i in range(len(p)) for j in range(len(g)) if g[j] > 0]

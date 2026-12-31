@@ -167,7 +167,7 @@ def ten_screens(r14, tmp):
     say("D.5", "copy_next better than the entropic barycenter for the three larger Pythia sizes; no pair differs for Pythia-410m",
         {k for k in wins("copy_next", "barycenter") if "pythia" in k} == {"pythia-1b_A", "pythia-1.4b_A", "pythia-2.8b_A"}
         and not any(k[0] == "pythia-410m_A" for k in better))
-    say("4.4, 4.6", "no two of the six constructions differ on Llama-3.2-1B", not any(k[0].startswith("llama") for k in better))
+    say("4.4, 4.6", "no R14 pair meets both comparison criteria on Llama-3.2-1B", not any(k[0].startswith("llama") for k in better))
     return d, s
 
 
@@ -178,21 +178,45 @@ def otdus():
         arm = os.path.dirname(f)
         p, g, d = screen(arm)
         k += [side(x) for x in d[:, g.index(1.0)]]
-        points = list(d[np.load(f)["feasible"].astype(bool) & (np.array(g) > 0)])
-        z = np.load(os.path.join(arm, "refine.npz"))                         # the gates between grid points
-        for i in [x[7:] for x in z.files if x.startswith("diffs_i")]:
-            points += list(z["diffs_i" + i].astype(float)[z["rgrid_i" + i] > 0])
-        best[os.path.basename(arm)] = side(min(points, key=np.mean))
+        # Match the constrained search in run_screen_r8.py, including the
+        # six additional gates at each selected position and the tie-break.
+        meta = load(arm, "summary.json")
+        points = {}
+        with np.load(f) as z:
+            eligible = z["feasible"].astype(bool)
+        for row, pos in enumerate(p):
+            for col, gate in enumerate(g):
+                if gate > 0 and eligible[row, col]:
+                    points[gate, pos] = d[row, col]
+        with np.load(os.path.join(arm, "refine.npz")) as z:
+            for pos in meta["refine_at"]:
+                records = meta["refine"][str(pos)]["records"]
+                for gate, v in zip(z[f"rgrid_i{pos}"], z[f"diffs_i{pos}"]):
+                    if gate > 0 and gate not in g and records[str(float(gate))]["feasible"]:
+                        points[float(gate), pos] = v.astype(float)
+        gate, pos = min(points, key=lambda key: (points[key].mean(), *key))
+        v, chosen = points[gate, pos], meta["loss_only"]
+        if ((gate, pos) != (chosen["gamma"], chosen["i"]) or
+                v.mean() >= 0 or abs(v.mean() - chosen["dL_sel"]) > 1e-12):
+            raise ValueError(f"R8 loss-only selection mismatch in {arm}")
+        best[os.path.basename(arm)] = side(v)
     say("4.6, Table 2", "every interval at gamma = 1 lies above zero: 75 of 75", count(k) == (0, 75, 0))
     say("4.6, Table 2", "largest reduction of each arm in sample: only that of copy_next has an interval below zero",
         [a for a in best if best[a] == "below"] == ["copy_next"] and sum(v == "includes" for v in best.values()) == 4)
     z = np.load(os.path.join(OTD, "runs/r8/fwe_conf/oos_per_batch.npz"))
-    a = {x.split("__")[0]: z[x].astype(float) for x in z.files if x != "base"}
+    arms = ("copy_next", "barycenter", "naive", "otdus_released", "otdus_aligned")
+    a = {arm: z[arm + "__lossonly"].astype(float) for arm in arms}
     say("4.6", "locked cells: copy_next below zero, the other four include it",
         {x for x in a if side(a[x]) == "below"} == {"copy_next"} and sum(side(v) == "includes" for v in a.values()) == 4)
-    say("4.6", "copy_next beats each of the other four; barycenter and OT-DUS as released are not distinguishable",
-        all(side(a["copy_next"] - a[x]) == "below" for x in a if x != "copy_next")
-        and side(a["barycenter"] - a["otdus_released"]) == "includes")
+    # An interval that excludes zero is only one component of R8 PLAN section 7.
+    pairs = {(x, y): a[x] - a[y] for i, x in enumerate(arms) for y in arms[i + 1:]}
+    signs = {pair: side(v) for pair, v in pairs.items()}
+    say("4.6", "pointwise copy-minus-other intervals below zero: 4 of 4",
+        all(signs["copy_next", x] == "below" for x in arms[1:]))
+    say("4.6", "entropic minus OT-DUS released: pointwise interval includes zero",
+        signs["barycenter", "otdus_released"] == "includes")
+    say("4.6", "all 10 absolute mean differences are below delta, so none meets both R8 criteria",
+        len(pairs) == 10 and all(abs(v.mean()) < DELTA for v in pairs.values()))
     return a["copy_next"]
 
 

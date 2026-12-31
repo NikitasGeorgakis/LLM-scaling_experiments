@@ -54,8 +54,10 @@ The constants of the selection rule are read from one place, `GateConfig` in
 - A screen evaluates the first 25 batches of 8 x 1024 tokens of its pool, a
   confirmation the first 40 of a disjoint pool. Intervals come from a paired
   bootstrap over batches, with 2,000 and 10,000 resamples.
-- Everything runs in float32. The loss differences of interest are 1e-5 to
-  1e-3 nats, so a lower precision hides them.
+- The archived screens used float32 model weights. R9 recomputed selected
+  transport plans in float64 before casting them to float32 for fusion.
+  The separate `otdus/` initializer computes transport and fusion in float64
+  and casts the new weights to the model dtype.
 
 ## How E1-E7 and T were run
 

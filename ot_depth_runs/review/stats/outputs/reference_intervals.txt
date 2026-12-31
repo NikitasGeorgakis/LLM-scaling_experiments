@@ -1,0 +1,11 @@
+copy_next  mean=-0.003052112  CI=[-0.006101032,-0.000471294]  p=0.022517
+hard_ot_midpoint  mean=-0.001634568  CI=[-0.003540502,-0.000135910]  p=0.035912
+barycenter  mean=-0.001573458  CI=[-0.003692439,-0.000002212]  p=0.054218
+  Conditional 97.5th percentile by convolution: -1.803040504e-06 nats
+  Seeds 0 to 99, negative upper endpoints: 59/100
+  Range of upper endpoints: [-0.000056040,+0.000032251] nats
+naive_average  mean=-0.001277903  CI=[-0.003092399,+0.000091986]  p=0.066028
+random_native_s2  mean=-0.000143406  CI=[-0.000246585,-0.000036978]  p=0.006015
+random_native_s0  mean=+0.000091183  CI=[-0.000156863,+0.000266579]  p=0.788098
+copy_prev  mean=+0.000774986  CI=[+0.000344155,+0.001202303]  p=0.999254
+Printed rows meeting both loss criteria at seed 99: 3/6

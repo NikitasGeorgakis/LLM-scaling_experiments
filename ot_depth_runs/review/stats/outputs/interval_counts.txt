@@ -9,11 +9,13 @@ ok    4.4                    exact barycenter and unmatched average differ on no
 ok    4.4                    entropic barycenter better than the unmatched average on H, worse on D and three Pythia sizes
 ok    4.4, D.5               copy_next better than each of the other three on D, E and H of GPT-2 Large, and than the exact one on A
 ok    D.5                    copy_next better than the entropic barycenter for the three larger Pythia sizes; no pair differs for Pythia-410m
-ok    4.4, 4.6               no two of the six constructions differ on Llama-3.2-1B
+ok    4.4, 4.6               no R14 pair meets both comparison criteria on Llama-3.2-1B
 ok    4.6, Table 2           every interval at gamma = 1 lies above zero: 75 of 75
 ok    4.6, Table 2           largest reduction of each arm in sample: only that of copy_next has an interval below zero
 ok    4.6                    locked cells: copy_next below zero, the other four include it
-ok    4.6                    copy_next beats each of the other four; barycenter and OT-DUS as released are not distinguishable
+ok    4.6                    pointwise copy-minus-other intervals below zero: 4 of 4
+ok    4.6                    entropic minus OT-DUS released: pointwise interval includes zero
+ok    4.6                    all 10 absolute mean differences are below delta, so none meets both R8 criteria
 ok    C.2                    single evaluation on pool C, ten blocks: [-11.9, -4.9]e-3 nats
 ok    C.2                    copy_next of Llama-3.2-1B, ten blocks: [-2.7, -0.9]e-4 nats
 ok    C.2                    with blocks the same 14 of the 16 best cells of GPT-2 Large are below zero
@@ -34,4 +36,4 @@ ok    D.8                    the upper end is within 4e-6 nats of zero for one o
 ok    D.8                    GPT-2 Large on H: 16 of 35 positions below zero; one of them and one of the others end within 1e-5 nats of zero
 ok    D.8                    slope at position 5 of Pythia-410m: below zero on A, above on D, includes zero on H
 ok    F.2, Table 12          copy_next, hard_ot, barycenter and random seed 2 below zero, naive and random seed 0 include it, duplicate above
-36 of 36 statements hold; 1137 intervals decided
+38 of 38 statements hold; 1142 intervals decided

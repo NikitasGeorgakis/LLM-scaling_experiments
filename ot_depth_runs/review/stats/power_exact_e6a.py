@@ -90,6 +90,11 @@ out = {"settings": dict(rel=REL, delta=DELTA, lam_eff=LAM_EFF, eps_eff=EPS_EFF, 
 for model in ["pythia-410m", "pythia-1b"]:
     n_sel, n_conf, a0, bigbench, D1, ceff, A0_sel = load(model)
     thr = max(DELTA, A0_sel * LAM_EFF * ceff / EPS_EFF)
+    # Preserve the historical thr_sel field. Enforce equivalence on the
+    # attainable gain lattice, then apply the full guarded threshold.
+    protocol = max(DELTA, (abs(A0_sel) + 1e-8) * LAM_EFF * ceff / EPS_EFF)
+    if np.floor(thr * n_sel.sum()) != np.floor(protocol * n_sel.sum()):
+        raise ValueError("Archived threshold differs on attainable gains")
     diff, rule, normal, mcnemar = confirmation(int(n_conf.sum()))
     gains = {"S1": np.where(bigbench, REL * a0, 0.0), "S2": REL * a0, "null": np.zeros_like(a0)}
     D_emp = float(np.mean(D1))
@@ -100,7 +105,7 @@ for model in ["pythia-410m", "pythia-1b"]:
     for D in [D_emp, 0.05, 0.10, 0.15, 0.20]:
         r = {}
         for s, gain in gains.items():
-            retained = distribution(n_sel, a0, gain, D)[diff > thr * n_sel.sum()].sum()
+            retained = distribution(n_sel, a0, gain, D)[diff > protocol * n_sel.sum()].sum()
             P = distribution(n_conf, a0, gain, D)
             confirmed, by_normal, by_mcnemar = [(P * x).sum() for x in (rule, normal, mcnemar)]
             r[s] = {k: float(x) for k, x in dict(p_sel=retained, p_conf=confirmed, power=retained * confirmed,

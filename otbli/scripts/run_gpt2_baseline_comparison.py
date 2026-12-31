@@ -22,6 +22,12 @@ For every method:
   4. Evaluate that locked candidate on the disjoint confirmation pool.
 
 No gradient-based training is performed.
+
+The original comparison in results/gpt2_baseline_comparison reused
+selection drift in confirmation_rep. Its saved losses, intervals and KL
+measurements are unchanged. New runs measure drift on the confirmation
+pool as well. The stability flag below is distinct from the manuscript's
+loss-only confirmation criterion with a materiality margin.
 """
 
 import argparse
@@ -327,7 +333,15 @@ def evaluate_method(
             )
         )
         ins.set_gamma(0.0)
-        conf_rep = float(gamma_star * gamma_star * drift1)
+        # The quadratic gate identity holds within a pool. The residual
+        # inputs, and therefore D_rep(1), change between pools.
+        try:
+            conf_drift1 = measure_drift1(
+                model, ins, conf, args.device, min(args.drift_batches, len(conf))
+            )
+        finally:
+            ins.remove()  # also clean up a failed drift probe
+        conf_rep = float(gamma_star * gamma_star * conf_drift1)
 
     d_conf = cand_conf - base_conf
     conf_mean = float(d_conf.mean())
@@ -388,6 +402,7 @@ def evaluate_method(
         "confirmation_p_one_sided": float(p_one),
         "confirmation_KL": conf_kl,
         "confirmation_rep": conf_rep,
+        "confirmation_rep_source": "confirmation" if gamma_star > 0.0 else "identity",
         "base_ppl": math.exp(base_conf_loss),
         "candidate_ppl": math.exp(cand_conf_loss),
         "confirmed": confirmed,

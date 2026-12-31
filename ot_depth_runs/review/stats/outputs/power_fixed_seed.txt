@@ -1,10 +1,10 @@
 pythia-410m: S1, D = 0.0884, 1000000 sets of answers
-  exact:                      retained 0.9440, confirmed 0.7951, both 0.7505
-  resamples of seed 99:       confirmed 0.7950 (difference -0.91e-4, standard error 0.66e-4; 78938 sets with an uncertain decision), both 0.7504
+  fresh draws:                retained 0.9440, confirmed 0.7951, both 0.7505
+  resamples of seed 99:       confirmed 0.7952 (difference +1.12e-4, standard error 0.66e-4; 78533 sets with an uncertain decision), both 0.7506
   A0 measured, 43.47%:       retained 0.9441 (simulated)
-  A0 of each simulated half:  43.23% on average (standard deviation 1.26), retained 0.9441, both 0.7506, with seed 99 0.7505
+  A0 of each simulated half:  43.23% on average (standard deviation 1.26), retained 0.9441, both 0.7506, with seed 99 0.7507
 pythia-1b: S1, D = 0.1242, 1000000 sets of answers
-  exact:                      retained 0.8893, confirmed 0.7167, both 0.6374
-  resamples of seed 99:       confirmed 0.7165 (difference -1.84e-4, standard error 0.71e-4; 93793 sets with an uncertain decision), both 0.6372
-  A0 measured, 47.65%:       retained 0.8898 (simulated)
-  A0 of each simulated half:  45.90% on average (standard deviation 1.28), retained 0.8958, both 0.6420, with seed 99 0.6419
+  fresh draws:                retained 0.8893, confirmed 0.7167, both 0.6374
+  resamples of seed 99:       confirmed 0.7167 (difference +0.55e-4, standard error 0.71e-4; 93856 sets with an uncertain decision), both 0.6374
+  A0 measured, 47.65%:       retained 0.8896 (simulated)
+  A0 of each simulated half:  45.90% on average (standard deviation 1.27), retained 0.8955, both 0.6418, with seed 99 0.6419

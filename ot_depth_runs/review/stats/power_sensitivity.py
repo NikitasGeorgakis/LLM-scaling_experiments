@@ -78,7 +78,7 @@ def check(root, model, archived, diff, rule):
     np.testing.assert_allclose(np.average(by_task, weights=sel), pooled, atol=1e-14, rtol=0)
     gain = np.array([REL * a if t.startswith("bigbench") else 0.0 for t, a in zip(names, acc)])
     ceff = max(b["eff"]["C_eff"] for b in d["stage_b"])
-    threshold = max(MARGIN, 0.5 * ceff * d["A0_sel"])
+    threshold = max(MARGIN, 0.5 * ceff * (abs(d["A0_sel"]) + 1e-8))
     print(f"{model}  selection threshold {100*threshold:.4f} percentage points")
     print(f"  Measured discordance by task: {100*by_task.min():.1f}% to {100*by_task.max():.1f}%")
     for name, rate in [("pooled", pooled), ("uniform 20%", 0.20), ("by task", by_task)]:

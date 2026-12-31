@@ -62,7 +62,23 @@ listed below. Under S1 with the pooled discordance, the resulting power is
 0.7505 for 410m and 0.6374 for 1b. Using 1,000,000 simulated answer sets per
 model, `power_fixed_seed.py` estimates the effects of using a variable
 selection baseline and the fixed bootstrap seed. The corresponding estimates
-are 0.7505 and 0.6419.
+are 0.7507 and 0.6419. The fixed-seed check uses the question order of
+`otbli/otbli/tasks.py`. Task names are sorted before flattening and the
+indices of each half are sorted after the stratified split. With bootstrap
+seed 99, the resampling counts refer to specific indices. In the earlier
+simulation, task order followed the JSON list instead. This correction
+affects the numerical simulation only. The observed results are unchanged.
+
+The selection denominator in the fixed-seed check includes the protocol
+guard of 1e-8. At the observed baselines the count calculations give the
+same cutoffs with or without that guard. Selection needs at least 14 net
+gains for 410m and 18 for 1b among the 1,385 selection questions.
+The older JSON field `thr_sel` retains its original value without the
+guard. Both generators check the effective integer cutoff and use the
+guarded threshold for decisions. The seed simulation is a numerical
+sensitivity check. It estimates the change from fresh resamples via
+paired decisions when the fresh-draw decision probability lies between
+1e-7 and 1−1e-7, and assigns zero change outside that range.
 
 **Effect size.** We apply a hypothetical relative gain of 8.8% to the
 measured baseline accuracies, using the convention (dup − base)/base of
@@ -288,7 +304,23 @@ by numerical convolution. Rounding differences down to a grid of spacing
 h shifts any resampled mean by at most h, giving quantile bounds up to
 numerical error. Grid refinement resolves the classifications without
 Monte Carlo variation. The same method gives the two block intervals.
+
+For Table 12, run `python3 reference_intervals.py ../../..` from this
+directory. It checks ten records including all five random seeds and
+reproduces the one-sided t-test p-values and percentile limits at bootstrap seed 99
+for the seven nonzero gates. In the entropic row the empirical upper
+endpoint is negative for 59 of the 100 seeds 0 through 99. The conditional
+97.5th percentile computed by convolution on the stored lattice is about
+−1.80e−6 nats. This check varies Monte Carlo error on the same 40 batches.
+See [the reference results](outputs/reference_intervals.txt).
+
 `../r8/analysis/dependence_sensitivity.py` estimates them by resampling.
+
+In R8, the constrained search checks feasibility on the screen and the
+additional gates and reproduces all five locked choices. The pointwise
+intervals for the four copy-minus-alternative contrasts lie below zero.
+Every one of the ten absolute mean differences is below 0.001 nats, so
+no pair meets both comparison criteria of R8, Section 7.
 
 `multiplicity.py` uses 10,000,000 joint batch resamples per family.
 For R8 (Appendix C.2), the approximate one-sided simultaneous 95%
@@ -309,6 +341,12 @@ selection. R14 evaluated the candidates chosen on H on pool H′. Section 10
 examines the sensitivity of the FineWeb-Edu bounds to grouping batches.
 
 For the GPT-2 Large max-t tests on pools A, D and E (revised Table 6),
+Both max-t implementations use all 245 fixed positive-gate points per
+E5 pool before filtering by loss or feasibility. All archived E5 flags
+are true. Newer flags can depend on the observed losses, so filtering
+would change the tested family. The separate selected-gate correlation
+in `maxt_report.json` is undefined when every selected gate is zero.
+
 `../../run_maxt.py` does the same correction with 10,000,000 other resamples
 (`../../runs/e5_maxt/maxt_report.json`):
 
@@ -391,8 +429,8 @@ archives; unpack them into one working directory (bash, from
     python3 positive_control_extended.py      # torch must be importable
 
 The earlier reproducibility record lists Python 3.13, NumPy 2.6.0 and
-SciPy 1.18.1 for the original analyses. The two post hoc checks
-(`power_sensitivity.py` and `sensitivity_checks.py`) were run with
+SciPy 1.18.1 for the original analyses. The updated fixed-seed and interval checks,
+`power_sensitivity.py` and `sensitivity_checks.py` were run with
 Python 3.12.16, NumPy 2.3.5 and SciPy 1.17.0. Compare the reported
 statistics with their corresponding outputs. Software versions, rounding
 and output paths can affect the text and the last digits.

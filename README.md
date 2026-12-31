@@ -40,6 +40,17 @@ The folders `runs/`, `logs/` and `review/` keep what the jobs wrote, failed jobs
 included. They are the record behind the tables and are not needed to follow the
 paper.
 
+## Checks on the reference pipeline
+
+The historical six-construction GPT-2 comparison reused selection drift
+in its confirmation field. New evaluations measure confirmation drift
+separately. The archived paired losses and KL values are unchanged.
+[Appendix F checks](otbli/README.md#gpt-2-comparison-and-confirmation-drift)
+distinguish the archived flag from the loss criteria used in the paper.
+[Statistical checks](ot_depth_runs/review/stats/README.md) cover the
+sensitivity to bootstrap seeds in F.2 and the sorted question order
+in the fixed-seed simulation in F.3.
+
 ## OT-DUS initialization
 
 The [implementation and tests](ot_depth_runs/otdus/README.md) follow Table 1,
@@ -237,8 +248,9 @@ by one in places. `ot_depth_runs/` uses the same equation numbers for the
 objective and the rules, and `ot_depth_runs/review/r8/PLAN.md` the same
 Section 3.6; the other section and table numbers in `ot_depth_runs/` refer to
 earlier drafts of this paper (the plans and reports under `review/`) or to the
-plan documents themselves. Time-stamped files are kept as they were. The table
-maps the specification's numbers to the paper.
+plan documents themselves. The R8 and R9 plans on `main` are edited reading
+copies. The input manifests identify the original plans at `542a1ca`. The
+table maps the specification's numbers to the paper.
 
 | Topic | `otbli/`, `ot_depth_runs/` | `pythia_code/` | Paper |
 |---|---|---|---|
@@ -347,15 +359,34 @@ float32 model weights. R9 also used double precision for solver checks.
   `ot_depth_runs/review/` (re-runs), `ot_depth_runs/review/r8/RUNBOOK.md` (R8),
   `ot_depth_runs/review/r9/RUNBOOK.md` (R9), `ot_depth_runs/review/r10/README.md`
   (R10-R14).
-- The current R8 and R9 plan files are edited reading copies. The job
-  manifests refer to their archived versions. To reproduce R8 or R9 in a
-  separate working directory, run this from the repository root.
+- For an offline R8 analysis of stored runs, use [R8 §6](ot_depth_runs/review/r8/RUNBOOK.md#6-analysis-cpu)
+  on `main`. The historical analysis predates the latency correction.
+- For R8 or R9 model runs, follow the **current** [R8](ot_depth_runs/review/r8/RUNBOOK.md)
+  or [R9](ot_depth_runs/review/r9/RUNBOOK.md) instructions in a fresh copy
+  for each run. Start in Bash at the repository root on shared storage.
+  Set `run=r9` instead for R9, which requires the original R8 records.
+  The export leaves out the selected run's outputs and job manifest.
+  The original manifest is saved separately for verification. Set up
+  `~/otbli` first as in `ot_depth_runs/RUNBOOK.md` §2.
 
-      git worktree add --detach ../ot-depth-original 542a1ca92426baacaa74092b94324a432668d95c
+      set -eo pipefail
+      run=r8
+      project=$PWD
+      rev=542a1ca92426baacaa74092b94324a432668d95c
+      work=$(mktemp -d "$project/../ot-$run.XXXXXXXX")
+      git archive "$rev" ot_depth_runs otbli | tar -C "$work" \
+          --exclude="ot_depth_runs/runs/$run" --exclude="ot_depth_runs/logs" \
+          --exclude="ot_depth_runs/review/$run/INPUTS.sha256" \
+          --exclude=ot_depth_runs/review/r8/preflight.json \
+          --exclude=ot_depth_runs/review/r8/results -xf -
+      git show "$rev:ot_depth_runs/review/$run/INPUTS.sha256" > "$work/original.sha256"
+      cd "$work/ot_depth_runs"
+      mkdir -p logs
+      cmp "$HOME/otbli/otbli/config.py" ../otbli/otbli/config.py
 
-  Run the original instructions in that checkout. Keep the stored manifests
-  unchanged. This revision holds
-  the code of tag `v2.2` and the latency job. The jobs of R8-R14 and of the
+  Preserve the tracked manifests and run files in the original repository.
+  Downloading missing models and corpora requires network access.
+- Revision `542a1ca` holds the code of tag `v2.2` and the latency job. The jobs of R8-R14 and of the
   latency run compare their inputs with the lists
   `ot_depth_runs/review/*/INPUTS.sha256`, which refer to that code. The files of
   R10-R14 themselves were committed later: for these runs stay on `main` and

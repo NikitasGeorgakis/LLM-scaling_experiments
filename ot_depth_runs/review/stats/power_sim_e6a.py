@@ -79,7 +79,12 @@ def simulate(m, delta_t, D, rng, T=NTRIALS):
     ns, nc = m["n_sel"].sum(), m["n_conf"].sum()
     mean_s = (us - ds) / ns
     thr_sel = max(DELTA, m["A0_sel"] * LAM_EFF * m["Ceff"] / EPS_EFF)
-    sel = mean_s > thr_sel
+    # Keep the original thr_sel diagnostic for reproducibility, and
+    # require the full score to give the same integer cutoff.
+    protocol = max(DELTA, (abs(m["A0_sel"]) + 1e-8) * LAM_EFF * m["Ceff"] / EPS_EFF)
+    if np.floor(thr_sel * ns) != np.floor(protocol * ns):
+        raise ValueError("Archived threshold differs on attainable gains")
+    sel = mean_s > protocol
     mean_c = (uc - dc) / nc
     var_c = ((uc + dc) / nc - mean_c ** 2) * nc / (nc - 1)
     lo = mean_c - 1.959964 * np.sqrt(var_c / nc)
