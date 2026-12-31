@@ -40,6 +40,21 @@ The folders `runs/`, `logs/` and `review/` keep what the jobs wrote, failed jobs
 included. They are the record behind the tables and are not needed to follow the
 paper.
 
+## OT-DUS initialization
+
+The [implementation and tests](ot_depth_runs/otdus/README.md) follow Table 1,
+Algorithm 1 and Appendix A of [Cao et al. (2026)](https://aclanthology.org/2026.findings-emnlp.520.pdf).
+For a 16-layer Llama, insert eight blocks after original layers 8 through 15
+(one-based). Compute the cost from the original rows before applying the
+input map. Fuse using uniform-marginal couplings, then zero the attention
+output and MLP down projections. For finite activations the eight new
+blocks are identities in exact arithmetic at initialization.
+
+A small random Llama test checks all eight insertions together. The archived
+pretrained R8 V2 check tested one insertion at a time with zeroing restored
+to the released fusion. Its logits matched the base at 15/15 positions on
+the two checked sequences. No trained 24-layer result is inferred here.
+
 ## Results in brief
 
 - **No positive gate was retained under `J`.** The extended pipeline
@@ -76,8 +91,8 @@ paper.
   of the numerator and base loss left the classification relative to
   zero unchanged for all 44 cell intervals. See the
   [cell results](ot_depth_runs/results/ten_screens.md).
-- **Llama-3.2-1B (R8).** The five constructions included two OT-DUS
-  variants evaluated before training with projection zeroing disabled.
+- **Llama-3.2-1B (R8).** The five single-block constructions included two
+  OT-DUS ablations evaluated before training with output zeroing disabled.
   The variants share five plans. The gate and up plans are recomputed
   after normalising the output map, qualifying the wording of R8 §4.
   The largest observed loss reductions were approximately 0.0061% on
@@ -332,7 +347,14 @@ float32 model weights. R9 also used double precision for solver checks.
   `ot_depth_runs/review/` (re-runs), `ot_depth_runs/review/r8/RUNBOOK.md` (R8),
   `ot_depth_runs/review/r9/RUNBOOK.md` (R9), `ot_depth_runs/review/r10/README.md`
   (R10-R14).
-- To repeat a run with the code that made it, check out `542a1ca`, which holds
+- The current R8 and R9 plan files are edited reading copies. The job
+  manifests refer to their archived versions. To reproduce R8 or R9 in a
+  separate working directory, run this from the repository root.
+
+      git worktree add --detach ../ot-depth-original 542a1ca92426baacaa74092b94324a432668d95c
+
+  Run the original instructions in that checkout. Keep the stored manifests
+  unchanged. This revision holds
   the code of tag `v2.2` and the latency job. The jobs of R8-R14 and of the
   latency run compare their inputs with the lists
   `ot_depth_runs/review/*/INPUTS.sha256`, which refer to that code. The files of
@@ -360,4 +382,4 @@ WikiText-103 (CC BY-SA 3.0, GFDL).
 
 ## Status
 
-Manuscript in preparation. Contact: Nikitas Georgakis, EPFL.
+Manuscript in preparation by Nikitas Georgakis, EPFL.

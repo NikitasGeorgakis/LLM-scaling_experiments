@@ -1,0 +1,5 @@
+Synthetic Llama, seed 0, original and expanded depths: 16 24
+Inserted indices (zero-based): [8, 10, 12, 14, 16, 18, 20, 22]
+Probe shape: [2, 16]
+Maximum absolute logit change: 0.0
+Original weights, output zeroing, save/reload and KV cache checks passed.

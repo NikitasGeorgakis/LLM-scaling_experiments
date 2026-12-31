@@ -5,6 +5,10 @@ What R8 is and why: `PLAN.md`. Its results: `results/r8_report.md`,
 the code that made it, check out `542a1ca` (*Reproducing* in the top-level
 `README.md`).
 
+The plan on `main` is an edited reading copy. The input manifest
+checks the original plan at the revision above. Do not regenerate
+the manifest from this reading copy.
+
 ## 1. Environment and tests
 
     source r8_env.sh                       # environment, model cache, place of the token

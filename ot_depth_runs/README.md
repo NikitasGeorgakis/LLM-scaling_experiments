@@ -31,7 +31,8 @@ files behind each result of the paper. To read the numbers, start with
 | `prereg_trajectory_test.py` | the test of `preregistration_trajectory.md` |
 | `positive_control.py`, `positive_control_extended.py` | the smallest loss reduction at which the selection code keeps a gate |
 | `measure_latency.py` | latency of one block, for `C_eff` (R2, `latency_extra.sbatch`) |
-| `r8_*`, `run_screen_r8.py` | R8 |
+| [`otdus/`](otdus/README.md) | Cao et al., Algorithm 1 initialization and tests for simultaneous insertions |
+| `r8_*`, `run_screen_r8.py` | R8 single-block ablations and the V2 identity check |
 | `r9_*` | R9 |
 | `run_screen_r10.py`, `r10_constructions.py`, `r10*` to `r13*` | R10-R13 |
 | `oos_r14.py`, `r14*` | R14 |

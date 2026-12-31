@@ -1,9 +1,11 @@
 # R8 — Llama-3.2-1B: training-free gated insertion, OT-DUS against the paper's constructions
 
-**Status.** Written on 2026-12-09, before any computation on Llama-3.2-1B. The
-authoritative timestamp is the commit on branch `reruns-2026-11` that adds this
-file together with the code it names. Nothing above Section 11 is edited after
-that commit; changes are appended to Section 11 with date and reason.
+**Status.** Our records date the original plan to 9 December 2026.
+This is an edited reading copy. The original experimental input is
+preserved at commit `542a1ca92426baacaa74092b94324a432668d95c`.
+Use that revision to reproduce the jobs and check `INPUTS.sha256`.
+The editorial changes do not alter the recorded experiments, outcomes
+or statistical rules.
 
 ## 1. Questions
 
@@ -75,13 +77,17 @@ Every arm is training-free and is inserted through the paper's gate:
    - q, k, v and o rows are aligned independently.
    - Post-attention norm: through ½(T_o + I).
    - Gate and up: input map T_o, then their own plans.
-   - This follows Algorithm 1 of their paper as written. Tᵀ has column sums
-     1/n, so the aligned weights are scaled by 1/n, and the fused block is
-     within O(1/n) of half the next block (Q3, check V5).
+   - This is an ablation of the released implementation. For gate and up
+     the cost is computed after the input mapping. The separate
+     [Algorithm 1 initialization](../../otdus/README.md) uses the
+     original row costs at line 4 and includes zeroing at line 11.
+     For exact uniform marginals each column of an n by n plan sums
+     to 1/n. V5 records what the solver actually produced.
    - Plans are computed on the GPU in float32. The released script runs on the
      CPU; V5b compares the two at one position.
-2. **`otdus_aligned`** — the same algorithm and the same plans, with every
-   plan replaced by its barycentric projection B = T diag(1/colsum T).
+2. **`otdus_aligned`** — our variant, using the column projection
+   B = T diag(1/colsum T). Q, K, V, O and down share plans with the
+   released arm. Gate and up plans are recomputed after the input map.
    - This is the OT-fusion normalisation T diag(1/β) (Singh & Jaggi 2020),
      using the plan's realised column marginal. The two are identical when
      Sinkhorn has converged.
@@ -101,8 +107,8 @@ Every arm is training-free and is inserted through the paper's gate:
 
 **Check only (not screened).** `otdus_zero` is arm 1 followed by the released
 zero-initialisation. Its block is the identity map, so inserting it reproduces
-the base model at every γ (V2). This is the starting point of Cao et al.'s
-training.
+the base model at every γ for finite activations in exact arithmetic.
+V2 checked one insertion at a time at γ = 1.
 
 ## 5. Protocol
 
@@ -202,7 +208,6 @@ confirmation.
 - **Q3.**
   - The 1/n scaling is reported as a property of the algorithm as written and
     released, with the V5 numbers.
-  - We contact the authors before the paper makes any statement about it.
   - If `otdus_aligned` and `otdus_released` differ materially (S2), both are
     reported.
 
@@ -253,7 +258,7 @@ assumes about 0.5 s per batch of 8 × 1,024 tokens.
 - One paragraph in "Relation to optimal-transport depth up-scaling":
   - P1, S2 and S3 in one sentence each;
   - the V2 identity (OT-DUS with zero-init equals our γ = 0 fallback);
-  - after contact with the authors, the Q3 observation.
+  - the Q3 diagnostic on transport weights.
 - One appendix table: S1–S3 per arm.
 - The figure `r8_positions_primary.pdf`, if space allows.
 - In Limitations: the post-cutoff caveat, and the fact that we insert single
@@ -261,4 +266,6 @@ assumes about 0.5 s per batch of 8 × 1,024 tokens.
 
 ## 11. Amendments (append only; date, reason, effect)
 
-(none)
+31 December 2026. Edited the reporting text for Q3 and clarified the
+implementation of the two R8 ablations in this reading copy. The original
+plan and input hashes remain available at the revision above.

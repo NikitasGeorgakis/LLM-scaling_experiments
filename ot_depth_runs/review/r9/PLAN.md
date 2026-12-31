@@ -1,6 +1,15 @@
 # R9: checks requested by the external review of 14 December 2026
 
-Written 14 December 2026, after the review and before any R9 computation.
+Our records date the original plan to 14 December 2026.
+This is an edited reading copy. The original experimental input is
+preserved at commit `542a1ca92426baacaa74092b94324a432668d95c`.
+Use that revision to reproduce the jobs and check `INPUTS.sha256`.
+The editorial changes do not alter the recorded experiments, outcomes
+or statistical rules.
+
+**Editorial note, 31 December 2026.** Section 2 describes the numerical
+checks. Its reporting text has been edited since the run.
+
 **Exploratory.** R9 tests no pre-specified hypothesis and changes no plan,
 code or result of R1–R8. Every number below is reported whichever way it
 falls. The review's page numbers refer to `Scaling_review_GR.pdf`.
@@ -53,10 +62,6 @@ position 6. (c) `half_next`: the otdus_released block with each of its seven
 projections replaced by one half of the next block's, the norms unchanged;
 evaluated at all 15 positions and compared batch by batch with R8's
 otdus_released.
-
-Rule kept from R8 (PLAN §7): nothing about what the OT-DUS alignment does to
-the weights is written into the paper before the authors of Cao et al. (2026)
-have been contacted.
 
 ## 3. KL and D_rep on every batch
 

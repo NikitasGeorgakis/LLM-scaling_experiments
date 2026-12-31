@@ -5,6 +5,10 @@ Run everything from `ot_depth_runs/`. To repeat R9 with the code that made it,
 check out `542a1ca` (*Reproducing* in the top-level `README.md`): with a later
 version of `otdepth.py` the input check below stops.
 
+The plan on `main` is an edited reading copy. The input manifest
+checks the original plan at the revision above. Do not regenerate
+the manifest from this reading copy.
+
 ## 1. Inputs and tests (login node)
 
 R9 reads pools and stored runs of the earlier experiments. Put them where the
