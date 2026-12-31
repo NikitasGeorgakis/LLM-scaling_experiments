@@ -115,7 +115,11 @@ python3 price_sensitivity.py <dir with r1_extract r2_extract r345_extract r4b_ex
 python3 ../../figures/make_price_figure.py price_sensitivity.json price_sensitivity.pdf
 ```
 
-`price_sensitivity.pdf` is the paper's figure of the price of compute.
+`price_sensitivity.pdf` is the earlier version of Figure 3. As explained in
+Appendix C.3, the script above tests the loss margin at the overall minimum.
+For the revised figure, `analysis/price_by_position.py` in the paper's
+supplement applies the margin at each position before comparing positions.
+Both procedures give the same counts below on these 56 screens.
 
 **Result:** the number of the 56 full-grid screens that retain a gate when λ_eff
 is multiplied by m.
@@ -244,8 +248,22 @@ the paper from the exact distribution of the resampled mean, a convolution, so t
 no count depends on a seed. The two block intervals of the paper are exact in the same
 way; `../r8/analysis/dependence_sensitivity.py` samples them.
 
-`multiplicity.py` computes the corrections for the maximum and the simultaneous 95 %
-lower bounds of the paper with 10,000,000 resamples. For pools A, D and E,
+`multiplicity.py` uses 10,000,000 joint batch resamples per family.
+For R8 (Appendix C.2), the one-sided simultaneous 95% lower bounds use
+the 750 fixed positive-gate points on each pool separately. The script
+reads the five `screen.npz` files per pool and checks that the 25 batches
+match across constructions. The 90 additional points in `refine.npz`
+come from positions chosen using the same FineWeb-Edu batches. The
+selection step still considers all 840 points and sends the chosen
+candidates to the independent confirmation pool.
+
+For FineWeb-Edu the 95th percentile of the maximum centred, re-studentised
+statistic is 4.079. The smallest lower bound on ΔL is −4.46 × 10⁻⁴ nats,
+above the loss margin of −0.001 nats. The exploratory analysis on H
+uses the same 750-point design and no refinement. The smallest bound
+there is above −0.027% of base loss.
+
+For the GPT-2 Large max-t tests on pools A, D and E (revised Table 6),
 `../../run_maxt.py` does the same correction with 10,000,000 other resamples
 (`../../runs/e5_maxt/maxt_report.json`):
 

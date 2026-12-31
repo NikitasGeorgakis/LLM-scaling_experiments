@@ -4,13 +4,13 @@
       E: 245 grid points, min t -10.54, p_global 0.00001, 102 with p < 0.05; the p next to 0.05: 0.0489, 0.0523 (standard error 0.00007)
       H: 350 grid points, min t -8.42, p_global 0.00039, 106 with p < 0.05; the p next to 0.05: 0.0434, 0.0570 (standard error 0.00007)
       H, gamma = 0.1: 35 grid points, min t -7.62, p_global 0.00043, 13 with p < 0.05; the p next to 0.05: 0.0389, 0.0818 (standard error 0.00007)
-ok    4.3, D.3, Table 8    of 245 grid points on each of A, D and E, 12, none and 102 are significant
-ok    Table 8              p_global: 0.045 on A, 0.238 on D, below 0.001 on E
+ok    4.3, D.3, Table 6    of 245 grid points on each of A, D and E, 12, none and 102 are significant
+ok    Table 6              p_global: 0.045 on A, 0.238 on D, below 0.001 on E
 ok    D.3                  on A two positions (16 and 17) at six gates; on E 16 positions
 ok    D.3                  their sizes: 4e-7 to 2.0e-3 nats; at gamma = 0.1 five of them on E exceed 1e-3
 ok    D.8                  GPT-2 Large on H: 13 of 35 positions at gamma = 0.1; 106 of 350 grid points, p_global 0.0004
-      Llama, FineWeb-Edu: 840 grid points, critical value 4.0810, smallest bound -5.293e-04 nats, -0.0223% of L0
-ok    4.6, 5               Llama, FineWeb-Edu: the simultaneous 95% bounds stay above -5.3e-4 nats and -0.0223% of L0
-      Llama, H: 750 grid points, critical value 4.4870, smallest bound -6.755e-04 nats, -0.0268% of L0
-ok    E                    Llama, H: the simultaneous 95% bounds stay above -0.027% of L0
+      Llama, FineWeb-Edu: 750 fixed grid points, critical value 4.0790, smallest bound -4.460e-04 nats, -0.0188% of L0
+ok    4.6, C.2             FineWeb-Edu: c = 4.079, minimum lower bound -4.46e-4 nats, all 750 above -0.001
+      Llama, H: 750 fixed grid points, critical value 4.4870, smallest bound -6.755e-04 nats, -0.0268% of L0
+ok    E                    Llama, H: all 750 simultaneous 95% bounds stay above -0.027% of L0
 7 of 7 statements hold

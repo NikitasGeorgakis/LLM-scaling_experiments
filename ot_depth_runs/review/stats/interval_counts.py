@@ -125,7 +125,7 @@ def best_cells(tmp):
 
 # ---------------------------------------------------------------- the statements, in the order of the paper
 def ten_screens(r14, tmp):
-    """Sections 4.3 and 4.4, Appendix D.5, Tables 1, 2 and 9."""
+    """Sections 4.3 and 4.4, Appendix D.5, Tables 1 and 7."""
     d = {}
     for f in sorted(glob.glob(os.path.join(r14, "r14/*/oos.json"))):
         z, cells = np.load(f.replace("oos.json", "oos_per_batch.npz")), load(f)["cells"]
@@ -140,7 +140,7 @@ def ten_screens(r14, tmp):
     say("4.3", "Llama-3.2-1B: of 12 only copy_next on FineWeb-Edu below zero",
         [k for k, v in s.items() if k[0].startswith("llama") and v == "below"] == [("llama-3.2-1b_FWE", "copy_next")])
     inside = {k for k, v in best_cells(tmp).items() if side(v) == "includes"}
-    say("Tables 1, 2, 9", "best cells in sample whose interval includes zero: 6 of 44", inside == {
+    say("Tables 1, 7", "best cells in sample whose interval includes zero: 6 of 44", inside == {
         ("gpt2-large_A", "hard_ot"), ("pythia-1b_A", "naive"), ("llama-3.2-1b_FWE", "barycenter"),
         ("llama-3.2-1b_FWE", "naive"), ("llama-3.2-1b_FWE", "otdus_released"), ("llama-3.2-1b_H", "otdus_released")})
 
@@ -172,7 +172,7 @@ def ten_screens(r14, tmp):
 
 
 def otdus():
-    """Section 4.6 and Table 3."""
+    """Section 4.6 and Table 2."""
     k, best = [], {}
     for f in sorted(glob.glob(os.path.join(OTD, "runs/r8/fwe_sel_*/*/screen.npz"))):
         arm = os.path.dirname(f)
@@ -183,8 +183,8 @@ def otdus():
         for i in [x[7:] for x in z.files if x.startswith("diffs_i")]:
             points += list(z["diffs_i" + i].astype(float)[z["rgrid_i" + i] > 0])
         best[os.path.basename(arm)] = side(min(points, key=np.mean))
-    say("4.6, Table 3", "every interval at gamma = 1 lies above zero: 75 of 75", count(k) == (0, 75, 0))
-    say("4.6, Table 3", "largest reduction of each arm in sample: only that of copy_next has an interval below zero",
+    say("4.6, Table 2", "every interval at gamma = 1 lies above zero: 75 of 75", count(k) == (0, 75, 0))
+    say("4.6, Table 2", "largest reduction of each arm in sample: only that of copy_next has an interval below zero",
         [a for a in best if best[a] == "below"] == ["copy_next"] and sum(v == "includes" for v in best.values()) == 4)
     z = np.load(os.path.join(OTD, "runs/r8/fwe_conf/oos_per_batch.npz"))
     a = {x.split("__")[0]: z[x].astype(float) for x in z.files if x != "base"}
@@ -308,13 +308,13 @@ def held_out(r345, r4b):
 
 
 def reference_pipeline():
-    """Appendix F.2, Table 14."""
+    """Appendix F.2, Table 12."""
     s = {}
     for r in load(ROOT, "otbli/results/gpt2_baseline_comparison/gpt2_fixed_position_baseline_comparison.json")["results"]:
         if r["selected_gamma"] > 0:
             x = np.asarray(r["paired_confirmation"], dtype=float)
             s[r["method"]] = side(x if x.ndim == 1 else x[:, -1])
-    say("F.2, Table 14", "copy_next, hard_ot, barycenter and random seed 2 below zero, naive and random seed 0 include it, duplicate above",
+    say("F.2, Table 12", "copy_next, hard_ot, barycenter and random seed 2 below zero, naive and random seed 0 include it, duplicate above",
         s == {"copy_next": "below", "hard_ot_midpoint": "below", "barycenter": "below", "random_native_s2": "below",
               "naive_average": "includes", "random_native_s0": "includes", "copy_prev": "above"})
 

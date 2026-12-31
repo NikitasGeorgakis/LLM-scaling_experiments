@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """The corrections for multiplicity in the paper, with 10,000,000 resamples.
 
-A family is a set of grid points (position, gamma > 0) of one pool. Every resample draws the 25 batches with
-replacement, the same for all grid points; the differences of each grid point are centred, and its standard
-error is computed again in each resample. The adjusted p of a grid point is the fraction of resamples whose
+Each R8 family contains 5 arms x 15 positions x 10 fixed positive gates on one pool.
+The 90 additional FineWeb-Edu points depend on the observed batches and are outside these bounds.
+Every resample draws the 25 batches with replacement, using the same indices for all grid points.
+Each point's differences are centred and its standard error is computed again in each resample.
+The adjusted p of a grid point is the fraction of resamples whose
 minimum t over the family is at or below its own t (Westfall and Young); p_global is that of the smallest t.
 The simultaneous lower bounds are mean - c * SE, with c the 95% quantile of the maximum t over the family.
 
@@ -36,9 +38,38 @@ def say(where, text, holds):
 
 
 def screen(f):
-    z = np.load(f)
-    return ([int(p) for p in z["positions"]], [round(float(g), 9) for g in z["gammas"]],
-            z["diffs"].astype(float), z["feasible"].astype(bool))
+    with np.load(f, allow_pickle=False) as z:
+        return ([int(p) for p in z["positions"]], [round(float(g), 9) for g in z["gammas"]],
+                z["diffs"].astype(float), z["feasible"].astype(bool))
+
+
+def fixed_r8_family(runs, folders):
+    """C.2: joint resampling uses matched batches and the original grid, before refinement."""
+    gates = [0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.2, 0.5, 1.0]
+    labels, rows = [], []
+    batches = None
+    for folder in folders:
+        path = os.path.join(runs, "r8", folder)
+        with open(os.path.join(path, "summary.json")) as f:
+            meta = json.load(f)
+        arm = folder.split("/")[-1]
+        current = (meta["pool_sha256"], meta["base_sel_losses"])
+        if batches is None:
+            batches = current
+        if current != batches or len(current[1]) != 25 or meta["arm"] != arm:
+            raise ValueError(f"Unmatched R8 arm or batches in {folder}")
+        p, g, d, _ = screen(os.path.join(path, "screen.npz"))
+        if sorted(p) != list(range(15)) or g != [0.0] + gates or d.shape != (15, 11, 25):
+            raise ValueError(f"Unexpected fixed R8 grid in {folder}")
+        # Keep all fixed positive gates regardless of feasibility or selection.
+        for i, pos in enumerate(p):
+            for j, gate in enumerate(gates, 1):
+                labels.append((arm, pos, gate))
+                rows.append(d[i, j])
+    x = np.asarray(rows)
+    if x.shape != (750, 25) or len(set(labels)) != 750 or not np.isfinite(x).all() or (x.std(1) == 0).any():
+        raise ValueError("Expected 750 distinct R8 points with finite, nonconstant batch differences")
+    return labels, x
 
 
 def read_families(root):
@@ -57,22 +88,7 @@ def read_families(root):
     ours, theirs = ("barycenter", "naive", "copy_next"), ("otdus_released", "otdus_aligned")
     for name, folders in (("Llama, FineWeb-Edu", [f"fwe_sel_otdus/{a}" for a in theirs] + [f"fwe_sel_ours/{a}" for a in ours]),
                           ("Llama, H", [f"pile_H/{a}" for a in theirs + ours])):
-        labels, x = [], []
-        for a in folders:
-            p, g, d, _ = screen(f"{runs}/r8/{a}/screen.npz")
-            for i in range(len(p)):
-                for j in range(len(g)):
-                    if g[j] > 0:
-                        labels.append((a.split("/")[1], p[i], g[j]))
-                        x.append(d[i, j])
-            if os.path.exists(f"{runs}/r8/{a}/refine.npz"):                  # the gates between grid points
-                z = np.load(f"{runs}/r8/{a}/refine.npz")
-                for key in (key for key in z.files if key.startswith("diffs_i")):
-                    for j, v in enumerate(z["rgrid_i" + key[7:]]):
-                        if v > 0 and round(float(v), 9) not in g:
-                            labels.append((a.split("/")[1], int(key[7:]), round(float(v), 9)))
-                            x.append(z[key][j].astype(float))
-        out[name] = labels, np.array(x)
+        out[name] = fixed_r8_family(runs, folders)
     return out
 
 
@@ -88,10 +104,18 @@ def extremes(seed):
     w = np.random.default_rng(seed).multinomial(n, np.full(n, 1 / n), size=CHUNK) / n
     out = []
     for name, x in DATA.items():
-        m = w @ x
-        v = w @ (x * x) - m * m
-        t = np.where(v > 1e-12, m / np.sqrt(np.maximum(v, 1e-12) / (n - 1)), 0)      # 0 if all draws are equal
-        out.append((t.max(1) if name.startswith("Llama") else t.min(1)).astype(np.float32))
+        # Bound the temporary arrays without changing the stream of joint resamples.
+        upper = name.startswith("Llama")
+        values = np.empty(CHUNK, dtype=np.float64 if upper else np.float32)
+        x2 = x * x
+        for start in range(0, CHUNK, 2000):
+            block = w[start:start + 2000]
+            m = block @ x
+            v = block @ x2 - m * m
+            t = np.divide(m, np.sqrt(np.maximum(v, 0.) / (n - 1)),
+                          out=np.zeros_like(m), where=v > 1e-12)
+            values[start:start + len(block)] = t.max(1) if upper else t.min(1)
+        out.append(values)
     return out
 
 
@@ -120,9 +144,9 @@ def main():
         print(f"      {name}: {len(t)} grid points, min t {t.min():.2f}, p_global {q[0]:.5f}, {k} with p < 0.05; "
               f"the p next to 0.05: {near} (standard error {math.sqrt(0.0475 / total):.5f})")
     count = {name: int((v < 0.05).sum()) for name, v in p.items()}
-    say("4.3, D.3, Table 8", "of 245 grid points on each of A, D and E, 12, none and 102 are significant",
+    say("4.3, D.3, Table 6", "of 245 grid points on each of A, D and E, 12, none and 102 are significant",
         [len(p[x]) for x in "ADE"] == [245] * 3 and [count[x] for x in "ADE"] == [12, 0, 102])
-    say("Table 8", "p_global: 0.045 on A, 0.238 on D, below 0.001 on E",
+    say("Table 6", "p_global: 0.045 on A, 0.238 on D, below 0.001 on E",
         f"{p['A'].min():.3f}" == "0.045" and f"{p['D'].min():.3f}" == "0.238" and p["E"].min() < 1e-3)
     kept = {x: [(lab, -v) for lab, v, q in zip(fam[x][0], fam[x][1].mean(1), p[x]) if q < 0.05] for x in "AE"}
     size = [v for x in "AE" for _, v in kept[x]]
@@ -136,16 +160,22 @@ def main():
         count["H, gamma = 0.1"] == 13 and len(p["H, gamma = 0.1"]) == 35 and count["H"] == 106 and len(p["H"]) == 350
         and f"{p['H'].min():.4f}" == "0.0004")
 
-    for name, folder, where, text, lowest in (
-            ("Llama, FineWeb-Edu", "fwe_sel_ours/copy_next", "4.6, 5", "above -5.3e-4 nats and -0.0223% of L0", (-5.3e-4, -0.0223)),
-            ("Llama, H", "pile_H/copy_next", "E", "above -0.027% of L0", (-math.inf, -0.027))):
+    for name, folder in (("Llama, FineWeb-Edu", "fwe_sel_ours/copy_next"),
+                         ("Llama, H", "pile_H/copy_next")):
         x = fam[name][1]
         with open(os.path.join(root, "ot_depth_runs/runs/r8", folder, "summary.json")) as f:
             base = json.load(f)["L0_sel"]
         c = float(np.quantile(ext[name], 0.95))
-        low = (x.mean(1) - c * t_values(x)[1]).min()
-        print(f"      {name}: {len(x)} grid points, critical value {c:.4f}, smallest bound {low:.3e} nats, {100 * low / base:.4f}% of L0")
-        say(where, f"{name}: the simultaneous 95% bounds stay {text}", low > lowest[0] and 100 * low / base > lowest[1])
+        lower = x.mean(1) - c * t_values(x)[1]
+        low = lower.min()
+        print(f"      {name}: {len(x)} fixed grid points, critical value {c:.4f}, "
+              f"smallest bound {low:.3e} nats, {100 * low / base:.4f}% of L0")
+        if name == "Llama, FineWeb-Edu":
+            say("4.6, C.2", "FineWeb-Edu: c = 4.079, minimum lower bound -4.46e-4 nats, all 750 above -0.001",
+                f"{c:.3f}" == "4.079" and f"{low:.2e}" == "-4.46e-04" and (lower > -0.001).sum() == 750)
+        else:
+            say("E", "Llama, H: all 750 simultaneous 95% bounds stay above -0.027% of L0",
+                (100 * lower / base > -0.027).sum() == 750)
     print(f"{sum(statements)} of {len(statements)} statements hold")
     return int(not all(statements))
 

@@ -38,27 +38,33 @@ paper.
   Pile training and validation text, OpenWebText, WikiText-103 and
   post-cutoff web text; downstream accuracy; also when the gate is screened
   up to `gamma = 1`.
-- **The effects behind the null are real but small.** Without the cost term,
-  small loss reductions are detectable and replicate across pools. The
-  largest, a copy of the last block of GPT-2 Large, is confirmed at a
-  pre-specified gate on an untouched pool (R1b: -0.28 % of the loss,
-  one-sided p = 3e-4) and still falls 4.8x short of paying for the block. At
-  none of the 17,177 grid points of the extended pipeline does the loss fall
-  by more than the price of the block plus the charge on the gate,
-  `0.5 C_eff + 0.01 gamma^2` of `L0`.
+- **A fixed-gate confirmation.** In R1b, copying the final GPT-2 Large
+  block at the pre-specified gate of 0.1 changed the loss by −0.284% on
+  fresh text (one-sided p = 0.0003). Breaking even would have required
+  a reduction 4.8 times as large. Across the 17,177 positive-gate evaluations
+  of the extended pipeline, no reduction exceeded the price of the block
+  plus the charge on the gate, `0.5 C_eff + 0.01 gamma^2` of `L0`.
 - **Every construction on ten screens (R10-R14, December 2026).** In sample
   the copy of the next block lowers the loss most on the GPT-2 Large and
-  Llama-3.2-1B screens, and the barycenter on the Pythia screens. Evaluated
-  once on fresh text, the best cells of the constructions still lower the
-  loss for GPT-2 Large (the copy most, by 0.35-0.73 %), raise it for Pythia,
-  and change it by less than 0.008 % for Llama-3.2-1B. None of the 44 cells
-  would be retained (`ot_depth_runs/results/ten_screens.md`).
-- **R8, specified before it was run.** On Llama-3.2-1B, none of five
-  constructions, including the released OT-DUS alignment of Cao, Wang and
-  Aletras, retains a gate or lowers the loss by more than 0.006 % on text
-  crawled after the model's knowledge cutoff (0.011 % on Pile validation
-  text). These are point estimates; the simultaneous 95 % bounds over all
-  their cells exclude reductions above 0.0223 % (0.027 %).
+  Llama-3.2-1B screens. The exact midpoint gives the largest reduction for
+  Pythia-410m and the entropic iteration for the other three Pythia sizes.
+  On fresh text the chosen cells lower loss for GPT-2 Large (the copy
+  most, by 0.35–0.73%), raise it for Pythia and change it by less than
+  0.008% for Llama-3.2-1B. None of the 44 cells would be retained
+  (`ot_depth_runs/results/ten_screens.md`).
+- **R8 on Llama-3.2-1B.** None of the five constructions, including
+  the released OT-DUS alignment of Cao, Wang and Aletras, retained a
+  positive gate. The largest observed loss reductions on the selection
+  pools were approximately 0.0061% on FineWeb-Edu and 0.011% on Pile
+  validation text (H). Each pool has 750 fixed points across five
+  constructions, 15 positions and ten positive gates. The approximate
+  simultaneous 95% lower bounds on the loss change apply to those points
+  separately on each pool. The smallest bound was −4.46 × 10⁻⁴ nats on
+  FineWeb-Edu and remained above −0.027% of base loss on H. The 90 extra
+  FineWeb-Edu points depend on the selection data. They remain eligible
+  for selection and independent confirmation, outside the simultaneous
+  bounds. See [the calculation](ot_depth_runs/review/stats/multiplicity.py)
+  and [its output](ot_depth_runs/review/stats/outputs/multiplicity.txt).
 - **Trajectory test** (time-stamped analysis plan, Pythia-410m): as written
   (R3), Kendall's tau = -0.50, exact one-sided p = 0.98; the hypothesis is
   not supported. The first execution, which selected positions at
@@ -199,9 +205,11 @@ maps the specification's numbers to the paper.
 | Generation with an active gate (not supported) | Section 6.1, note (ii) | - | Section 5 ("No inserted block pays for itself"); Appendix F.3 ("Setup") |
 | Full-scale evaluation and its tables; trajectory follow-up | Sections 5-6; Tables 2 and 5-7; Section 6.5 | Section 6; Section 6.5 | Section 4.7 and Appendix F.2; Appendix D.9 |
 
-Section, appendix, table and equation numbers of the paper are those of the
-version of 28 December 2026 (appendices A-H). The specification's full-scale
-evaluation is the paper's experiments with the reference pipeline.
+The numbering above follows the 28 December 2026 draft (appendices A–H).
+The revised paper reports R8 in Table 2 and the GPT-2 Large max-t results
+in Table 6. See the [table mapping](ot_depth_runs/results/README.md#reading-the-revised-tables)
+for the revised R14 comparisons. The specification's full-scale evaluation
+corresponds to the reference pipeline.
 
 ## History
 
