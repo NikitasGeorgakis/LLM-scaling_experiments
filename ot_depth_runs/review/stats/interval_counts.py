@@ -119,13 +119,8 @@ def best_cells(tmp):
     q = Grid(st, M.ceff_table(st), tmp)
     for step in (q.first_screens, q.full_screens, q.later_screens, q.r5, q.constructions):
         step()
-    out = {}
-    for name, model, pool in M.TEN:
-        for c in M.CONSTRUCTIONS:
-            if (name, c) in q.best:
-                p, g = q.best[(name, c)][:2]
-                out[(name, c)] = q.batches([r[3] for r in q.points[(model, pool, c)]], p, g)
-    return out
+    # Use the same locked batch vectors as the means and intervals in constructions.csv.
+    return q.selection_batches
 
 
 # ---------------------------------------------------------------- the statements, in the order of the paper

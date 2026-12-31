@@ -25,6 +25,7 @@ Outputs (this directory):
 The small-gate screens (E2-E5, E7, T) stored dL and the KL/drift check of each grid point but not KL and D_rep;
 their tables give the lower bound of J without these two terms, which are non-negative.
 
+For each R14 selection, use the run recorded in r14_cells.json for both the mean and its interval.
 Intervals: 95% percentile bootstrap over the batches, 10,000 resamples, seed 0; those of confirmation.csv and
 pairs.csv for the loss change are the ones the jobs stored. For the break-even multiplier (the factor on the
 C_eff term of J at which J = 0) dL and L0 are resampled together, with KL and D_rep held fixed.
@@ -300,7 +301,15 @@ class Results:
         """The ten screens with every construction, over all stored runs of a (model, pool, construction).
         Best cell: the largest loss reduction on the grid within the KL and drift tolerances, ties to the
         smaller gamma, then to the smaller position. Gates between grid points are left out."""
-        rows, self.best = [], {}
+        jobs = self.st.json("r14_cells.json")["jobs"]
+        locked = {}
+        for job in jobs.values():
+            for cell in job["cells"]:
+                k = (cell["screen"], cell["arm"])
+                if k in locked:
+                    raise ValueError(f"Duplicate R14 selection: {k}")
+                locked[k] = cell
+        rows, self.best, self.selection_batches = [], {}, {}
         for name, model, pool in TEN:
             for c in CONSTRUCTIONS:
                 runs = self.points.get((model, pool, c))
@@ -314,30 +323,49 @@ class Results:
                         old = cells.setdefault((p, g), (d, L0, None if bound else j, ok))
                         assert abs(old[0] - d) < 1e-6 and abs(old[1] - L0) < 1e-6, (name, c, p, g)
                 feas = [(d, g, p) for (p, g), (d, _, _, ok) in cells.items() if ok]
-                d, g, p = min(feas)
-                L0 = cells[(p, g)][1]
+                # Check the grid search independently, then use the exact run locked before confirmation.
+                grid_mean, g, p = min(feas)
+                cell = locked.pop((name, c))
+                if (p, g) != (cell["i"], cell["gamma"]):
+                    raise ValueError(f"Selection disagrees with R14: {name}, {c}")
+                x, L0 = self.locked_selection(cell, runs)
+                d = float(x.mean())
+                if abs(d - grid_mean) >= 1e-6:
+                    raise ValueError(f"Repeated grid point disagrees with R14: {name}, {c}")
+                self.selection_batches[name, c] = x
                 short = min(((j - d1 / L1) / (-d1 / L1), p1, g1) for (p1, g1), (d1, L1, j, ok) in cells.items()
                             if ok and d1 < 0 and j is not None)
-                x = self.batches([r[3] for r in runs], p, g)
-                assert abs(x.mean() - d) < 1e-6, (name, c, p, g)
                 ci = interval(x[resamples(len(x))].mean(1))
                 self.best[(name, c)] = (p, g, 100 * d / L0, ci)
                 rows.append([name, model, pool, c, len({x[0] for x in cells}), len(cells), p, g, d, *ci, 100 * d / L0,
                              *short])
+        if locked:
+            raise ValueError(f"Missing R14 selections: {sorted(locked)}")
         self.write("constructions.csv",
                    ["screen", "model", "pool", "construction", "positions", "points", "best_position", "best_gamma", "dL",
                     "ci_lo", "ci_hi", "dL_pct_of_L0", "min_shortfall", "sf_position", "sf_gamma"], rows)
 
-    def batches(self, sources, p, g):
-        """Loss change of a grid point on each batch, from the first run that holds it."""
-        for src in "; ".join(sources).split("; "):
-            f = os.path.dirname(src) + "/screen.npz"
-            if self.st.has(f):
-                z = self.st.npz(f)
-                i, k = np.flatnonzero(z["positions"] == p), np.flatnonzero(np.abs(z["gammas"] - g) < 1e-9)
-                if len(i) and len(k):
-                    return z["diffs"][i[0], k[0]].astype(float)
-        raise KeyError((p, g))
+    def locked_selection(self, cell, runs):
+        """Load just the recorded run, even when earlier screens tested the same position and gate."""
+        # R10-R13 use labels like r12:job/stage2/naive. The archive member uses slashes.
+        source = cell["source"]
+        suffix = "runs/" + source.replace(":", "/") + "/summary.json"
+        matches = [src for _, _, _, paths in runs for src in paths.split("; ") if src.endswith(suffix)]
+        if len(matches) != 1:
+            raise ValueError(f"Expected one R14 source for {source}, found {len(matches)}")
+        path = matches[0]
+        summary = self.st.json(path)
+        if summary["pool_sha256"] != cell["selection_pool_sha256"]:
+            raise ValueError(f"Selection pool differs from R14 for {source}")
+        with self.st.npz(path.removesuffix("summary.json") + "screen.npz") as z:
+            i = np.flatnonzero(z["positions"] == cell["i"])
+            k = np.flatnonzero(np.abs(z["gammas"] - cell["gamma"]) < 1e-9)
+            if len(i) != 1 or len(k) != 1:
+                raise ValueError(f"Expected one position and gate in {source}")
+            x = z["diffs"][i[0], k[0]].astype(float)
+        if x.shape != (25,) or not np.isfinite(x).all() or abs(x.mean() - cell["dL_sel"]) > 1e-12:
+            raise ValueError(f"Selection batches disagree with the locked R14 mean for {source}")
+        return x, summary["L0_sel"]
 
     def r5(self):
         """Four constructions at one position, one record file each."""

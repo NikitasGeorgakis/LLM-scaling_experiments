@@ -38,6 +38,37 @@ so it measures only timing noise and not the latency of the block. The tables
 here and every analysis script take `dL`, `KL` and `D_rep` from the records and
 `C_eff` from `ceff.csv`.
 
+## Selection intervals
+
+For each of the 44 R14 selections, the grid search is checked against
+the position and gate in `r14_cells.json`. The source named there supplies
+the base loss and the 25 paired batch differences. Their mean gives `dL`,
+and resampling that same vector gives the descriptive 95% percentile
+interval (10,000 draws, seed 0). The interval sign checks in
+`review/stats/interval_counts.py` use the same vector.
+
+For Pythia-410m on A, the entropic candidate at position 5 and gate 0.1
+uses `r3_prereg410m_step143000`. Earlier summaries used the first available
+batch vector (E2) for this interval. The R3 mean agrees with the previous
+point estimate. The separate confirmation on C is unchanged.
+
+## Reading the revised tables
+
+The paper and the CSV files define `dL = L_gamma - L0`. Tables 1 and 7
+use `100 dL / L0` (%). The selection and confirmation columns in
+`ten_screens.md` show the reduction, `-100 dL / L0` (%). For the Pythia-410m
+candidate above, Table 1 gives −0.070% on A and +0.041% on C. Table 7
+reports the confirmation interval on C. The selection interval on A
+appears in Appendix D.5 in nats.
+
+The archived checks use the table numbers of the 28 December draft.
+
+| Comparison | 28 December | Revised paper |
+|---|---|---|
+| R14 selections and confirmations | 1, 2, 9 | 1, 7 |
+| R8 on FineWeb-Edu | 3 | 2 |
+| GPT-2 Large reference pipeline (Appendix F.2) | 14 | 12 |
+
 ## Files
 
 | File | What |
@@ -45,7 +76,7 @@ here and every analysis script take `dL`, `KL` and `D_rep` from the records and
 | `ceff.csv` | one row per model: parameter share, latency, `C_eff`, the latency files behind it |
 | `<experiment>/<screen>.csv` | one file per screen, one row per grid point: position, gamma, `dL`, `dL` in % of `L0`, `KL`, `D_rep`, `C_eff`, `J`, feasible |
 | `summary.csv` | one row per screen: gates kept, smallest `J` and smallest shortfall with their cells, the source file |
-| `constructions.csv` | the ten screens that hold every construction: best cell of each, with its interval (the paper's Tables 1, 2 and 9, in sample) |
+| `constructions.csv` | the 44 R14 selections on the ten screens, with their descriptive intervals in nats |
 | `confirmation.csv` | the cells evaluated once on a confirmation pool: R1b, the loss-only cells of R8, the 44 cells of R14 |
 | `pairs.csv` | R14: paired differences between the best cells of two constructions on the same batches |
 | `ten_screens.md` | the ten-screen comparison as tables |
