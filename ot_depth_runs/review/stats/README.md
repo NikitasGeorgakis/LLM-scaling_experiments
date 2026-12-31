@@ -1,9 +1,9 @@
 # review/stats — CPU-only checks (December 2026)
 
-No GPU and no new model evaluation: every number below is recomputed from
-result files already in this repository. `C_eff` is that of
-`../../results/ceff.csv`. The *full-grid screens* are the 56 screens of R1,
-R2, R3, R4 and R4b.
+These CPU analyses use saved model evaluations. The extended pipeline uses
+`../../results/ceff.csv` for the cost proxy. The reference accuracy power
+model uses the Stage B costs in the task records. The *full-grid screens*
+are the 56 screens of R1, R2, R3, R4 and R4b.
 
 ## 1. Pool A in the Pythia selection batches (packcheck)
 
@@ -44,35 +44,42 @@ print(n)   # expected 182967
 
 ## 2. E6a power (`power_exact_e6a.py`, `power_fixed_seed.py`, `power_sim_e6a.py`)
 
-Run with:
+From `ot_depth_runs/review/stats/`, with a temporary output directory, run
 
+```bash
+W=$(mktemp -d)
+python3 power_exact_e6a.py ../../../otbli/results "$W/power_exact_e6a.json"
+python3 power_fixed_seed.py ../../../otbli/results "$W/power_exact_e6a.json"
+python3 power_sim_e6a.py ../../../otbli/results "$W/power_sim_e6a.json"
 ```
-python3 power_exact_e6a.py otbli/results power_exact_e6a.json
-python3 power_fixed_seed.py otbli/results power_exact_e6a.json > outputs/power_fixed_seed.txt
-python3 power_sim_e6a.py otbli/results power_sim_e6a.json
-```
 
-The paper gives the values of `power_exact_e6a.py`, which sums over the
-distribution of the answers gained and lost and uses the bootstrap interval of
-the rule. It makes two simplifications. The resamples are drawn afresh for every
-set of answers, whereas the rule draws them with a fixed seed, and the base
-accuracy in the threshold of the selection stays at its measured value, whereas
-the rule takes it from the selection half at hand. `power_fixed_seed.py` removes
-both by simulation, for S1 at the measured discordance and with 1,000,000 sets of
-answers per model: 0.7505 for 410m and 0.6419 for 1b, against the exact 0.7505 and
-0.6374. Either way the values of the paper are 0.75 and 0.64.
+Despite the historical filename, `power_exact_e6a.py` computes numerical
+estimates. It sums over counts of answers gained and lost for one assumed-
+feasible copy under independent questions. It holds selection accuracy
+at its measured baseline in the threshold and models fresh bootstrap draws
+at confirmation. The calculation also makes the numerical approximations
+listed below. Under S1 with the pooled discordance, the resulting power is
+0.7505 for 410m and 0.6374 for 1b. Using 1,000,000 simulated answer sets per
+model, `power_fixed_seed.py` estimates the effects of using a variable
+selection baseline and the fixed bootstrap seed. The corresponding estimates
+are 0.7505 and 0.6419.
 
-**Effect size.** Eyal et al. (2025) report relative changes of +8.8 %, i.e.
-(dup − base)/base. Applied to the E6a base accuracies:
+**Effect size.** We apply a hypothetical relative gain of 8.8% to the
+measured baseline accuracies, using the convention (dup − base)/base of
+Eyal et al. (2025). All means use the 2,771 questions, with a zero gain on
+the four controls in S1.
 
 | Scenario | 410m | 1b |
 |---|---|---|
 | S1: BigBench tasks only, pooled over 2771 questions | +2.24 pt | +2.42 pt |
 | S2: all 14 tasks | +3.80 pt | +4.04 pt |
 
-**Rule.** As in `otbli/otbli/task_protocol.py`:
-- Selection: mean gain above 1 point and above the efficiency term of J.
-- Confirmation: mean gain above 1 point and bootstrap CI₉₅ lower bound above 0.
+**Rule used in the power model.** Selection requires a mean gain above
+one percentage point and above the efficiency term expressed in accuracy
+points. Confirmation requires a mean gain above one percentage point and a
+positive lower endpoint of the paired 95% percentile interval. The power
+model omits the candidate search and assumes feasibility. In particular,
+it does not estimate power to pass the KL and drift checks.
 
 **Discordance** (fraction of answers whose correctness changes) at γ = 1, from the
 E6a paired vectors: 410m 0.0939 and 0.0830 (mean 0.0884); 1b 0.1343 and
@@ -90,11 +97,11 @@ The confirmation half alone accepts about 2.3 %.
 
 `power_sim_e6a.py` estimates the same probabilities from 20,000 trials with the
 normal approximation to the bootstrap interval, and gives 0.764 and 0.647 under
-S1. The exact values with that approximation are 0.762 and 0.648. The
+S1. The numerical sums with that approximation give 0.762 and 0.648. The
 approximation accepts about half of the cases in which the lower end of the
 bootstrap interval is exactly zero; the rule accepts none of them.
 
-**Direct evidence.** At γ = 1 (full duplication, the setting of Eyal et al.),
+**Direct evidence.** At γ = 1 (full block duplication in our implementation),
 the Stage-A selection-half CI₉₅ upper bounds are:
 
 | Model | Blocks | Upper bounds (points) |
@@ -105,6 +112,37 @@ the Stage-A selection-half CI₉₅ upper bounds are:
 Every one is below the derived gain of +2.2–2.4 points.
 
 The code reports McNemar's one-sided test alongside; it is not part of the rule.
+
+**F.3 sensitivity for a fixed hypothetical copy.** From the repository root run
+
+```
+python3 -I ot_depth_runs/review/stats/power_sensitivity.py ot_depth_runs
+```
+
+This CPU check requires NumPy and SciPy. Compare the output with
+[`outputs/power_sensitivity.txt`](outputs/power_sensitivity.txt).
+It uses the paired accuracy differences at full duplication for the two Stage B
+blocks of each model. Within each task the discordance rate is the fraction of
+questions whose correctness changed, averaged over the two blocks. The paired
+vectors follow the sorted task names in `otbli/otbli/tasks.py`. For S1 the
+hypothesised net gain is 8.8% of baseline accuracy on each BigBench task
+and zero on the four controls. Each rate is raised to at least that gain.
+
+| Assumed discordance | 410m | 1b |
+|---|---:|---:|
+| Uniform, measured across tasks | 0.750513 | 0.637368 |
+| Uniform, 20% | 0.385271 | 0.425714 |
+| Task-specific (9.45008% and 13.05441% pooled by selection counts) | 0.719726 | 0.613849 |
+
+These are numerical probabilities of both selection and confirmation for
+one assumed-feasible candidate under independent questions. They do not
+measure power for OT-BLI or the full search. The script checks both uniform
+cases against `power_exact_e6a.json`. It follows the numerical conventions of
+`power_exact_e6a.py`, holding baseline accuracy fixed in the selection threshold
+and modelling fresh bootstrap draws for confirmation. The calculation truncates
+gain/loss counts below 420, omits binomial masses at or below 1e-18, approximates
+the interpolated percentile decision by a count threshold and uses a normal
+decision when the absolute normal lower endpoint is at least 0.012.
 
 ## 3. Retention vs efficiency weight (`price_sensitivity.py`, `../../figures/make_price_figure.py`)
 
@@ -163,11 +201,13 @@ and `outputs/r5_paired_contrasts.txt`.
 
 ## 5. Grid points and the price of the block (`count_points.py`)
 
-Since KL and D_rep are non-negative, a gate can be retained only where
--dL/L0 exceeds 0.5 C_eff + 0.01 gamma^2, the price of the block plus the
-charge on the gate; the scripts and the table call this sum the price. The
-script counts the grid points (position, gamma > 0) at which the extended
-pipeline applied the rule, and those above that price:
+In exact arithmetic KL and D_rep are non-negative. A necessary
+condition for retention is `−ΔL/(L0 + 1e−8) > 0.5 C_eff + 0.01 gamma^2`.
+For comparison the saved summaries use `L0` in the denominator. Some
+float32 estimates of KL are slightly negative. Neither difference changed
+a decision. The table counts positive-gate records in the extended
+pipeline, including repeated settings. It compares each observed relative
+reduction to the compute and gate charges alone.
 
 | Screens | Grid points | Above the price | Largest gain/price |
 |---|---|---|---|
@@ -221,8 +261,8 @@ Output: `outputs/terms_of_J.txt`.
 
 ## 8. Other numbers of the paper (`paper_numbers.py`)
 
-The script recomputes these numbers from the stored files and compares each with
-the value in the paper. No other script prints most of them:
+The script recomputes quantities from the stored files. Some output labels
+and diagnostics refer to earlier drafts.
 
 | What | From |
 |---|---|
@@ -231,37 +271,42 @@ the value in the paper. No other script prints most of them:
 | The full-grid screens that repeat cells of another one, and the shortfalls and verdicts without them | `../../results/summary.csv`, `../../results/R1/` to `R4b/` |
 | `C_eff` relative to the base model instead of the expanded one, and the `C_eff` that the screens recorded: what would change with each | `../../results/ceff.csv`, the stored records of R1-R5, R8 and R10-R13 |
 | Two confirmation pools in blocks of four batches: the longest document, and the documents that cross the boundaries of the blocks | `../../runs/r9/pool_tokens/` |
-| Llama-3.2-1B: number of grid points, the copy out of sample, distance of the fused projections from half the next block in both OT-DUS arms | `../../runs/r8/`, `../r8/results/r8_cells.csv` |
+| Llama-3.2-1B grid counts and the copy on the confirmation pool | `../../runs/r8/`, `../r8/results/r8_cells.csv` |
 | GPT-2 Large, position 11, pool A: interval of the largest reduction of `copy_next` | `../r345/r345_results.tgz` |
 | Pythia: largest reductions on pools H and D; 529 distinct cells, all raising the loss at gamma = 1; their median per model on H | `../r345/r345_results.tgz`, `../r4b_r1b/r4b_r1b_results.tgz` |
 | The barycenter on pools A, D, E and H: GPT-2 Large at positions 11, 16, 17 and 18, the base losses on H and D, the rank correlations between pools for Pythia-410m and -1.4b, the slope at position 5 of Pythia-410m | `../../runs/`, the same two archives |
 | Pool A: the best cells of Pythia by kind of batch and by kind of text; the loss changes of GPT-2 Large in the two pipelines | `../../runs/`, `../../../otbli/results/small_gamma_gpt2_full/`, the same two archives |
-| Trajectory test: exact one-sided p-values | `../../figures/data/trajectory.csv` |
+| Trajectory analysis, descriptive inclusive upper tails under uniform permutations (0.978 for R3 and 0.997 for T) | `../../figures/data/trajectory.csv` |
 | E6: thresholds in accuracy points, KL and drift at gamma = 1, share of MMLU in the standard suite | `power_exact_e6a.json`, `../../../otbli/results/` |
 
 Output: `paper_numbers.json` and `outputs/paper_numbers.txt`.
 
 ## 9. Interval counts and multiplicity (`interval_counts.py`, `multiplicity.py`)
 
-`interval_counts.py` decides every count of 95 % intervals below or above zero in
-the paper from the exact distribution of the resampled mean, a convolution, so that
-no count depends on a seed. The two block intervals of the paper are exact in the same
-way; `../r8/analysis/dependence_sensitivity.py` samples them.
+`interval_counts.py` classifies percentile intervals relative to zero
+by numerical convolution. Rounding differences down to a grid of spacing
+h shifts any resampled mean by at most h, giving quantile bounds up to
+numerical error. Grid refinement resolves the classifications without
+Monte Carlo variation. The same method gives the two block intervals.
+`../r8/analysis/dependence_sensitivity.py` estimates them by resampling.
 
 `multiplicity.py` uses 10,000,000 joint batch resamples per family.
-For R8 (Appendix C.2), the one-sided simultaneous 95% lower bounds use
+For R8 (Appendix C.2), the approximate one-sided simultaneous 95%
+lower bounds treat batches as independent units and use
 the 750 fixed positive-gate points on each pool separately. The script
 reads the five `screen.npz` files per pool and checks that the 25 batches
 match across constructions. The 90 additional points in `refine.npz`
 come from positions chosen using the same FineWeb-Edu batches. The
-selection step still considers all 840 points and sends the chosen
-candidates to the independent confirmation pool.
+loss-only search considers all 840 points and the selected candidates
+are evaluated on a separate FineWeb-Edu pool.
 
 For FineWeb-Edu the 95th percentile of the maximum centred, re-studentised
 statistic is 4.079. The smallest lower bound on ΔL is −4.46 × 10⁻⁴ nats,
 above the loss margin of −0.001 nats. The exploratory analysis on H
 uses the same 750-point design and no refinement. The smallest bound
-there is above −0.027% of base loss.
+there is above −0.027% of observed base loss. H served for exploratory
+selection. R14 evaluated the candidates chosen on H on pool H′. Section 10
+examines the sensitivity of the FineWeb-Edu bounds to grouping batches.
 
 For the GPT-2 Large max-t tests on pools A, D and E (revised Table 6),
 `../../run_maxt.py` does the same correction with 10,000,000 other resamples
@@ -278,6 +323,41 @@ in the first and 0.0503 in the second, with a standard error of 0.00007.
 
 Output: `outputs/interval_counts.txt` and `outputs/multiplicity.txt`.
 
+## 10. Post hoc sensitivity checks
+
+From `ot_depth_runs/`, run
+
+    python3 -I review/stats/sensitivity_checks.py .
+
+The script reads the R8 arrays and summaries, the R14 archive, the CSVs in
+`results/` and the two standard-suite reports in `../otbli/results/`. The
+captured output in `outputs/sensitivity_checks.txt` uses Python 3.12.16,
+NumPy 2.3.5 and SciPy 1.17.0. The default run checks the values reported in the revised paper.
+Use `--draws 0` for a quick check without the R8 bootstrap.
+
+- **R8.** Resample the same units jointly across the 750 fixed FineWeb-Edu
+  points, resetting seed 0 for each case. Compare individual batches with
+  adjacent pairs on the first and last 24 batches (500,000 draws per case).
+  For all 25 batches, resample 12 pairs and a singleton at either end
+  (200,000 draws per case), recomputing the ratio of sums and its
+  cluster-level standard error on each draw. The numbers of lower bounds
+  at or below −0.001 nats are 0 versus 7, 0 versus 3 and 1 versus 2,
+  respectively. With few groups, re-studentisation can be unstable.
+  A separate, deterministic check averages each point's k smallest observed
+  differences. Over all 840 FineWeb-Edu points, every equally weighted
+  subset of at least three distinct observed batches misses the margin.
+  This statement is conditional on the recorded points and batches.
+- **R14.** Recompute the 44 cell intervals with paired denominators and
+  the original seeds, then assess all 78 contrasts using convolution with
+  rounding bounds. The paper's pointwise criterion is met by 23 contrasts,
+  and 20 meet the criterion using percentile tails 0.025/78. The counts
+  agree for batches and for ten consecutive groups of four. These exploratory
+  checks do not supply a finite-sample coverage guarantee.
+- **Cost and accuracy.** A hypothetical tied copy removes only the memory
+  and parameter charges, holding the FLOP proxy and measured latency fixed.
+  No copy wins under this sensitivity. MMLU accuracy pools correct answers
+  across all 57 subjects, weighted by question count.
+
 ## Reproducing from this repository
 
 The scripts read run outputs only. The re-run outputs are stored as
@@ -292,6 +372,8 @@ archives; unpack them into one working directory (bash, from
         tar xzf "review/$r/${r}_results.tgz" -C "$W/${r}_extract"
     done
 
+    python3 -I review/stats/power_sensitivity.py .
+    python3 -I review/stats/sensitivity_checks.py .
     python3 review/stats/power_exact_e6a.py ../otbli/results "$W/power_exact_e6a.json"
     python3 review/stats/power_fixed_seed.py ../otbli/results "$W/power_exact_e6a.json"
     python3 review/stats/power_sim_e6a.py ../otbli/results "$W/power_sim_e6a.json"
@@ -308,13 +390,9 @@ archives; unpack them into one working directory (bash, from
     python3 -I review/stats/multiplicity.py ..      # a few minutes
     python3 positive_control_extended.py      # torch must be importable
 
-Checked in December 2026 with Python 3.13, NumPy 2.6.0 and SciPy 1.18.1:
-these commands reproduce exactly the stored files of this directory
-(`power_exact_e6a.json`, `power_sim_e6a.json`, `price_sensitivity.json`,
-`constants_sensitivity.json`, `paper_numbers.json` and the texts in
-`outputs/`), `../r2/r2_summary.csv` and
-`../../positive_control_extended_output.txt`. The same holds for
-`../../results/make_results.py`, for `../../figures/make_figures.py` (the files
-in `../../figures/data/`), for the text outputs of `../r8/analysis/` and
-`../r9/analysis/`, and for `../r8/analyze_r8.py` apart from its time stamp and
-the figures that it draws if matplotlib is installed.
+The earlier reproducibility record lists Python 3.13, NumPy 2.6.0 and
+SciPy 1.18.1 for the original analyses. The two post hoc checks
+(`power_sensitivity.py` and `sensitivity_checks.py`) were run with
+Python 3.12.16, NumPy 2.3.5 and SciPy 1.17.0. Compare the reported
+statistics with their corresponding outputs. Software versions, rounding
+and output paths can affect the text and the last digits.

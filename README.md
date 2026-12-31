@@ -7,12 +7,24 @@ Optimal-Transport Barycentric Layer Insertion*
 
 The paper asks whether a pretrained language model can be made deeper,
 without any training, by inserting a new block between two adjacent frozen
-ones. The block enters through a residual gate
-`G_{m,gamma}(h) = (1 - gamma) h + gamma G_m(h)`, whose `gamma = 0` endpoint
-recovers the base model bit-exactly. The gate value is chosen by a
-pre-specified objective `J` that charges the inserted block for its compute
-(constants: `GateConfig` in `otbli/otbli/config.py`), with a materiality
-margin of 1e-3 nats, and is confirmed once on a disjoint pool.
+ones. The residual gate is
+`G_{m,gamma}(h) = (1 - gamma) h + gamma G_m(h)`. At `gamma = 0`
+the map is the identity in exact arithmetic. Deployment at zero omits the
+inserted block. The screening wrapper evaluates its update even at zero,
+so non-finite values can propagate. The `torch.equal` check in
+`run_screen.py` covers the logits on the first batch for `copy_next`
+at the first screened position.
+
+For loss screens, `ΔL = L_inserted − L_base` in nats per token.
+At each position the rule minimises `J` over feasible gates including
+zero, breaking ties in favour of the smaller gate. Feasibility requires
+`ΔL ≤ 0` and bounds on KL, representation drift and cost
+(`GateConfig` in `otbli/otbli/config.py`). A positive winner is retained
+only if `ΔL < −0.001`. The protocol then calls for a single evaluation on
+a separate pool. Fixed-gate and loss-only evaluations are reported
+separately. The GPT-2 reference caches A and B cover disjoint token
+ranges, but one source document spans their boundary. The padded files
+also contain two records in common.
 
 ## Start here
 
@@ -30,75 +42,100 @@ paper.
 
 ## Results in brief
 
-- **No gate is retained.** Under `J` the selected gate is `gamma* = 0` in
-  every screen: GPT-2 Large, TinyLlama-1.1B, Mistral-7B, Pythia 410m to 2.8b
-  (also over nine training checkpoints) and Llama-3.2-1B; every insertion
-  position (for TinyLlama-1.1B and Mistral-7B, the two positions that the
-  two-stage screen ranks first); five constructions and a random control;
-  Pile training and validation text, OpenWebText, WikiText-103 and
-  post-cutoff web text; downstream accuracy; also when the gate is screened
-  up to `gamma = 1`.
-- **A fixed-gate confirmation.** In R1b, copying the final GPT-2 Large
-  block at the pre-specified gate of 0.1 changed the loss by −0.284% on
-  fresh text (one-sided p = 0.0003). Breaking even would have required
-  a reduction 4.8 times as large. Across the 17,177 positive-gate evaluations
-  of the extended pipeline, no reduction exceeded the price of the block
-  plus the charge on the gate, `0.5 C_eff + 0.01 gamma^2` of `L0`.
-- **Every construction on ten screens (R10-R14, December 2026).** In sample
-  the copy of the next block lowers the loss most on the GPT-2 Large and
-  Llama-3.2-1B screens. The exact midpoint gives the largest reduction for
-  Pythia-410m and the entropic iteration for the other three Pythia sizes.
-  On fresh text the chosen cells lower loss for GPT-2 Large (the copy
-  most, by 0.35–0.73%), raise it for Pythia and change it by less than
-  0.008% for Llama-3.2-1B. None of the 44 cells would be retained
-  (`ot_depth_runs/results/ten_screens.md`).
-- **R8 on Llama-3.2-1B.** None of the five constructions, including
-  the released OT-DUS alignment of Cao, Wang and Aletras, retained a
-  positive gate. The largest observed loss reductions on the selection
-  pools were approximately 0.0061% on FineWeb-Edu and 0.011% on Pile
-  validation text (H). Each pool has 750 fixed points across five
-  constructions, 15 positions and ten positive gates. The approximate
-  simultaneous 95% lower bounds on the loss change apply to those points
-  separately on each pool. The smallest bound was −4.46 × 10⁻⁴ nats on
-  FineWeb-Edu and remained above −0.027% of base loss on H. The 90 extra
-  FineWeb-Edu points depend on the selection data. They remain eligible
-  for selection and independent confirmation, outside the simultaneous
-  bounds. See [the calculation](ot_depth_runs/review/stats/multiplicity.py)
-  and [its output](ot_depth_runs/review/stats/outputs/multiplicity.txt).
-- **Trajectory test** (time-stamped analysis plan, Pythia-410m): as written
-  (R3), Kendall's tau = -0.50, exact one-sided p = 0.98; the hypothesis is
-  not supported. The first execution, which selected positions at
-  `gamma = 0.1` instead of `gamma = 1`, gave tau = -0.667, p = 0.997. (The
-  script of the plan prints 0.96 and 0.994, which leave out the probability
-  of the observed tau; the exact values are those of
-  `ot_depth_runs/figures/make_figures.py`.)
-- **R9, item 1 (exploratory, December 2026).** The "barycenter" of the
-  screens is an entropic iteration started from the index-wise average of
-  the two layers. At six cells in four models its value of the barycenter
-  objective is 33-48 % above the minimum, and its output depends on how the
-  units are numbered. No verdict depends on this: renumbered,
-  order-independent and exact versions all give `J > 0` and loss reductions
-  of the same order, and the exact barycenter (`hard_ot`) is no better
-  (`ot_depth_runs/review/r9/README.md`).
-- **R9, item 2 (exploratory, December 2026).** In R8 some transport plans of
-  the OT-DUS arms stopped with a numerical error, one of them at the position
-  where the released alignment has its largest reduction on FineWeb-Edu. With
-  a stable solver every plan converges, and at that position both arms again
-  select `gamma = 0`. A block made of exactly half of the next block's
-  projections gives the losses of the released alignment to within 0.0008 %
-  of the base loss, at every position and gate.
-- **R9, items 3 and 4 (exploratory, December 2026).** KL and drift measured
-  on every batch instead of the first change no verdict (`J > 0` at every
-  gate), but the break-even multipliers of the efficiency weight move (pool D
-  0.10 to 0.24, out of sample 0.14 to 0.10). The tokens that a screen
-  evaluates on a Pile pool come from 51-259 documents, a few of which
-  dominate: pool H is about half one Gutenberg book, pool D 41 % PubMed
-  Central.
+- **No positive gate was retained under `J`.** The extended pipeline
+  recorded 17,177 positive-gate evaluations across 130 result files
+  (14,479 distinct keys, some sharing batches). The minimum `J` was
+  +0.01002 in the 11,920 complete rows. In the other 5,257 rows the
+  minimum analytical lower bound was +0.00866. Even before KL and drift,
+  no observed reduction covered the compute and gate charges. The
+  reference screens, including downstream accuracy on copied blocks,
+  also retained no positive gate.
+- **Fixed gate (R1b).** Copying the final GPT-2 Large block at `gamma = 0.1`
+  changed the loss by −0.284% on pool C (descriptive one-sided paired
+  test, p = 0.0003). Breaking even under `J` would have required a
+  reduction 4.8 times as large. A separate sensitivity check removed the
+  memory and parameter charges for all 1,325 extended `copy_next` rows,
+  holding the FLOP proxy and latency fixed. No copy won at this hypothetical
+  price.
+- **Ten model–pool comparisons (R10–R14).** On the feasible positive gates
+  of the standard grid, the lowest selection loss came from the copy on GPT-2 Large and Llama-3.2-1B, the exact midpoint
+  on Pythia-410m and the entropic iteration on the other Pythia sizes.
+  R14 evaluated 44 selected cells (41 distinct confirmation settings)
+  on the confirmation pools. This included reuse of C after R1b.
+  All 44 confirmation scores were positive at the specified price.
+  For Pythia-410m on A, the entropic selection mean and descriptive
+  95% interval use the same 25 batches from R3 at step 143000
+  (−0.00158760 nats, interval [−0.00230674, −0.000863367]).
+  Of 78 planned paired contrasts (77 distinct difference vectors), 23 had
+  both an absolute mean difference of at least 0.001 nats and a pointwise
+  95% interval excluding zero. With percentile tails of 0.025/78 in a
+  post hoc check, 20 met both criteria. For exact versus entropic the
+  counts were 5/10 and 3/10. Grouping the 40 batches in consecutive
+  fours preserved these counts. With either choice of tails, 19 of the
+  78 intervals lay wholly outside [−0.001, 0.001] nats. Joint resampling
+  of the numerator and base loss left the classification relative to
+  zero unchanged for all 44 cell intervals. See the
+  [cell results](ot_depth_runs/results/ten_screens.md).
+- **Llama-3.2-1B (R8).** The five constructions included two OT-DUS
+  variants evaluated before training with projection zeroing disabled.
+  The variants share five plans. The gate and up plans are recomputed
+  after normalising the output map, qualifying the wording of R8 §4.
+  The largest observed loss reductions were approximately 0.0061% on
+  FineWeb-Edu and 0.011% on Pile validation text (H). H was exploratory
+  selection data. On H′ in the later R14 evaluation, none of the paired
+  contrasts met both criteria.
+- **R8 uncertainty.** Each pool had 750 fixed points (five constructions,
+  15 positions and ten positive gates). The 90 additional adaptive points
+  on FineWeb-Edu entered selection but lay outside the simultaneous bounds.
+  Resampling batches as independent units on each pool separately gave
+  approximate one-sided simultaneous 95% lower bounds on ΔL. The minimum
+  was −4.46 × 10⁻⁴ nats on FineWeb-Edu and above −0.027% of observed base
+  loss on H. See the [calculation](ot_depth_runs/review/stats/multiplicity.py)
+  and [output](ot_depth_runs/review/stats/outputs/multiplicity.txt).
+  With 12 adjacent pairs and a singleton first or last on FineWeb-Edu,
+  one or two bounds respectively fell below −0.001 nats. Estimates can be
+  unstable with so few groups. For all 840 recorded points, every equally
+  weighted subset of at least three distinct observed batches had mean
+  ΔL above −0.001 nats. This last statement concerns the observed sample.
+- **Trajectory (Pythia-410m).** Position selection by ΔL at `gamma = 1`
+  as planned (R3) gave Kendall's tau = −0.500 and `q_perm = 0.978`.
+  The first execution (T) selected at `gamma = 0.1` and gave tau = −0.667
+  and `q_perm = 0.997`. These are descriptive inclusive upper tails under
+  uniform permutations. The nine checkpoints share a training trajectory
+  and evaluation batches, so exchangeability is unverified. The original
+  plan script omits ties (0.962 and 0.994). The inclusive calculation is
+  in `ot_depth_runs/figures/make_figures.py`.
+- **Construction diagnostics (R9, item 1).** The finite entropic iteration
+  starts from the index-wise average of unit descriptors. In six cells
+  across four models, its final unregularised objective exceeded the
+  initial value and was 33–48% above the minimum. Renumbering units
+  changed its output. The tested variants all gave `J > 0` at positive
+  gates. On SwiGLU, both transport methods normalise the up projection
+  with compensating down rescaling. The `naive` baseline averages raw
+  weights, so the comparison also reflects normalisation.
+- **Convergence (R9, item 2).** Some OT-DUS plans had numerical failures
+  at positions 0, 5, 6 and 14. Recomputing plans at these four positions
+  in double precision in the log domain gave convergence. Loss was
+  re-evaluated only at position 6 on the FineWeb-Edu selection pool.
+  Both variants again selected gate zero. The results on H and H′ for the
+  aligned variant at position 6 use the original solver output.
+- **Exploratory checks (R9, items 3 and 4).** Measuring KL and drift on
+  every batch instead of the first left `J > 0` at every tested positive
+  gate. The break-even multipliers of the efficiency weight moved from
+  0.10 to 0.24 on D and from 0.14 to 0.10 on C. The evaluated Pile tokens
+  came from 51–259 documents per sample. About half of H came from one
+  Gutenberg book and 41% of D from PubMed Central.
+
+The [post hoc checks](ot_depth_runs/review/stats/sensitivity_checks.py)
+and [recorded output](ot_depth_runs/review/stats/outputs/sensitivity_checks.txt)
+cover the R8 resampling and subset analyses, R14 contrasts, cost sensitivity
+and pooled MMLU accuracy. The [statistics guide](ot_depth_runs/review/stats/README.md)
+also describes the fixed-copy power calculations.
 
 ## Layout
 
-- `otbli/` -- the reference implementation: unit atomization, entropic
-  free-support barycenter, gated insertion, the two-stage protocol, the
+- `otbli/` -- the reference implementation: unit atomization, a finite
+  entropic iteration, gated insertion, the two-stage protocol, the
   accuracy-domain variant (`otbli/otbli/task_protocol.py`) and the gate
   constants (`otbli/otbli/config.py`). Results of the reference screens and
   confirmations: `otbli/results/`. Its comments number sections and equations
@@ -107,9 +144,9 @@ paper.
 - `ot_depth_runs/` -- the extended pipeline (`otdepth.py`, `run_screen.py`,
   `run_final_pool.py`): experiments E1-E7, the positive control, the
   trajectory test, the re-runs (`review/`) and R8-R14.
-- `ot_depth_runs/results/` -- `C_eff` and `J` of every grid point of every
-  screen, computed from the stored records; every analysis reads `C_eff` from
-  here. The records of the runs are kept as the jobs wrote them. Some hold a
+- `ot_depth_runs/results/` -- `C_eff` and `J` (or a lower bound when
+  terms are missing) computed from the stored records. The records of the
+  runs are kept as the jobs wrote them. Some hold a
   `Ceff` of their own, whose latency term measures only timing noise and not the
   latency of the block; no analysis uses it.
 - `pythia_code/` -- a third, separately written implementation for Pythia,
@@ -128,10 +165,12 @@ paper.
   up to 1. The files of November 2026 call them re-runs.
 - *The ten screens*: the six models on their selection pools, GPT-2 Large on
   pools D, E and H, and Llama-3.2-1B on H, with every construction at every
-  position. R10-R13 complete them and R14 evaluates their best cells.
-- *Two computations of the barycenter*: `hard_ot` (exact) and `barycenter`
-  (by the entropic iteration, "Sinkhorn" in the tables). *Unmatched average*:
-  `naive`. *Copy of the next block*: `copy_next`.
+  position. R10-R13 complete them and R14 evaluates the cells picked by loss.
+- *Transport constructions*. `hard_ot` uses an optimal assignment to form
+  an exact midpoint. With ties, different optimal assignments may give
+  different midpoint measures. `barycenter` uses the finite entropic
+  iteration. The raw average is `naive` and the next-block copy is
+  `copy_next`.
 - *Experiments with the reference pipeline*: the two-stage screen of GPT-2
   Large, TinyLlama-1.1B and Mistral-7B, the constructions and loss-only
   candidates at (F12,F13), and downstream accuracy (E6a and E6b, E6 in the
@@ -139,17 +178,15 @@ paper.
 
 ## Where each result lives
 
-The first column gives the short name of each run; those of the screens are in
-the column *Screen* of the paper's Table 7. The numbers of each screen are in
-`ot_depth_runs/results/<name>/`, those of R1b and R14 in
-`ot_depth_runs/results/confirmation.csv`; the paths below hold the records and
-the code.
+The first column gives the short name of each run. Screen results are in
+`ot_depth_runs/results/<name>/`. R1b and R14 results are in
+`ot_depth_runs/results/confirmation.csv`.
 
 | In the paper | What | Where |
 |---|---|---|
-| All screens | `C_eff`, `J`, feasibility and verdict of every grid point; the ten-screen comparison (the paper's Tables 1, 2 and 9); the cells evaluated on confirmation pools | `ot_depth_runs/results/` (README, `make_results.py`, `ceff.csv`, `summary.csv`, `ten_screens.md`) |
+| All screens | `C_eff`, `J` or its lower bound, feasibility where recorded and verdicts, the ten-screen comparison and the cells evaluated on confirmation pools | `ot_depth_runs/results/` (README, `make_results.py`, `ceff.csv`, `summary.csv`, `ten_screens.md`) |
 | Reference pipeline: two-stage screen | GPT-2 Large, TinyLlama, Mistral-7B; matching diagnostic | `otbli/results/full_scale_*.json`, `otbli/results/*_allpos_corrected/`, `otbli/results/*_confirmation_*/` |
-| Reference pipeline: constructions at (F12,F13) | six constructions, one disjoint-pool evaluation each (loss-only candidates) | `otbli/results/gpt2_baseline_comparison/`, `otbli/results/gpt2_confirmation_f12_f13_g03/` |
+| Reference pipeline: constructions at (F12,F13) | six constructions, one separate-pool evaluation each (loss-only candidates) | `otbli/results/gpt2_baseline_comparison/`, `otbli/results/gpt2_confirmation_f12_f13_g03/` |
 | Cross-check | reference vs. extended pipeline | `otbli/results/crosscheck/`, `ot_depth_runs/runs/calibration_gpt2_v2/` |
 | E1 | four constructions at (F12,F13) | `ot_depth_runs/build_locked_gpt2.py`; output captured in R5 |
 | E2 | Pythia 410m-2.8b, every position | `ot_depth_runs/runs/e2_pythia-*/` |
@@ -166,12 +203,12 @@ the code.
 | R4b, R1b | pool D and H screens; out-of-sample confirmation | `ot_depth_runs/review/r4b_r1b/` (outputs in `r4b_r1b_results.tgz`), `ot_depth_runs/review/r1b/PLAN.md` |
 | R6, R7 | job timeline; pool overlap | `ot_depth_runs/review/r6_r7/` |
 | R8 | Llama-3.2-1B and the OT-DUS alignment | `ot_depth_runs/review/r8/` (plan, results, analysis), `ot_depth_runs/runs/r8/`, `ot_depth_runs/r8_*.py`, `ot_depth_runs/run_screen_r8.py`, `ot_depth_runs/test_r8.py`, `ot_depth_runs/third_party/OpT-DeUS/` |
-| R9 | checks requested by an external review (exploratory); item 1: order dependence of the barycenter as run; item 2: the OT-DUS arms with converged plans, and half of the next block; item 3: KL and drift on every batch; item 4: composition of the evaluated tokens | `ot_depth_runs/review/r9/` (plan, run record, results, analysis), `ot_depth_runs/runs/r9/`, `ot_depth_runs/r9_*.py`, `ot_depth_runs/r9_*.sbatch`, `ot_depth_runs/r9_*.sh`, `ot_depth_runs/test_r9.py` |
+| R9 | checks requested by an external review (exploratory); item 1: order dependence of the barycenter as run; item 2: converged plans at four positions and loss at position 6 on FineWeb-Edu; item 3: KL and drift on every batch; item 4: composition of the evaluated tokens | `ot_depth_runs/review/r9/` (plan, run record, results, analysis), `ot_depth_runs/runs/r9/`, `ot_depth_runs/r9_*.py`, `ot_depth_runs/r9_*.sbatch`, `ot_depth_runs/r9_*.sh`, `ot_depth_runs/test_r9.py` |
 | R10, R11, R12, R13 | the grid points that complete the ten screens: `hard_ot` and `barycenter` (R10, R11), `naive` and `copy_next` (R12 for GPT-2 Large, R13 for Pythia) | `ot_depth_runs/review/r10/` to `ot_depth_runs/review/r13/` (plans; README in `r10/`; outputs in `r10_results.tgz` to `r13_results.tgz`), `ot_depth_runs/run_screen_r10.py`, `ot_depth_runs/r10_constructions.py`, `ot_depth_runs/test_r10.py`, job lists and scripts `ot_depth_runs/r10*` to `ot_depth_runs/r13*` |
 | R14 | the best cell of every construction on the ten screens, evaluated once on a confirmation pool | `ot_depth_runs/review/r14/` (plan; outputs in `r14_results.tgz`), `ot_depth_runs/oos_r14.py`, `ot_depth_runs/r14_cells.json`, job list and scripts `ot_depth_runs/r14*` |
 | Computational cost of one block | the latency of one block against the model without it, for `C_eff`: GPT-2 Large, Pythia-410m, Pythia-1.4b (R2); Pythia-1b, Pythia-2.8b, Llama-3.2-1B (December 2026) | `ot_depth_runs/results/ceff.csv`; `ot_depth_runs/review/r2/`; `ot_depth_runs/review/latency_extra/`, `ot_depth_runs/runs/latency_extra/`, `ot_depth_runs/measure_latency.py` |
 | Figures | 1, 2 and 4-6: shortfall, decomposition of `J`, gamma profiles, position profiles, trajectory; 3: price of compute; 7: R8 | `ot_depth_runs/figures/make_figures.py`; `ot_depth_runs/figures/make_price_figure.py`; `ot_depth_runs/figures/make_r8_figure.py` |
-| CPU-only checks | power of the downstream-accuracy test, price sensitivity, cross-pool transfer, paired contrasts; grid points above the price of the block plus the charge on the gate; the terms of `J` in the two pipelines; sensitivity to the other constants of `J`; the prices implied by scaling laws and other numbers of the paper; the counts of intervals below or above zero, without resampling; the corrections for multiplicity and the simultaneous bounds | `ot_depth_runs/review/stats/` (`power_exact_e6a.py`, `price_sensitivity.py`, `count_points.py`, `terms_of_J.py`, `constants_sensitivity.py`, `paper_numbers.py`, `interval_counts.py`, `multiplicity.py`; outputs in `outputs/`) |
+| CPU-only checks | power for a fixed feasible copy, R8 grouping and R14 multiplicity checks, price sensitivity, cross-pool transfer, paired contrasts; grid points above the price of the block plus the charge on the gate; the terms of `J` in the two pipelines; sensitivity to the other constants of `J`; the prices implied by scaling laws and other numbers of the paper; the counts of intervals below or above zero, without resampling; the corrections for multiplicity and the simultaneous bounds | `ot_depth_runs/review/stats/` (`power_exact_e6a.py`, `power_sensitivity.py`, `sensitivity_checks.py`, `price_sensitivity.py`, `count_points.py`, `terms_of_J.py`, `constants_sensitivity.py`, `paper_numbers.py`, `interval_counts.py`, `multiplicity.py`; outputs in `outputs/`) |
 
 ## Numbering in code comments
 
@@ -237,8 +274,8 @@ keep their hashes:
   items 3 and 4. The results of item 2, which ran on 15 December 2026, were
   added after tag `v2.3`.
 - Tag `v2.2` (15 December 2026): the changes to the paper after an external
-  review of 14 December 2026, with the exact one-sided Kendall p-value in the
-  figure script and a script that recomputes numbers of the paper from the
+  review of 14 December 2026, with the inclusive upper permutation tail for Kendall’s tau
+  in the figure script and a script that recomputes numbers of the paper from the
   files of this repository (now `ot_depth_runs/review/stats/paper_numbers.py`).
   R1-R14 used `otdepth.py` as it stands at this tag.
 - 18 December 2026 (`542a1ca`, not tagged): the scripts and outputs behind the
@@ -256,8 +293,8 @@ keep their hashes:
   committed after them. Each job recorded the SHA-256 of its plan and code, and
   the files committed here have those hashes (`ot_depth_runs/review/r10/README.md`).
   New tests of this code on small models (`ot_depth_runs/test_r10.py`), written
-  after the runs. The results of item 2 of R9. The exact power of the
-  downstream-accuracy test (`ot_depth_runs/review/stats/README.md`, Section 2);
+  after the runs. The results of item 2 of R9. Numerical power for a fixed
+  candidate in the downstream-accuracy test (`ot_depth_runs/review/stats/README.md`, Section 2);
   the counts of intervals without resampling and the corrections for multiplicity
   with 10,000,000 resamples (Section 9 there).
   Working notes and files that no result of the paper depends on were removed;
@@ -283,7 +320,8 @@ regenerated from the manifests.
 
 ## Reproducing
 
-All runs used SCITAS Kuma (EPFL), one H100 per job, float32.
+The model evaluations used SCITAS Kuma (EPFL), one H100 per job, with
+float32 model weights. R9 also used double precision for solver checks.
 
 - Environments: `otbli/requirements.txt` and `ot_depth_runs/requirements.txt`
   for the original runs. The re-runs and R8-R14 used PyTorch 2.14.1 and
@@ -301,7 +339,7 @@ All runs used SCITAS Kuma (EPFL), one H100 per job, float32.
   R10-R14 themselves were committed later: for these runs stay on `main` and
   restore the one shared file that has changed since, with
   `git checkout v2.2 -- ot_depth_runs/otdepth.py`.
-- `C_eff` and `J` of every screen: `python3 -I results/make_results.py --check`
+- `C_eff` and `J` or its lower bound for every screen: `python3 -I results/make_results.py --check`
   from `ot_depth_runs/` (NumPy only, under a minute).
 - The outputs of the re-runs and of R10-R14 are stored as archives.
   `ot_depth_runs/review/stats/README.md` shows how to unpack them and rerun

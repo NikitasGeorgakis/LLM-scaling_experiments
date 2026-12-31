@@ -1,31 +1,28 @@
 #!/usr/bin/env python3
-"""Power and false-positive rate of the accuracy rule of E6a, computed exactly.
+"""Numerical power and false-positive rates for a fixed E6a candidate.
 
-The model and the rule are those of power_sim_e6a.py, which draws 20,000 trials
-per setting and replaces the bootstrap interval of the confirmation by its
-normal approximation. Neither is needed:
+The historical filename refers to summing over the count distribution.
+The calculation assumes independent questions, independent halves and
+one feasible candidate. It does not model the search across candidates.
 
-  Counts. The rule depends on a half only through U and V, the numbers of
-  answers gained and lost. They are sums over the tasks of multinomial counts
-  with cell probabilities (D + Delta_t)/2 and (D - Delta_t)/2, so their joint
-  distribution is a convolution (taken with a discrete Fourier transform). The
-  two halves are independent.
+Counts. U and V are the numbers of answers gained and lost. For task t,
+the model uses discordance max(D, abs(gain_t)) and clips conditional
+probabilities to [0, 1]. The joint count distribution is computed by FFT
+convolution on a finite grid and restricted to 0 <= U,V < 420. The mass
+check is numerical.
 
-  Interval. The code (bootstrap_ci in otbli/otbli/metrics.py) takes the
-  percentile interval of 10,000 resamples. Given U and V, a resample has mean
-  at or below zero with a probability p* that is a sum of binomial terms, so
-  for resamples drawn afresh the number of such resamples is Bin(10,000, p*).
-  The lower end, the linear 2.5% quantile of the 10,000 means, is at or below
-  zero if that number exceeds 250 and above zero otherwise. (The one exception
-  is a gap of at least 40/n between the 250th and the 251st smallest mean; its
-  probability is negligible.)
+Confirmation. The lower percentile endpoint uses 10,000 bootstrap means.
+With fresh draws the number of nonpositive means is Bin(10,000, p*).
+We approximate a positive endpoint by at most 250 nonpositive draws,
+ignoring the interpolation edge case at 250. For material gains with
+abs(normal lower endpoint) < 0.012 we sum binomial terms for p*, omitting
+masses <= 1e-18. Elsewhere we keep the normal decision. The normal-only
+and one-sided McNemar alternatives are reported separately.
 
-Two simplifications, which power_fixed_seed.py removes: the code draws the
-resamples with a fixed seed, and it takes the base accuracy A0 of the selection
-threshold from the half at hand, which is held here at its measured value.
-
-The values with the normal approximation are kept next to the exact ones
-(p_conf_normal, power_normal); power_sim_e6a.json estimates them.
+The selection threshold holds A0 at the measured value. For S1 at the
+measured discordance, power_fixed_seed.py simulates a varying selection
+baseline and a fixed bootstrap seed. The simulation in power_sim_e6a.py
+uses a normal approximation to the interval.
 
 Usage: python3 power_exact_e6a.py <otbli/results> <output.json>
 """
@@ -38,7 +35,7 @@ from scipy import stats
 RES, OUT = sys.argv[1:3]
 REL, DELTA, LAM_EFF, EPS_EFF = 0.088, 0.01, 0.05, 0.10
 B, Z = 10000, 1.959964
-M = 420  # counts above M have probability below 1e-12 at every setting
+M = 420  # keep counts 0 through M-1 on each axis
 
 
 def load(model):
@@ -54,7 +51,7 @@ def load(model):
 
 
 def distribution(n_t, a0, gain, D):
-    """P(U = u, V = v) for u, v < M."""
+    """Numerical joint count probabilities for 0 <= u, v < M."""
     D = np.maximum(D, np.abs(gain))  # discordance cannot be below |gain|
     up = (1 - a0) * np.clip((D + gain) / (2 * (1 - a0)), 0, 1)
     down = a0 * np.clip((D - gain) / (2 * a0), 0, 1)
@@ -68,7 +65,7 @@ def distribution(n_t, a0, gain, D):
 
 
 def p_at_or_below_zero(u, v, n):
-    """Probability that a resample of n answers, u gained and v lost, has mean <= 0."""
+    """Approximate the probability of a nonpositive bootstrap mean given u and v."""
     k = np.arange(n + 1)
     pk = stats.binom.pmf(k, n, (u + v) / n)  # changed answers in the resample
     keep = pk > 1e-18
@@ -76,7 +73,7 @@ def p_at_or_below_zero(u, v, n):
 
 
 def confirmation(n):
-    """P(confirmed | U = u, V = v): the rule of the code, its normal approximation, the McNemar variant."""
+    """Conditional confirmation estimates for the bootstrap, normal and McNemar rules."""
     u, v = np.meshgrid(np.arange(M), np.arange(M), indexing="ij")
     mean = (u - v) / n
     lo = mean - Z * np.sqrt(((u + v) / n - mean**2) / (n - 1))

@@ -1,0 +1,56 @@
+GPT-2 Large A to C, copy, interval as % of base loss
+  fixed [-1.971532, -0.042533], joint [-1.837355, -0.045020]
+Changed interval signs with paired denominators: 0/44
+R14: 78 contrasts, 77 distinct vectors (GPT-2 Large A/E, entropic minus naive, repeated on C)
+Block size 1, tail 0.025000000: 23/78 pass, 19/78 intervals wholly outside [-delta,delta]
+  Exact vs entropic 5/10: gpt2-large_D, gpt2-large_H, pythia-1.4b_A, pythia-1b_A, pythia-2.8b_A
+Block size 1, tail 0.000320513: 20/78 pass, 19/78 intervals wholly outside [-delta,delta]
+  Exact vs entropic 3/10: pythia-1.4b_A, pythia-1b_A, pythia-2.8b_A
+Block size 4, tail 0.025000000: 23/78 pass, 19/78 intervals wholly outside [-delta,delta]
+  Exact vs entropic 5/10: gpt2-large_D, gpt2-large_H, pythia-1.4b_A, pythia-1b_A, pythia-2.8b_A
+Block size 4, tail 0.000320513: 20/78 pass, 19/78 intervals wholly outside [-delta,delta]
+  Exact vs entropic 3/10: pythia-1.4b_A, pythia-1b_A, pythia-2.8b_A
+Excluded by the adjusted tails at both block sizes:
+  gpt2-large_D: hard_ot minus barycenter
+  gpt2-large_H: barycenter minus naive
+  gpt2-large_H: hard_ot minus barycenter
+Positive-gate rows: 17177, 14479 distinct keys
+Minimum loss plus compute and gate charges: 0.000316931
+  full: 11920 rows, minimum 0.010022135
+  copy_next full: 1080 rows, max break-even q 0.207720, minimum tied score 0.003824184
+  bound: 5257 rows, minimum 0.008663341
+  copy_next bound: 245 rows, max break-even q 0.315136, minimum tied score 0.002465390
+Hypothetical tied-copy price multipliers (no new timing):
+  gpt2-large: 0.510033
+  llama-3.2-1b: 0.514413
+  pythia-1.4b: 0.516726
+  pythia-1b: 0.523236
+  pythia-2.8b: 0.511538
+  pythia-410m: 0.529542
+R8 FineWeb-Edu fixed, 750 points: fewest batches guaranteeing observed mean > -0.001 at every point: 2
+  k= 1, minimum -0.00112271309 nats at ('naive', 1, 0.1)
+  k= 2, minimum -0.00090563297 nats at ('copy_next', 5, 0.1)
+  k=20, minimum -0.00027163029 nats at ('copy_next', 5, 0.03)
+  k=25, minimum -0.00014523029 nats at ('copy_next', 7, 0.03)
+R8 FineWeb-Edu, 750 fixed points, seed 0 per case
+  first 24, group size 1, 500000 draws: c=4.136798, min -0.000438527 nats, lower bounds <= -delta: 0/750
+  first 24, group size 2, 500000 draws: c=7.059817, min -0.017161339 nats, lower bounds <= -delta: 7/750
+  last 24, group size 1, 500000 draws: c=4.140912, min -0.000471617 nats, lower bounds <= -delta: 0/750
+  last 24, group size 2, 500000 draws: c=6.160101, min -0.008914977 nats, lower bounds <= -delta: 3/750
+  all 25, singleton first, 200000 draws: c=5.875545, min -0.006280466 nats, lower bounds <= -delta: 1/750
+  all 25, singleton last, 200000 draws: c=6.326436, min -0.007978831 nats, lower bounds <= -delta: 2/750
+R8 FineWeb-Edu all, 840 points: fewest batches guaranteeing observed mean > -0.001 at every point: 3
+  k= 1, minimum -0.00119066238 nats at ('copy_next', 5, 0.075)
+  k= 2, minimum -0.00101351738 nats at ('copy_next', 5, 0.075)
+  k= 3, minimum -0.00094612439 nats at ('copy_next', 5, 0.075)
+  k=20, minimum -0.00027163029 nats at ('copy_next', 5, 0.03)
+  k=25, minimum -0.00014523029 nats at ('copy_next', 7, 0.03)
+R8 Pile H fixed, 750 points: fewest batches guaranteeing observed mean > -0.001 at every point: 6
+  k= 1, minimum -0.00265359879 nats at ('copy_next', 5, 0.1)
+  k= 5, minimum -0.00103645325 nats at ('copy_next', 5, 0.1)
+  k= 6, minimum -0.00093706449 nats at ('copy_next', 8, 0.03)
+  k=20, minimum -0.00038719475 nats at ('copy_next', 5, 0.03)
+  k=25, minimum -0.00027644396 nats at ('copy_next', 5, 0.03)
+MMLU pythia-410m: 2115/9183 = 23.03169%
+MMLU pythia-1b: 2144/9183 = 23.34749%
+All post hoc checks passed.

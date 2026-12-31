@@ -1,8 +1,9 @@
-"""Free-support entropic Wasserstein-2 barycenter of two empirical measures.
+"""Finite entropic iteration for a free-support barycenter of two measures.
 
-Solves eq. (3.17) by alternating between transport-plan updates (log-domain
-Sinkhorn) and support updates (eq. 3.18), exactly as used in Sections 5-6:
-tau = 1/2, eta_b = 0.05, 25 alternating rounds, 80 Sinkhorn iterations/round.
+Each round alternates log-domain Sinkhorn steps with a support update.
+Each transport cost is normalised separately at the current support.
+The reference runs use tau = 1/2, eta_b = 0.05, 25 rounds and 80 Sinkhorn
+iterations per plan. These settings provide no optimality guarantee.
 """
 import torch
 
@@ -14,16 +15,20 @@ def free_support_barycenter(X: torch.Tensor, Y: torch.Tensor, tau: float,
                             eta: float, n_rounds: int = 25,
                             n_sinkhorn: int = 80, tol: float = 0.0,
                             verbose: bool = False) -> torch.Tensor:
-    """Barycenter atoms Z of (1-tau) * mu_i + tau * mu_{i+1} in the W2 sense.
+    """Return m estimated support atoms for weights (1-tau, tau).
 
-    X : [m, d] atoms of mu_i     (uniform masses a = 1/m)
-    Y : [n, d] atoms of mu_{i+1} (uniform masses b = 1/n)
-    Support size n_b = m (the Pythia pairs have equal widths).
+    X and Y have shapes [m, d] and [n, d] with uniform masses and n >= m.
+    For equal widths the initial support is (1-tau) X + tau Y, pairing
+    the supplied descriptors by index. For n > m a random subset of m
+    rows of Y is used. In SwiGLU, averaging normalised descriptors can
+    differ from the raw parameter average used by the naive baseline.
 
-    Initialization: identity-pairing McCann interpolation
-    Z0 = (1-tau) X + tau Y — i.e. exactly the 'naive average' baseline —
-    which the alternating scheme then improves (Corollary 3.1: the barycenter
-    pairing cost never exceeds the identity-pairing cost).
+    The update divides by the weighted column masses of the two plans,
+    floored at 1e-30. The diagnostic used by verbose and tol is their
+    weighted transport cost before the update, excluding entropy. Neither
+    this diagnostic nor the unregularised barycenter objective is guaranteed
+    to decrease. The exact assignment comparison with the identity pairing
+    does not extend to this finite iteration.
     """
     m, n = X.shape[0], Y.shape[0]
     dev, dt = X.device, X.dtype

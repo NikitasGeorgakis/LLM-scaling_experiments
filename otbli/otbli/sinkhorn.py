@@ -1,10 +1,8 @@
-"""Entropy-regularized optimal transport in the log domain.
+"""Entropy-regularised optimal transport in the log domain.
 
-Implementation note (i) of Section 6.1: at LLM widths the naive Gibbs kernel
-exp(-C/eta) underflows to exact zero for typical inter-unit descriptor
-distances, so a log-domain Sinkhorn with cost normalization is required
-(Peyre & Cuturi, 2019). The entropic term is taken relative to the product
-coupling a (x) b, matching eq. (3.17).
+Direct evaluation of the Gibbs kernel can underflow for large costs.
+Log-domain updates reduce this risk. The final exponentiation can still
+round small entries to zero.
 """
 import torch
 
@@ -21,12 +19,16 @@ def pairwise_sq_dists(X: torch.Tensor, Y: torch.Tensor) -> torch.Tensor:
 @torch.no_grad()
 def sinkhorn_log(a: torch.Tensor, b: torch.Tensor, C: torch.Tensor,
                  eta: float, n_iters: int) -> torch.Tensor:
-    """Solve  min <P, C~> + eta * KL(P || a b^T)  s.t.  P 1 = a, P^T 1 = b,
-    where C~ = C / mean(C) (cost normalization keeps eta scale-free across
-    model widths; the barycenter support update (3.18) uses only the plan and
-    is unaffected by the rescaling).
+    """Approximate the entropic transport plan for positive probability vectors.
 
-    Returns the (dense) transport plan P.
+    For eta > 0 the target minimises <P, C~> + eta * KL(P || a b^T)
+    subject to P >= 0, P 1 = a and P^T 1 = b, with
+    C~ = C / max(mean(C), 1e-30). At fixed eta this normalisation
+    changes the effective regularisation in the original cost units.
+    It can change the plan and hence the subsequent support update.
+
+    Return the dense plan after n_iters iterations. No marginal-residual
+    test is applied.
     """
     scale = C.mean().clamp_min(1e-30)
     M = -(C / scale) / eta                          # log Gibbs kernel

@@ -29,7 +29,7 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.46, 2.35))
 for ax in (ax1, ax2):
     ax.axvspan(6.5, 14.5, color="#f1f0ec", lw=0, zorder=0)
     ax.grid(axis="y", color="#e2e1dc", lw=0.4, zorder=1)
-    ax.set_xlabel("insertion position i (new block between i+1 and i+2)")
+    ax.set_xlabel("insertion position (0: between blocks 1 and 2)")
     ax.set_xticks(range(0, 15, 2))
     ax.set_xlim(-0.6, 14.6)
 
@@ -62,7 +62,7 @@ ax1.text(7.0, 210, "upper half", fontsize=6, color="#52514e", va="top")
 ax2.axhline(0, color="#8a8984", lw=0.6, zorder=2)
 ax2.set_ylim(-17, 2)
 ax2.set_ylabel(r"$\Delta L$ ($10^{-5}$ nats)")
-ax2.set_title(r"(b) largest reduction at any gate $\gamma>0$", loc="left", fontsize=7)
+ax2.set_title(r"(b) minimum loss change over gates $\gamma>0$", loc="left", fontsize=7)
 ax2.text(-0.3, -15.8, r"materiality margin $\delta=100\times10^{-5}$ nats (off scale)",
          fontsize=6, color="#52514e")
 

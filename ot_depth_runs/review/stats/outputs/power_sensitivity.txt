@@ -1,0 +1,10 @@
+pythia-410m  selection threshold 1.0000 percentage points
+  Measured discordance by task: 0.0% to 23.5%
+  pooled       D_sel=8.84477%  select=0.943967  confirm=0.795062  both=0.750513
+  uniform 20%  D_sel=20.00000%  select=0.853397  confirm=0.451456  both=0.385271
+  by task      D_sel=9.45008%  select=0.937718  confirm=0.767530  both=0.719726
+pythia-1b  selection threshold 1.2632 percentage points
+  Measured discordance by task: 0.0% to 33.0%
+  pooled       D_sel=12.41877%  select=0.889315  confirm=0.716695  both=0.637368
+  uniform 20%  D_sel=20.00000%  select=0.831849  confirm=0.511768  both=0.425714
+  by task      D_sel=13.05441%  select=0.883406  confirm=0.694866  both=0.613849
