@@ -337,13 +337,22 @@ appendix lists identifiers, versions and licences. The commits in the
 Hugging Face cache of the cluster, which all runs used, are in
 `ot_depth_runs/review/versions/hf_cache_versions.txt` (18 December 2026;
 the user's directories are left out of the paths). Pool construction is
-documented in `ot_depth_runs/PROVENANCE.md` and in the manifests
-`ot_depth_runs/pools/manifest.json` (pools A-G), `pools_heldout/manifest.json`
-(pools H and H', built by `ot_depth_runs/make_heldout_pools.sh`; inside
-`ot_depth_runs/review/r345/r345_results.tgz`) and
-`ot_depth_runs/pools_r8/manifest.json` (R8). Tokenized pools, weight caches
-and locked candidate weights (`*.pt`) are not committed; they can be
-regenerated from the manifests.
+documented in [PROVENANCE.md](ot_depth_runs/PROVENANCE.md).
+
+- Sections 1 and 2 of that file describe the original and padded versions
+  of A and B. Use the pool hash recorded by each run to identify the version.
+- [pools/manifest.json](ot_depth_runs/pools/manifest.json) records `C_final`,
+  `D_sel`, `E_sel` and `G_pile`. Its history also records `F_openwebtext`.
+  Section 5 of PROVENANCE.md documents the separate `G_wikitext` build.
+- The [R3–R5 archive](ot_depth_runs/review/r345/r345_results.tgz) contains
+  `pools_heldout/manifest.json` for H and H′, built by
+  `ot_depth_runs/make_heldout_pools.sh`.
+- [pools_r8/manifest.json](ot_depth_runs/pools_r8/manifest.json) records
+  the two FineWeb-Edu pools used in R8.
+
+The repository omits tokenized pools, weight caches and locked candidate
+weights (`*.pt`). Use the corresponding build scripts, source revisions
+and run settings when regenerating these files.
 
 ## Reproducing
 

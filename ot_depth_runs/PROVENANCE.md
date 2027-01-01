@@ -50,35 +50,37 @@ produces fewer tokens than GPT-2's tokenizer for the same text (the pool
 was originally sized to exactly fill gpt2-large's token requirement, with
 no margin for a different vocabulary).
 
-Fixed via `ot_depth_runs/pad_pools.py`, which appends additional documents
-streamed fresh from the same Pile source, starting **after** the 450 docs
-already consumed by the original pool_A/pool_B and staying below
-`SKIP_DOCS=900` in the shuffled stream. (This was intended to keep C/D/E/G,
-built from position 900 onward, disjoint from A and B; but C/D/E/G count
-positions in the unshuffled stream, so they are **not** disjoint from A and
-B by construction. See section 3 for the direct check.)
+`ot_depth_runs/pad_pools.py` appended 150 documents to each pool from
+the shuffled Pile stream. It counted each visited record as one stream
+position and retained documents of at least 200 characters. Positions
+and file indices below are zero-based.
 
-- `pool_A.jsonl` extended: +150 docs from stream positions [450, 600) ->
-  **350 docs total, new SHA-256 `f252518f92f819ba...`**
-- `pool_B.jsonl` extended: +150 docs from stream positions [600, 750) ->
-  **470 docs total, new SHA-256 `6147014e080668b647d3af0ae02067c409723a0cf0410a87e0b07a78215e37f6`**
-- Next free (unused) stream position after padding: 750 (still 150 below
-  the 900 boundary).
+| File | First stream position scanned | Original records | Added | Total |
+|---|---:|---:|---:|---:|
+| `pool_A.jsonl` | 450 | 200 | 150 | 350 |
+| `pool_B.jsonl` | 600 | 320 | 150 | 470 |
 
-Each extension was verified duplicate-free *within its own pool* and
-length-distribution-consistent with the pre-existing D_sel/E_sel pools (mean
-doc length within ~3% of each other) before being accepted. **The two
-extensions are not disjoint from each other:** pool_A records 348, 349 are
-identical to pool_B records 320, 321 (found in R7, 2026-11-16). Cause:
-`pad_pools.py` skips documents shorter than 200 characters but still counts
-them as stream positions, so A's padding consumed more than 150 positions
-(at least 152), while B's padding started at 450 + 150 = 600. The ranges
-above ([450, 600), [600, 750)) are therefore nominal; A's padding actually
-extends to at least position 602, and B's correspondingly beyond 750.
-The padded records of pool_B were never evaluated (no candidate passed
-selection in E2/E4, so `--confirm-pool` was never reached). The pools are kept
-as they are, so that their hashes stay those of the existing runs; any future
-use of pool_B as a confirmation pool must exclude records 320 and 321.
+The original log printed the nominal ranges `[450,600)` and `[600,750)`.
+It computed the endpoints by adding 150 to each start, omitting skipped
+records. The original runs did not log the actual stopping positions.
+In particular, 750 cannot be used as a verified offset for a new pool.
+The current script reports how far each scan advanced while preserving
+both original starts and the document selection rule. The offset 900
+used for C, D, E and G_pile refers to the unshuffled stream. Section 3
+describes the direct overlap check.
+
+The [R7 comparison](review/r6_r7/README.md) found two shared records
+between the extensions. A[348] equals B[320] and A[349] equals B[321].
+Neither extension contained internal duplicates. The padded records of B
+were never evaluated because no candidate passed selection in E2 or E4.
+The files retain their original contents and hashes. Any future evaluation
+using the padding of B must exclude records 320 and 321 to avoid these
+duplicates.
+
+SHA-256 of the padded files
+
+- `pool_A.jsonl` — `f252518f92f819ba983580f8e0de38de02da21167b22c4f296b55356627ad78a`
+- `pool_B.jsonl` — `6147014e080668b647d3af0ae02067c409723a0cf0410a87e0b07a78215e37f6`
 
 With the gpt2-large tokenizer, `pack_pool` never reaches the padding: 25
 selection batches consume pool_A records [0,200) and 40 confirmation batches
@@ -168,9 +170,9 @@ stack, not a data-integrity problem.
 | Pool | Docs | Source | In `manifest.json`? | Used by |
 |---|---|---|---|---|
 | pool_A (orig.) | 200 | decoded from otbli `.pt` cache | No (built by `export_pools_jsonl.py`) | calibration, E3 |
-| pool_A (padded) | 350 | orig. + Pile [450,600) | No | E2, E4, E5(poolA), the trajectory test, R1-R3, R5, R9, R10, R12, R13 |
+| pool_A (padded) | 350 | orig. + shuffled Pile scan from 450 | No | E2, E4, E5(poolA), the trajectory test, R1-R3, R5, R9, R10, R12, R13 |
 | pool_B (orig.) | 320 | decoded from otbli `.pt` cache | No | otbli gpt2-large confirmations, tokenized (`gpt2_confirmation_f12_f13_g03`, `gpt2_baseline_comparison`) |
-| pool_B (padded) | 470 | orig. + Pile [600,750) nominal | No | passed as `--confirm-pool` in E2, E4; never evaluated |
+| pool_B (padded) | 470 | orig. + shuffled Pile scan from 600 | No | passed as `--confirm-pool` in E2, E4; never evaluated |
 | C_final | 3000 | Pile, skip=900 | Yes | R1b, R14 (single evaluations), R9 item 3 |
 | D_sel | 1500 | Pile, skip=900 | Yes | E5, R1, R2, R4b, R9 item 3, R11, R12 |
 | E_sel | 1500 | Pile, skip=900 | Yes | E5, R1, R2, R9 item 3, R11, R12 |
