@@ -87,7 +87,7 @@ Of the 44 cells, 15 lower the loss on the confirmation pool (interval below zero
 
 ## Pairs of best cells that differ
 
-Paired on the same batches of the confirmation pool; a pair differs if its interval excludes zero and the mean is at least 1e-3 nats (23 of 78 pairs, all in `pairs.csv`).
+Paired on the same batches of the confirmation pool. A pair meets the criterion if its paired 95% confidence interval excludes zero and the absolute mean difference is at least 0.001 nats (23 of 78 pairs). All pairs are in `pairs.csv`.
 
 | screen | better | worse | by, % of L0 |
 | --- | --- | --- | --- |

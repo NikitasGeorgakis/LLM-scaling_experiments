@@ -476,8 +476,9 @@ class Results:
               f"are smaller than in sample. J lies between {min(r['J'] for r in confirmed):+.4f} and "
               f"{max(r['J'] for r in confirmed):+.4f}.", "",
               "## Pairs of best cells that differ", "",
-              "Paired on the same batches of the confirmation pool; a pair differs if its interval excludes zero and the "
-              f"mean is at least 1e-3 nats ({sum(q['differs'] for q in pairs)} of {len(pairs)} pairs, all in `pairs.csv`).",
+              "Paired on the same batches of the confirmation pool. A pair meets the criterion if its paired 95% "
+              "confidence interval excludes zero and the absolute mean difference is at least 0.001 nats "
+              f"({sum(q['differs'] for q in pairs)} of {len(pairs)} pairs). All pairs are in `pairs.csv`.",
               ""]
         L += table(["screen", "better", "worse", "by, % of L0"],
                    [[q["screen"]] + ([q["first"], q["second"]] if q["mean"] < 0 else [q["second"], q["first"]])
