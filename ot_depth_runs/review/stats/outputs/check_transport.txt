@@ -1,0 +1,14 @@
+Table 8: 168 numerical entries agree, 168 positive scores.
+Maximum relative column residual, maximum total-mass deviation: 1.2278556823730469e-05 4.76837158203125e-07
+D.6    Row errors (layer i, layer i+1) for prod, perm1 and perm2
+       followed by prod median source counts and objective increase bound (%)
+gpt2-large     11 (0.018362, 0.011663) (0.021082, 0.011518) (0.024111, 0.011935) (1.090, 1.089)  19.114
+gpt2-large     16 (0.014837, 0.014417) (0.017765, 0.012066) (0.012297, 0.011645) (1.130, 1.112)  22.970
+pythia-1.4b     2 (1.505312, 0.600004) (2.000012, 0.504493) (2.000017, 0.504346) (1.017, 4766.685)  22.311
+pythia-410m     5 (1.000000, 0.429639) (1.000000, 0.428874) (1.000010, 0.435173) (1.022, 2459.385)  19.305
+llama-3.2-1b   12 (0.012341, 0.012267) (0.012328, 0.012297) (0.012345, 0.014890) (5582.251, 1.035)  26.910
+llama-3.2-1b    7 (0.012002, 0.012132) (0.011885, 0.012031) (0.011907, 0.012033) (1.231, 1.158)  31.289
+R5 vs R9 at GPT-2/11 and R8 naive vs R9 at Llama/7,12 agree batch by batch.
+Aligned zero columns (position, projection): {(0, 'gate_proj'): 2, (0, 'up_proj'): 1, (5, 'down_proj'): 1, (6, 'down_proj'): 1, (14, 'gate_proj'): 3, (14, 'up_proj'): 1} total 9
+Iteration limits reached for 5 key plans and 8 value plans.
+All checks passed.

@@ -1,0 +1,6 @@
+Pythia-410m, D vs H: Spearman rho = 0.83 (23 positions)
+Pythia-410m, D vs A: Spearman rho = 0.40 (23 positions)
+Pythia-410m, H vs A: Spearman rho = 0.45 (23 positions)
+Pythia-1.4b, D vs H: Spearman rho = 0.72 (23 positions)
+Pythia-1.4b, D vs A: Spearman rho = 0.32 (23 positions)
+Pythia-1.4b, H vs A: Spearman rho = 0.19 (23 positions)

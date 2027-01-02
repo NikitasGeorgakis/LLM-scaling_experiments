@@ -1,0 +1,57 @@
+E5, grouping all 25 batches, multinomial vectors 5200300
+A singleton first global p 0.045273 below .05 6 closest to .05 0.0480132
+A singleton last global p 0.129363 below .05 0 closest to .05 0.129363
+D singleton first global p 0.374153 below .05 0 closest to .05 0.374153
+D singleton last global p 0.358396 below .05 0 closest to .05 0.358396
+E singleton first global p 0.000861892 below .05 64 closest to .05 0.050031
+E singleton last global p 0.000440772 below .05 73 closest to .05 0.0503127
+Compute-only penalty. Positive scores 17175 of 17177
+     model   pool construction  position  gamma  feasible
+gpt2-large pool_A    copy_next        34   0.75         1
+gpt2-large pool_A    copy_next        34   1.00         0
+Minimum cost / observed reduction among loss-reducing points
+construction
+barycenter          3.636
+copy_next           0.586
+hard_ot             2.417
+naive               2.991
+otdus_aligned     437.751
+otdus_released    601.427
+dtype: float64
+Minimum lower bound with compute and gate only 0.000316910923668574
+Drop latency only. Minimum score (complete) and bound (partial) 0.006669339280242924 0.005310522316868638
+Matched vs naive hard_ot 0.01 lower / within margin / higher 0 262 0
+Matched vs naive hard_ot 0.03 lower / within margin / higher 0 262 0
+Matched vs naive hard_ot 0.1 lower / within margin / higher 11 235 16
+Matched vs naive barycenter 0.01 lower / within margin / higher 0 262 0
+Matched vs naive barycenter 0.03 lower / within margin / higher 2 260 0
+Matched vs naive barycenter 0.1 lower / within margin / higher 7 253 2
+Matched vs naive copy_next 0.01 lower / within margin / higher 2 257 3
+Matched vs naive copy_next 0.03 lower / within margin / higher 5 244 13
+Matched vs naive copy_next 0.1 lower / within margin / higher 13 164 85
+Fixed R1b % change -0.2836939621731536 one-sided grouped t p, vs 0 and -0.001 [0.0016229685642390945, 0.003565430345707909]
+R14, tail 0.025 percentile-10 / bootstrap-t-10 / t-40 / t-10 [23, 21, 23, 23]
+Groups, change in classification (percentile to bootstrap-t) [('gpt2-large_H', 'hard_ot', 'barycenter'), ('gpt2-large_H', 'barycenter', 'naive')]
+R14, tail 0.0003205128205128205 percentile-10 / bootstrap-t-10 / t-40 / t-10 [20, 14, 13, 12]
+Groups, change in classification (percentile to bootstrap-t) [('gpt2-large_D', 'hard_ot', 'copy_next'), ('gpt2-large_D', 'barycenter', 'naive'), ('gpt2-large_D', 'barycenter', 'copy_next'), ('gpt2-large_D', 'naive', 'copy_next'), ('gpt2-large_E', 'naive', 'copy_next'), ('gpt2-large_H', 'hard_ot', 'copy_next')]
+Maximum undefined bootstrap-t probability 1e-09
+Weaker relative loss change on C_final 26 / 28
+Weaker relative loss change on H_conf 8 / 10
+Weaker relative loss change on L_conf 5 / 6
+Winners meeting both loss criteria among ten comparisons
+      screen    pool construction  position  gamma
+gpt2-large_A C_final    copy_next        34    0.5
+gpt2-large_D C_final    copy_next        34    0.2
+gpt2-large_E C_final    copy_next        34    0.2
+gpt2-large_H  H_conf    copy_next        34    0.2
+pythia-1.4b 2 prod row errors [1.505, 0.6]
+pythia-1.4b 2 perm1 row errors [2.0, 0.504]
+pythia-1.4b 2 perm2 row errors [2.0, 0.504]
+pythia-410m 5 prod row errors [1.0, 0.43]
+pythia-410m 5 perm1 row errors [1.0, 0.429]
+pythia-410m 5 perm2 row errors [1.0, 0.435]
+R9, GPT-2/11, gate .5, hard minus entropic, 1e-3 nats prod -0.654 [-3.003  3.131]
+R9, GPT-2/11, gate .5, hard minus entropic, 1e-3 nats perm1 0.647 [-2.2    5.246]
+R9, GPT-2/11, gate .5, hard minus entropic, 1e-3 nats perm2 0.935 [-1.857  5.428]
+F.2 grid size, minimizing gamma, min dL 9 0.5 -0.005541715621948384
+F.2 grid size, minimizing gamma, min dL 14 0.3 -0.006166725158691406

@@ -53,9 +53,10 @@ cluster: `RUNBOOK.md`.
 - Software: PyTorch 2.14.1 (CUDA 12.6), Transformers 4.57.6, NumPy 2.4.6,
   SciPy 1.17.1, POT 0.9.5; float32.
 
-The rebuilt production blocks give per-batch losses identical to those of the
-stored screens (R2 for GPT-2 Large and Pythia, R8 for Llama-3.2-1B), so the
-weights downloaded again are the ones the earlier runs used.
+The rebuilt production blocks reproduced the stored per-batch losses at
+the tested positions and gates (R2 for GPT-2 Large and Pythia, R8 for
+Llama-3.2-1B). Agreement on these inputs alone cannot establish
+parameter-by-parameter identity of the downloaded checkpoints.
 
 ## Run record of items 2, 3 and 4
 
@@ -163,6 +164,12 @@ for the invariance checks only. Attention, norms and biases are the same in
 all blocks.
 
 ## Item 1: results
+
+[check_transport.py](../stats/check_transport.py) compares Table 8 with
+the recorded diagnostics. Marginal residuals describe the two plans
+immediately before the last support update. The objective at the returned
+support uses two separate assignments. The effect of further Sinkhorn
+iterations on the measured losses remains unknown.
 
 Numbers: `review/r9/analysis/outputs/` (`perm_facts.txt` for the summary) and
 `results/R9/`.

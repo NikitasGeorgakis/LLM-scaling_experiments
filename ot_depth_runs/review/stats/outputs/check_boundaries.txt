@@ -1,0 +1,2 @@
+C_final, gpt2: largest observed document contribution 20,599 < 32,768 tokens per block. Boundaries crossed: 9/9. Shared ID counts: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+L_conf, llama: largest observed document contribution 7,578 < 32,768 tokens per block. Boundaries crossed: 9/9. Shared ID counts: [1, 1, 1, 1, 1, 1, 1, 1, 1]

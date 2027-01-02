@@ -1,4 +1,4 @@
-# review/stats — CPU-only checks (December 2026)
+# CPU checks on stored measurements
 
 These CPU analyses use saved model evaluations. The extended pipeline uses
 `../../results/ceff.csv` for the cost proxy. The reference accuracy power
@@ -395,6 +395,45 @@ Use `--draws 0` for a quick check without the R8 bootstrap.
   and parameter charges, holding the FLOP proxy and measured latency fixed.
   No copy wins under this sensitivity. MMLU accuracy pools correct answers
   across all 57 subjects, weighted by question count.
+
+## Appendix checks
+
+Run these five checks from the repository root with Python 3.10 or later,
+NumPy, SciPy and pandas. The programs read the archives directly. Leave
+Python assertions enabled. Use a single BLAS thread for the grouped check.
+
+```sh
+S=ot_depth_runs/review/stats
+python3 -I "$S/check_boundaries.py" ot_depth_runs
+python3 -I "$S/check_profiles.py" ot_depth_runs
+python3 -I "$S/check_transport.py" ot_depth_runs
+python3 -I "$S/check_table13.py" .
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -I "$S/grouped_checks.py" .
+```
+
+The [table excerpts](tables.tex) contain the reported entries for Tables
+1, 2, 7, 8, 10, 13, 15 and 16 and the packing counts in D.8. The two
+programs for Tables 8 and 13 accept an optional `--tables PATH` to check
+another copy of the table source. The other comparisons use the archived
+observations directly. The corresponding outputs are in [outputs/](outputs/).
+
+| Program | Inputs and interpretation |
+|---|---|
+| [check_boundaries.py](check_boundaries.py) | C.2. Per-batch counts in `runs/r9/pool_tokens/pool_tokens.json` show that a document crosses each of the nine boundaries between four-batch groups in both C and the FineWeb-Edu confirmation sample. This alone does not establish dependence. |
+| [check_profiles.py](check_profiles.py) | D.8. Match 23 positions at gamma 0.1 for each final Pythia model using E2 for A, R4b for D and R4 for H. The Spearman correlations for D–H, D–A and H–A are 0.83, 0.40, 0.45 for 410m and 0.72, 0.32, 0.19 for 1.4b. |
+| [check_transport.py](check_transport.py) | D.6 and E. Check 168 printed values in Table 8 and 168 positive scores. Compare R9 batch differences with R5 and R8. Inspect the pre-update marginal diagnostics, zero columns and iteration limits. |
+| [check_table13.py](check_table13.py) | F.3. Reconstruct the two candidates per model and task set from Stage A. Check both Stage B grids and all eight Table 13 rows, including feasibility, sign and rounding. The four task files are in `otbli/results/` and its `results_standard_suite/` subdirectory. |
+| [grouped_checks.py](grouped_checks.py) | C.3 and D.3–D.6. Enumerate the two E5 partitions, check the R1b fixed gate, the 78 R14 contrasts and confirmation summaries, compare methods at 262 matched settings per gate, and distinguish the two search grids in F.2. The option `--skip-e5` skips the longest step. |
+
+The grouped analyses are post hoc sensitivity checks. With A, D and E in
+that order, placing the singleton first gives 6, 0 and 64 E5 detections.
+Placing it last gives 0, 0 and 73. For the 78 R14 contrasts and ten groups,
+the counts meeting the absolute mean threshold and excluding zero with
+adjusted tails of 0.025/78 are 20 with percentile intervals, 14 with
+bootstrap-t and 12 with paired t intervals. These counts depend on the
+grouping and interval construction. The original max-t results in section 9
+use individual batches and can be reproduced separately with
+`python3 -I "$S/multiplicity.py" .` on a system supporting fork.
 
 ## Reproducing from this repository
 

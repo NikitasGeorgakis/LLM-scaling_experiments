@@ -1,7 +1,7 @@
-# OT-BLI: training-free layer insertion with an exact safe fallback
+# OT-BLI: training-free layer insertion with an exact fallback
 
 Code, SLURM scripts, logs, results and provenance for the paper
-*Training-Free Depth Up-Scaling with an Exact Safe Fallback:
+*Training-Free Depth Up-Scaling with an Exact Fallback:
 Optimal-Transport Barycentric Layer Insertion*
 (N. Georgakis, EPFL; manuscript in preparation).
 
@@ -82,7 +82,10 @@ the two checked sequences. No trained 24-layer result is inferred here.
   reduction 4.8 times as large. A separate sensitivity check removed the
   memory and parameter charges for all 1,325 extended `copy_next` rows,
   holding the FLOP proxy and latency fixed. No copy won at this hypothetical
-  price.
+  price. The [R1b plan](ot_depth_runs/review/r1b/PLAN.md) correctly fixes
+  the test at 0.1. Its rationale overlooks that mean loss also decreased
+  through 0.2 on A, D and E. Appendix D.4 distinguishes this observation
+  from the fixed evaluation on C.
 - **Ten model–pool comparisons (R10–R14).** On the feasible positive gates
   of the standard grid, the lowest selection loss came from the copy on GPT-2 Large and Llama-3.2-1B, the exact midpoint
   on Pythia-410m and the entropic iteration on the other Pythia sizes.
@@ -91,7 +94,7 @@ the two checked sequences. No trained 24-layer result is inferred here.
   All 44 confirmation scores were positive at the specified price.
   For Pythia-410m on A, the entropic selection mean and descriptive
   95% interval use the same 25 batches from R3 at step 143000
-  (−0.00158760 nats, interval [−0.00230674, −0.000863367]).
+  (mean −1.588 and interval [−2.307, −0.863], in units of 10⁻³ nats).
   Of 78 planned paired contrasts (77 distinct difference vectors), 23 had
   both an absolute mean difference of at least 0.001 nats and a pointwise
   95% interval excluding zero. With percentile tails of 0.025/78 in a
@@ -120,9 +123,11 @@ the two checked sequences. No trained 24-layer result is inferred here.
   and [output](ot_depth_runs/review/stats/outputs/multiplicity.txt).
   With 12 adjacent pairs and a singleton first or last on FineWeb-Edu,
   one or two bounds respectively fell below −0.001 nats. Estimates can be
-  unstable with so few groups. For all 840 recorded points, every equally
-  weighted subset of at least three distinct observed batches had mean
-  ΔL above −0.001 nats. This last statement concerns the observed sample.
+  unstable with so few groups. At each of the 840 FineWeb-Edu points,
+  every equally weighted subset of at least three distinct observed batches
+  had mean ΔL above −0.001 nats. The minimum subset size was two for
+  the 750 fixed FineWeb-Edu points and six for the 750 fixed points on H.
+  These thresholds concern only the recorded samples and grids.
 - **Trajectory (Pythia-410m).** Position selection by ΔL at `gamma = 1`
   as planned (R3) gave Kendall's tau = −0.500 and `q_perm = 0.978`.
   The first execution (T) selected at `gamma = 0.1` and gave tau = −0.667
@@ -157,6 +162,12 @@ and [recorded output](ot_depth_runs/review/stats/outputs/sensitivity_checks.txt)
 cover the R8 resampling and subset analyses, R14 contrasts, cost sensitivity
 and pooled MMLU accuracy. The [statistics guide](ot_depth_runs/review/stats/README.md)
 also describes the fixed-copy power calculations.
+
+The [appendix checks](ot_depth_runs/review/stats/README.md#appendix-checks)
+verify document crossings in C.2, grouped analyses and matched comparisons,
+the six correlations in D.8, the transport diagnostics in Table 8 and
+the selection results in Table 13. They run offline on stored measurements.
+The original plans, measurement files and selection decisions are unchanged.
 
 ## Layout
 

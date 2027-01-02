@@ -1,0 +1,5 @@
+BigBench set, Pythia-410m: block 3, best feasible accuracy at gamma = 0.1
+BigBench set, Pythia-1b: block 2, best feasible accuracy at gamma = 0.2
+Standard suite, Pythia-410m: block 1, best feasible accuracy at gamma = 0.1
+Standard suite, Pythia-1b: block 1, best feasible accuracy at gamma = 0.03
+Table 13: all eight rows match, including rounding and feasibility.
